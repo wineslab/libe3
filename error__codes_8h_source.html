@@ -26,7 +26,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">libe3<span id="projectnumber">&#160;0.6.1</span>
+   <div id="projectname">libe3<span id="projectnumber">&#160;0.7.0</span>
    </div>
    <div id="projectbrief">C++ library for E3AP RAN vendor integration</div>
   </td>
@@ -198,37 +198,38 @@ $(function(){initNavTree('error__codes_8h_source.html','',''); });
 <div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span><span class="comment"> * to avoid collisions with C++ symbols.</span></div>
 <div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span><span class="comment"> */</span></div>
 <div class="foldopen" id="foldopen00104" data-start="{" data-end="};">
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno"><a class="line" href="error__codes_8h.html#af5d631a058ca5b6d6166e0651e5bf9f8">  104</a></span><span class="keyword">enum</span> <a class="code hl_enumeration" href="error__codes_8h.html#af5d631a058ca5b6d6166e0651e5bf9f8">e3_error_code_e</a> {</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno"><a class="line" href="error__codes_8h.html#a874ed6a0d72190fc26699b18a6e0432c">  105</a></span><span class="preprocessor">#define X(name, val) E3_##name = val,</span></div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno"><a class="line" href="error__codes_8h.html#af5d631a058ca5b6d6166e0651e5bf9f8a032484d5c3f798c50beb6b8202a1fa47">  106</a></span>    <a class="code hl_define" href="group__error__codes.html#ga36076106bfe5aefabf75dbd1d52175fd">LIBE3_ERROR_CODE_LIST</a></div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span><span class="preprocessor">#undef X</span></div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>};</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno"><a class="line" href="error__codes_8h.html#af5d631a058ca5b6d6166e0651e5bf9f8">  104</a></span><span class="keyword">enum</span> <a class="code hl_enumeration" href="error__codes_8h.html#af5d631a058ca5b6d6166e0651e5bf9f8">e3_error_code_e</a> {<span class="comment"></span></div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span><span class="comment">/// One enumerator per LIBE3_ERROR_CODE_LIST entry, named E3_&lt;name&gt;.</span></div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno"><a class="line" href="error__codes_8h.html#a874ed6a0d72190fc26699b18a6e0432c">  106</a></span><span class="preprocessor">#define X(name, val) E3_##name = val,</span></div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno"><a class="line" href="error__codes_8h.html#af5d631a058ca5b6d6166e0651e5bf9f8a032484d5c3f798c50beb6b8202a1fa47">  107</a></span>    <a class="code hl_define" href="group__error__codes.html#ga36076106bfe5aefabf75dbd1d52175fd">LIBE3_ERROR_CODE_LIST</a></div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span><span class="preprocessor">#undef X</span></div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>};</div>
 </div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span><span class="comment"></span> </div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span><span class="comment">/**</span></div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span><span class="comment"> * @brief C error type alias.</span></div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span><span class="comment"> *</span></div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span><span class="comment"> * An `int` whose value is one of the @ref e3_error_code_e constants.</span></div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span><span class="comment"> * Zero means success; all error values are negative.</span></div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span><span class="comment"> */</span></div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno"><a class="line" href="error__codes_8h.html#a5f578656b21ce0f8b5f4e411421b6ff9">  116</a></span><span class="keyword">typedef</span> <span class="keywordtype">int</span> <a class="code hl_typedef" href="error__codes_8h.html#a5f578656b21ce0f8b5f4e411421b6ff9">e3_error_t</a>;</div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span><span class="comment"></span> </div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span><span class="comment">/**</span></div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span><span class="comment"> * @brief Convert a numeric error code to a human-readable name.</span></div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span><span class="comment"> *</span></div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span><span class="comment"> * @param code Error code value (one of @ref e3_error_code_e)</span></div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span><span class="comment"> * @return Null-terminated string with the symbolic name, or</span></div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span><span class="comment"> *         `&quot;UNKNOWN_ERROR&quot;` if the value is not recognised.</span></div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span><span class="comment"> */</span></div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span><span class="keyword">const</span> <span class="keywordtype">char</span>* <a class="code hl_function" href="error__codes_8h.html#a3f30e282e3e14ec6ba778ca4266f51fd">e3_error_to_string</a>(<a class="code hl_typedef" href="error__codes_8h.html#a5f578656b21ce0f8b5f4e411421b6ff9">e3_error_t</a> code);</div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span> </div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span><span class="preprocessor">#ifdef __cplusplus</span></div>
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>}</div>
-<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span> </div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span><span class="preprocessor">#endif </span><span class="comment">// LIBE3_ERROR_CODES_H</span></div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span><span class="comment"></span> </div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span><span class="comment">/**</span></div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span><span class="comment"> * @brief C error type alias.</span></div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span><span class="comment"> *</span></div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span><span class="comment"> * An `int` whose value is one of the @ref e3_error_code_e constants.</span></div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span><span class="comment"> * Zero means success; all error values are negative.</span></div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span><span class="comment"> */</span></div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno"><a class="line" href="error__codes_8h.html#a5f578656b21ce0f8b5f4e411421b6ff9">  117</a></span><span class="keyword">typedef</span> <span class="keywordtype">int</span> <a class="code hl_typedef" href="error__codes_8h.html#a5f578656b21ce0f8b5f4e411421b6ff9">e3_error_t</a>;</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span><span class="comment"></span> </div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span><span class="comment">/**</span></div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span><span class="comment"> * @brief Convert a numeric error code to a human-readable name.</span></div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span><span class="comment"> *</span></div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span><span class="comment"> * @param code Error code value (one of @ref e3_error_code_e)</span></div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span><span class="comment"> * @return Null-terminated string with the symbolic name, or</span></div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span><span class="comment"> *         `&quot;UNKNOWN_ERROR&quot;` if the value is not recognised.</span></div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span><span class="comment"> */</span></div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span><span class="keyword">const</span> <span class="keywordtype">char</span>* <a class="code hl_function" href="error__codes_8h.html#a3f30e282e3e14ec6ba778ca4266f51fd">e3_error_to_string</a>(<a class="code hl_typedef" href="error__codes_8h.html#a5f578656b21ce0f8b5f4e411421b6ff9">e3_error_t</a> code);</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span> </div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span><span class="preprocessor">#ifdef __cplusplus</span></div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>}</div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span> </div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span><span class="preprocessor">#endif </span><span class="comment">// LIBE3_ERROR_CODES_H</span></div>
 <div class="ttc" id="aerror__codes_8h_html_a3f30e282e3e14ec6ba778ca4266f51fd"><div class="ttname"><a href="error__codes_8h.html#a3f30e282e3e14ec6ba778ca4266f51fd">e3_error_to_string</a></div><div class="ttdeci">const char * e3_error_to_string(e3_error_t code)</div><div class="ttdoc">Convert a numeric error code to a human-readable name.</div><div class="ttdef"><b>Definition</b> <a href="c__api_8cpp_source.html#l00527">c_api.cpp:527</a></div></div>
-<div class="ttc" id="aerror__codes_8h_html_a5f578656b21ce0f8b5f4e411421b6ff9"><div class="ttname"><a href="error__codes_8h.html#a5f578656b21ce0f8b5f4e411421b6ff9">e3_error_t</a></div><div class="ttdeci">int e3_error_t</div><div class="ttdoc">C error type alias.</div><div class="ttdef"><b>Definition</b> <a href="#l00116">error_codes.h:116</a></div></div>
+<div class="ttc" id="aerror__codes_8h_html_a5f578656b21ce0f8b5f4e411421b6ff9"><div class="ttname"><a href="error__codes_8h.html#a5f578656b21ce0f8b5f4e411421b6ff9">e3_error_t</a></div><div class="ttdeci">int e3_error_t</div><div class="ttdoc">C error type alias.</div><div class="ttdef"><b>Definition</b> <a href="#l00117">error_codes.h:117</a></div></div>
 <div class="ttc" id="aerror__codes_8h_html_af5d631a058ca5b6d6166e0651e5bf9f8"><div class="ttname"><a href="error__codes_8h.html#af5d631a058ca5b6d6166e0651e5bf9f8">e3_error_code_e</a></div><div class="ttdeci">e3_error_code_e</div><div class="ttdoc">C-compatible error code enumeration.</div><div class="ttdef"><b>Definition</b> <a href="#l00104">error_codes.h:104</a></div></div>
 <div class="ttc" id="agroup__error__codes_html_ga36076106bfe5aefabf75dbd1d52175fd"><div class="ttname"><a href="group__error__codes.html#ga36076106bfe5aefabf75dbd1d52175fd">LIBE3_ERROR_CODE_LIST</a></div><div class="ttdeci">#define LIBE3_ERROR_CODE_LIST</div><div class="ttdoc">X-macro list of all libe3 error codes.</div><div class="ttdef"><b>Definition</b> <a href="#l00067">error_codes.h:67</a></div></div>
 </div><!-- fragment --></div><!-- contents -->

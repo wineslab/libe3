@@ -34,6 +34,10 @@ var annotated_dup =
         [ "e2sm_dapp_ctrl_outcome_format1_s", "structlibe3_1_1e2sm__dapp_1_1e2sm__dapp__ctrl__outcome__format1__s.html", "structlibe3_1_1e2sm__dapp_1_1e2sm__dapp__ctrl__outcome__format1__s" ],
         [ "e2sm_dapp_ctrl_outcome_s", "structlibe3_1_1e2sm__dapp_1_1e2sm__dapp__ctrl__outcome__s.html", "structlibe3_1_1e2sm__dapp_1_1e2sm__dapp__ctrl__outcome__s" ]
       ] ],
+      [ "socket_link", "namespacelibe3_1_1socket__link.html", [
+        [ "Target", "structlibe3_1_1socket__link_1_1Target.html", "structlibe3_1_1socket__link_1_1Target" ],
+        [ "SocketSpec", "structlibe3_1_1socket__link_1_1SocketSpec.html", "structlibe3_1_1socket__link_1_1SocketSpec" ]
+      ] ],
       [ "py", "namespacelibe3_1_1py.html", [
         [ "E3Event", "structlibe3_1_1py_1_1E3Event.html", "structlibe3_1_1py_1_1E3Event" ],
         [ "DAppSession", "classlibe3_1_1py_1_1DAppSession.html", "classlibe3_1_1py_1_1DAppSession" ]
@@ -74,6 +78,11 @@ var annotated_dup =
       [ "DAppEntry", "structlibe3_1_1DAppEntry.html", "structlibe3_1_1DAppEntry" ],
       [ "SubscriptionEntry", "structlibe3_1_1SubscriptionEntry.html", "structlibe3_1_1SubscriptionEntry" ],
       [ "PosixE3Connector", "classlibe3_1_1PosixE3Connector.html", "classlibe3_1_1PosixE3Connector" ],
+      [ "UringE3Connector", "classlibe3_1_1UringE3Connector.html", "classlibe3_1_1UringE3Connector" ],
+      [ "RingCompletion", "structlibe3_1_1RingCompletion.html", "structlibe3_1_1RingCompletion" ],
+      [ "RingOptions", "structlibe3_1_1RingOptions.html", "structlibe3_1_1RingOptions" ],
+      [ "RingFile", "structlibe3_1_1RingFile.html", "structlibe3_1_1RingFile" ],
+      [ "UringRing", "classlibe3_1_1UringRing.html", "classlibe3_1_1UringRing" ],
       [ "ZmqE3Connector", "classlibe3_1_1ZmqE3Connector.html", "classlibe3_1_1ZmqE3Connector" ],
       [ "Asn1E3Encoder", "classlibe3_1_1Asn1E3Encoder.html", "classlibe3_1_1Asn1E3Encoder" ],
       [ "JsonE3Encoder", "classlibe3_1_1JsonE3Encoder.html", "classlibe3_1_1JsonE3Encoder" ],

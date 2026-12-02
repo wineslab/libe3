@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['wait_5ffor_5fsetup_0',['wait_for_setup',['../classlibe3_1_1E3Agent.html#a24c6437c7fa13f08506207c22713e99f',1,'libe3::E3Agent::wait_for_setup()'],['../classlibe3_1_1E3Interface.html#a94329838748dfc298bc7032abc3687f0',1,'libe3::E3Interface::wait_for_setup()'],['../classlibe3_1_1py_1_1DAppSession.html#abcf67a5c3a939b525a723db9a756370b',1,'libe3::py::DAppSession::wait_for_setup()']]]
+  ['version_0',['version',['../classlibe3_1_1ServiceModel.html#a2d17ab4667c5ccfff19d5079a47f7677',1,'libe3::ServiceModel::version()'],['../structe3__service__model__handle__s.html#ab4e885a71302bfdce43f7c4a3dcbb431',1,'e3_service_model_handle_s::version()'],['../namespacelibe3.html#a85c33a76111e517c006df1b1fc0411bc',1,'libe3::version() noexcept'],['../namespacelibe3.html#acf6808999eb4ab8698c77b30b933b284',1,'libe3::version(int &amp;major, int &amp;minor, int &amp;patch) noexcept']]]
 ];

@@ -26,7 +26,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">libe3<span id="projectnumber">&#160;0.6.1</span>
+   <div id="projectname">libe3<span id="projectnumber">&#160;0.7.0</span>
    </div>
    <div id="projectbrief">C++ library for E3AP RAN vendor integration</div>
   </td>
@@ -92,10 +92,10 @@ $(function(){initNavTree('md_docs_2e3ap_204-encoding.html','',''); });
   <div class="headertitle"><div class="title">E3AP: encoding </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md331"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md345"></a></p>
 <p>How an implementation turns an E3AP message into bytes, how the bytes cross a link, and the limits on their size. Worked examples are checked against the pinned test vectors.</p>
 <p>This is clause 8 of the specification. The index is <a class="el" href="dir_af0c76cc165e127d1e03e322192d98eb.html">README.md</a>. The messages are in <a class="el" href="md_docs_2e3ap_202-ie-mapping.html">02-ie-mapping.md</a>. The validation rules are in <a class="el" href="md_docs_2e3ap_205-semantics-and-constraints.html">05-semantics-and-constraints.md</a>. Code pointers and build switches are in <a class="el" href="md_docs_2e3ap_2integrator-guide.html">integrator-guide.md</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md332"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md346"></a>
 What is on the wire</h1>
 <p>Every E3AP message is one <span class="tt">E3-PDU</span>. An implementation shall encode the <span class="tt">E3-PDU</span> with one of three encodings.</p>
 <p>Table: The three encodings of an E3-PDU</p>
@@ -111,16 +111,16 @@ What is on the wire</h1>
 </table>
 <p>The encoding is not part of the message. There is no indicator on the wire. Both sides shall use the same encoding on a link. A receiver that gets bytes in another encoding cannot decode them. An E3 Agent shall answer such a SETUP REQUEST message with a negative SETUP RESPONSE message, if it can still send a response.</p>
 <p>The payloads (<span class="tt">ranFunctionData</span>, <span class="tt">protocolData</span>, <span class="tt">actionData</span>, <span class="tt">reportData</span>, <span class="tt">xAppControlData</span> and <span class="tt">controlOutcome</span>) follow the encoding of the link. APER carries them as octet strings. JSON carries them as nested JSON values, not as hexadecimal text. Protobuf carries them as <span class="tt">bytes</span>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md333"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md347"></a>
 APER</h1>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md334"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md348"></a>
 The rules that decide almost every byte</h2>
 <ol type="1">
 <li><b>Alignment.</b> In aligned PER a value that needs whole octets first skips to the next octet boundary. The skipped bits are zero. Small fields (extension bits, presence bits, choice indices, short length codes) are not aligned. They are packed from the most significant bit.</li>
 <li><b>Extension bit.</b> Every <span class="tt">SEQUENCE</span> and the <span class="tt">CHOICE</span> of <span class="tt">E3-PDU</span> has an extension marker. An encoder writes the extension bit as 0, unless the message carries an extension addition. Each marker costs one bit.</li>
 <li><b>Presence bits.</b> Each <span class="tt">OPTIONAL</span> field costs one bit. The bits come before the first field, in the order of the grammar. A cleared bit means that the field is absent and takes no more space.</li>
 </ol>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md335"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md349"></a>
 Rules for each construct</h2>
 <p>Table: APER bits for each construct of the grammar</p>
 <table class="markdownTable">
@@ -154,7 +154,7 @@ Rules for each construct</h2>
 <td class="markdownTableBodyNone"><span class="tt">OCTET STRING (SIZE (1..262144))</span>  </td><td class="markdownTableBodyNone">the length in an aligned length determinant, then the octets  </td><td class="markdownTableBodyNone"><span class="tt">ranFunctionData</span>  </td></tr>
 </table>
 <p>The examples below pin the rows for the identifiers, the time limit, the interval, the response code, the choice index and the short counts. The rows for the long lists and for the payload strings come from X.691. No test vector covers them. They are not checked.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md336"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md350"></a>
 Worked examples</h2>
 <p>Each example is a complete <span class="tt">E3-PDU</span>. The message identifier is 42 and the timestamp is 1756800000123456789 nanoseconds. The bytes equal the pinned test vectors.</p>
 <p><b>Example 1: RELEASE message for dApp 7.</b></p>
@@ -248,13 +248,13 @@ Worked examples</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">00 64</span>  </td><td class="markdownTableBodyNone">length code <span class="tt">00</span> with padding, then <span class="tt">periodicity</span> 100  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md337"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md351"></a>
 Size of the encoding</h2>
 <p>The envelope with a timestamp of 1756800000123456789 takes 11 octets before the message: 1 octet for the extension, presence and length bits, 1 octet for the message identifier, 1 length octet and 8 octets of timestamp. A message without a timestamp is 9 octets shorter. A message identifier up to 256 takes 1 octet, up to 65536 takes 2, up to 16777216 takes 3, and a larger one takes 4. A long list or a payload grows the message by the size of its elements.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md338"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md352"></a>
 A receiver that sees extension additions</h2>
 <p>A decoder shall ignore an extension addition that it does not know. <span class="tt">cause</span> and <span class="tt">detail</span> are the first extension additions of <span class="tt">E3-SetupResponse</span> and <span class="tt">E3-SubscriptionResponse</span> and <span class="tt">E3-MessageAck</span>, in that order. In <span class="tt">E3-SubscriptionResponse</span> <span class="tt">ranFunctionIdentifier</span> and <span class="tt">periodicity</span> follow them. <span class="tt">requestAck</span> is the first and only extension addition of <span class="tt">E3-DAppControlAction</span> and <span class="tt">E3-XAppControlAction</span>. A sender writes it only when it is "true", so the bytes of a control that does not ask do not change. APER sends one presence bit for each extension addition of the grammar, so the order is part of the encoding: a decoder that has the additions in another order reads one field as another. A change of a constraint is not an extension addition either. It changes the bytes.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md339"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md353"></a>
 JSON</h1>
 <p>An implementation shall encode an <span class="tt">E3-PDU</span> as one flat JSON object. The object has the members <span class="tt">type</span>, <span class="tt">id</span> and <span class="tt">timestamp</span>. The members of the message follow at the same level.</p>
 <p>Table: Rules of the JSON encoding</p>
@@ -297,7 +297,7 @@ JSON</h1>
 <div class="line">  &quot;periodicity&quot;: 100</div>
 <div class="line">}</div>
 </div><!-- fragment --><p>JSON and Protobuf do not check the ranges of the grammar. A sender shall keep every value inside the range of <a class="el" href="md_docs_2e3ap_202-ie-mapping.html">02-ie-mapping.md</a>, so that the same message can move to APER.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md340"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md354"></a>
 Protobuf</h1>
 <p>The proto3 schema of E3AP has one message for each E3AP message and one <span class="tt">E3Pdu</span> envelope. The <span class="tt">oneof</span> case of <span class="tt">E3Pdu</span> follows the order of the <span class="tt">CHOICE</span> tags.</p>
 <p>Table: Rules of the Protobuf encoding</p>
@@ -323,7 +323,7 @@ Protobuf</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">Empty envelope  </td><td class="markdownTableBodyNone">an envelope with no <span class="tt">oneof</span> case does not decode  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md341"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md355"></a>
 Framing on each link</h1>
 <p>Table: Connections, endpoints and message boundaries of each link</p>
 <table class="markdownTable">
@@ -342,23 +342,24 @@ Framing on each link</h1>
 </table>
 <p><b>The length prefix differs between the POSIX transports.</b> TCP is a byte stream, so every E3-PDU on it starts with its length. IPC and SCTP keep message boundaries, so nothing is added. A sender shall not add a prefix on IPC or on SCTP, and a receiver shall not look for one.</p>
 <p>An implementation may use other endpoints and ports. Both sides shall use the same values. On a TCP or SCTP link the E3 Agent listens on all addresses of the host, on IPv4 and on IPv6, unless it is told one. The three channels of <a href="01-identity-and-registration.md#links-and-transports">01-identity-and-registration.md</a> are the same on every link; what differs is how many connections carry them.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md342"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md356"></a>
 ZeroMQ</h2>
 <p>One E3AP message is one ZeroMQ message. There is no extra framing. The setup channel uses the request and reply pattern, and the two other channels use publish and subscribe. A subscriber shall subscribe to every message (an empty filter).</p>
 <p>On a ZeroMQ link the E3 Agent binds all three sockets and the dApp connects to them. On a link over TCP the E3 Agent listens on the port of each channel. On a link over IPC the endpoints are the paths of the table above. Every message of the outbound channel reaches every dApp, and each dApp keeps the messages that name its own dApp identifier.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md343"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md357"></a>
 POSIX sockets</h2>
 <p>The POSIX link layer uses one connection for each dApp, to one endpoint. The setup channel, the inbound channel and the outbound channel all travel on it. The E3 Agent listens, and the dApp connects.</p>
+<p>The present document defines what travels on the sockets, not how an implementation waits for them or writes to them. An implementation may drive them with ordinary system calls or through an asynchronous interface of the operating system, such as io_uring on Linux; to a peer the two are the same link.</p>
 <p>The first E3-PDU of a connection is the SETUP REQUEST message of the dApp. Every later E3-PDU of the connection belongs to the dApp that sent it. A dApp that sends its SETUP REQUEST again, after a refusal, uses a new connection. The E3 Agent ties the dApp identifier it assigns to the connection of the SETUP REQUEST. It acts on a message that names a dApp only if the message came on the connection of that dApp, and it removes a dApp whose connection has closed without a RELEASE message.</p>
 <p>The E3 Agent sends each E3-PDU on the connection of the dApp the E3-PDU is for. An E3-PDU that names no dApp that the E3 Agent can tie to a connection goes to every connection, and each dApp keeps the ones that name its own identifier. The E3 Agent closes the connection to a dApp whose socket stalls for 500 ms.</p>
 <p>An E3 Agent may close, at once, a connection from an address that is not on a list that it holds, and a connection that would exceed a limit of connections that it holds. Neither is a part of E3AP.</p>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md344"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md358"></a>
 IPC</h3>
 <p>The socket is a sequenced-packet Unix domain socket. One send is one E3-PDU and one receive is one E3-PDU. A receiver shall refuse an E3-PDU that does not fit in 65536 octets, and shall treat an empty message as the end of the connection.</p>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md345"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md359"></a>
 TCP</h3>
 <p>Every E3-PDU is the length of the E3-PDU in 4 octets, in network byte order, then the E3-PDU. This holds in both directions and for the SETUP REQUEST and the SETUP RESPONSE. A receiver shall refuse a length of 0 and a length above 65536. TCP does not keep message boundaries, so a sender may write the prefix and the E3-PDU together, and a receiver shall expect two E3-PDUs in one read and one E3-PDU in two.</p>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md346"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md360"></a>
 SCTP</h3>
 <p>The socket is an SCTP socket in one-to-one mode, and one E3-PDU is one SCTP message. A sender shall not split an E3-PDU over messages. A receiver joins the partial deliveries of a message up to the end of the message.</p>
 <p>Table: What a sender sets on an SCTP message</p>
@@ -373,7 +374,7 @@ SCTP</h3>
 <td class="markdownTableBodyNone">Stream, from the dApp  </td><td class="markdownTableBodyNone">0 for every message  </td></tr>
 </table>
 <p>Both peers shall request two streams when they set up the association. A receiver accepts the payload protocol identifier 0 on stream 0, so that a sender that stamps nothing is served. A receiver shall close the association when a message carries another payload protocol identifier. A receiver does not use the stream number of a message to tell one E3-PDU from another.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md347"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md361"></a>
 Size limits</h1>
 <p>Table: Size limits</p>
 <table class="markdownTable">
@@ -396,7 +397,7 @@ Size limits</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">E3-PDU on POSIX  </td><td class="markdownTableBodyNone">1 to 65536 octets, on every transport and in both directions  </td><td class="markdownTableBodyNone">the receiver  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md348"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md362"></a>
 Abstract syntax</h1>
 <p>The ASN.1 definition of E3AP conforms to ITU-T X.680 [1] and X.681 [2]. If a table and the grammar disagree, the grammar takes precedence, except for the conditions of presence, where the table takes precedence.</p>
 <div class="fragment"><div class="line">-- ASN1START</div>

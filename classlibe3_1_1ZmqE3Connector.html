@@ -26,7 +26,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">libe3<span id="projectnumber">&#160;0.6.1</span>
+   <div id="projectname">libe3<span id="projectnumber">&#160;0.7.0</span>
    </div>
    <div id="projectbrief">C++ library for E3AP RAN vendor integration</div>
   </td>
@@ -110,7 +110,9 @@ Inheritance diagram for libe3::ZmqE3Connector:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ab7cb912f4abd437d1adb8fa9b2d62894" id="r_ab7cb912f4abd437d1adb8fa9b2d62894"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab7cb912f4abd437d1adb8fa9b2d62894">ZmqE3Connector</a> (<a class="el" href="namespacelibe3.html#a24bf966c6225dc47ac47d7a8a1986c40">E3TransportLayer</a> <a class="el" href="#a89b91a5bb8f4d163a7eea4b2ab64c8d8">transport_layer</a>, const std::string &amp;<a class="el" href="classlibe3_1_1E3Connector.html#a51b45f40452e21a57d900cb036da692e">setup_endpoint</a>, const std::string &amp;<a class="el" href="classlibe3_1_1E3Connector.html#a2f46a122e9292b11a6413a30ce9ecd1c">inbound_endpoint</a>, const std::string &amp;<a class="el" href="classlibe3_1_1E3Connector.html#ab2c0330eabd5cc80d98497fcf1929301">outbound_endpoint</a>, uint16_t setup_port, uint16_t inbound_port, uint16_t outbound_port, size_t io_threads)</td></tr>
+<tr class="memdesc:ab7cb912f4abd437d1adb8fa9b2d62894"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a connector; nothing is opened until the setup_* calls.  <br /></td></tr>
 <tr class="memitem:aaa68eb185549c7b2094b8cdecb813ed7" id="r_aaa68eb185549c7b2094b8cdecb813ed7"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaa68eb185549c7b2094b8cdecb813ed7">~ZmqE3Connector</a> () override</td></tr>
+<tr class="memdesc:aaa68eb185549c7b2094b8cdecb813ed7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Closes the sockets and the ZeroMQ context.  <br /></td></tr>
 <tr class="memitem:a96a3a5e417f7d26d64174f71a1fdc4c2" id="r_a96a3a5e417f7d26d64174f71a1fdc4c2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacelibe3.html#a0f455c3a80f115f8aa8ad664850d6bb3">ErrorCode</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a96a3a5e417f7d26d64174f71a1fdc4c2">setup_initial_connection</a> () override</td></tr>
 <tr class="memdesc:a96a3a5e417f7d26d64174f71a1fdc4c2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set up the initial connection (setup channel).  <br /></td></tr>
 <tr class="memitem:ab174110e2c8518390afd7ad617650603" id="r_ab174110e2c8518390afd7ad617650603"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab174110e2c8518390afd7ad617650603">recv_setup_request</a> (std::vector&lt; uint8_t &gt; &amp;buffer) override</td></tr>
@@ -241,6 +243,21 @@ Additional Inherited Members</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Create a connector; nothing is opened until the setup_* calls. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">transport_layer</td><td>TCP or IPC </td></tr>
+    <tr><td class="paramname">setup_endpoint</td><td>endpoint of the setup socket (IPC path) </td></tr>
+    <tr><td class="paramname">inbound_endpoint</td><td>endpoint of the inbound socket (IPC path) </td></tr>
+    <tr><td class="paramname">outbound_endpoint</td><td>endpoint of the outbound socket (IPC path) </td></tr>
+    <tr><td class="paramname">setup_port</td><td>port of the setup socket (TCP) </td></tr>
+    <tr><td class="paramname">inbound_port</td><td>port of the inbound socket (TCP) </td></tr>
+    <tr><td class="paramname">outbound_port</td><td>port of the outbound socket (TCP) </td></tr>
+    <tr><td class="paramname">io_threads</td><td>number of ZeroMQ I/O threads </td></tr>
+  </table>
+  </dd>
+</dl>
+
 <p class="definition">Definition at line <a class="el" href="zmq__connector_8cpp_source.html#l00045">45</a> of file <a class="el" href="zmq__connector_8cpp_source.html">zmq_connector.cpp</a>.</p>
 
 </div>
@@ -267,6 +284,8 @@ Additional Inherited Members</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Closes the sockets and the ZeroMQ context. </p>
 
 <p class="definition">Definition at line <a class="el" href="zmq__connector_8cpp_source.html#l00081">81</a> of file <a class="el" href="zmq__connector_8cpp_source.html">zmq_connector.cpp</a>.</p>
 
@@ -332,7 +351,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classlibe3_1_1E3Connector.html#a274eb381d4386c9c398b43d8714bbdbd">libe3::E3Connector</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="zmq__connector_8hpp_source.html#l00065">65</a> of file <a class="el" href="zmq__connector_8hpp_source.html">zmq_connector.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="zmq__connector_8hpp_source.html#l00077">77</a> of file <a class="el" href="zmq__connector_8hpp_source.html">zmq_connector.hpp</a>.</p>
 
 </div>
 </div>
@@ -364,7 +383,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classlibe3_1_1E3Connector.html#a799a30389abe8a7ed32628f74acf42d4">libe3::E3Connector</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="zmq__connector_8hpp_source.html#l00057">57</a> of file <a class="el" href="zmq__connector_8hpp_source.html">zmq_connector.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="zmq__connector_8hpp_source.html#l00069">69</a> of file <a class="el" href="zmq__connector_8hpp_source.html">zmq_connector.hpp</a>.</p>
 
 </div>
 </div>
@@ -836,7 +855,7 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classlibe3_1_1E3Connector.html#aac74457370377b4f2e1c061a225cb6b3">libe3::E3Connector</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="zmq__connector_8hpp_source.html#l00061">61</a> of file <a class="el" href="zmq__connector_8hpp_source.html">zmq_connector.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="zmq__connector_8hpp_source.html#l00073">73</a> of file <a class="el" href="zmq__connector_8hpp_source.html">zmq_connector.hpp</a>.</p>
 
 </div>
 </div>

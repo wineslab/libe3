@@ -26,7 +26,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">libe3<span id="projectnumber">&#160;0.6.1</span>
+   <div id="projectname">libe3<span id="projectnumber">&#160;0.7.0</span>
    </div>
    <div id="projectbrief">C++ library for E3AP RAN vendor integration</div>
   </td>
@@ -159,7 +159,7 @@ Minimal Python example</h1>
 <div class="line"> </div>
 <div class="line">cfg = e3.E3Config()</div>
 <div class="line">cfg.role = e3.E3Role_DAPP</div>
-<div class="line">cfg.link_layer = e3.E3LinkLayer_ZMQ</div>
+<div class="line">cfg.link_layer = e3.E3LinkLayer_ZMQ   <span class="comment"># or E3LinkLayer_POSIX, or E3LinkLayer_URING (Linux, built with liburing)</span></div>
 <div class="line">cfg.transport_layer = e3.E3TransportLayer_IPC</div>
 <div class="line">cfg.encoding = e3.EncodingFormat_ASN1        <span class="comment"># must match the RAN&#39;s E3Configuration</span></div>
 <div class="line">cfg.dapp_name = <span class="stringliteral">&quot;MyDApp&quot;</span></div>

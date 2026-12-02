@@ -26,7 +26,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">libe3<span id="projectnumber">&#160;0.6.1</span>
+   <div id="projectname">libe3<span id="projectnumber">&#160;0.7.0</span>
    </div>
    <div id="projectbrief">C++ library for E3AP RAN vendor integration</div>
   </td>
@@ -92,10 +92,10 @@ $(function(){initNavTree('md_docs_2e3ap_2integrator-guide.html','',''); });
   <div class="headertitle"><div class="title">E3AP: integrator guide </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md366"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md380"></a></p>
 <p>For an engineer who adds E3AP to a RAN stack (the E3 Agent side) or to a dApp (the client side). It is not part of the specification: the specification is the six numbered files in <a class="el" href="dir_af0c76cc165e127d1e03e322192d98eb.html">README.md</a>. This guide holds the code pointers, the configuration, the tests that pin the wire and a list of stale comments.</p>
 <p>Paths are in this repository. Line numbers were read from the tree on top of the interop changes that this branch builds on. They drift. Function names are the stable reference. The OpenAirInterface side is the E3 agent in <span class="tt">openair2/E3AP/</span> of the OpenAirInterface implementation.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md367"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md381"></a>
 Choose a route</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -108,7 +108,7 @@ Choose a route</h1>
 <td class="markdownTableBodyNone"><b>C. Write the codec by hand</b>  </td><td class="markdownTableBodyNone">full control  </td><td class="markdownTableBodyNone">your stack already has an APER library  </td></tr>
 </table>
 <p>Whatever you choose, the pinned APER vectors in <span class="tt">tests/test_asn1_golden.cpp</span> are the acceptance test. The same vectors are in <a href="04-encoding.md#worked-examples">04-encoding.md</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md368"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md382"></a>
 Configuration of the library</h1>
 <p><span class="tt">E3Config</span> in <span class="tt"><a class="el" href="types_8hpp.html" title="E3AP Protocol Types - Vendor-neutral type definitions.">include/libe3/types.hpp</a></span> selects the role, the link, the encoding and the endpoints.</p>
 <table class="markdownTable">
@@ -123,7 +123,7 @@ Configuration of the library</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">e3ap_version</span>  </td><td class="markdownTableBodyNone"><span class="tt">1.0.0</span>  </td><td class="markdownTableBodyNone">sent in every SETUP REQUEST and SETUP RESPONSE. <span class="tt">init()</span> returns <span class="tt">INVALID_PARAM</span> if it is not 1 to 32 octets (<span class="tt"><a class="el" href="e3__interface_8cpp.html" title="E3Interface implementation.">e3_interface.cpp</a>:243-254</span>)  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><span class="tt">link_layer</span>  </td><td class="markdownTableBodyNone">ZMQ  </td><td class="markdownTableBodyNone">POSIX if the build has no ZeroMQ  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">link_layer</span>  </td><td class="markdownTableBodyNone">ZMQ  </td><td class="markdownTableBodyNone">POSIX if the build has no ZeroMQ. URING is the POSIX link driven through io_uring: the same endpoint, sockets and bytes, so every POSIX row of this table holds for it, and a URING peer works with a POSIX one. Linux with liburing only; <span class="tt">init()</span> fails where the build or the kernel lacks it (<a class="el" href="md_docs_2connectors_2uring.html">docs/connectors/uring.md</a>)  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">transport_layer</span>  </td><td class="markdownTableBodyNone">IPC  </td><td class="markdownTableBodyNone">SCTP only with <span class="tt">LIBE3_ENABLE_SCTP</span>  </td></tr>
 <tr class="markdownTableRowOdd">
@@ -144,9 +144,9 @@ Configuration of the library</h1>
 <td class="markdownTableBodyNone"><span class="tt">io_thread_affinity</span>, <span class="tt">io_thread_niceness</span>  </td><td class="markdownTableBodyNone">-1, 0  </td><td class="markdownTableBodyNone">Linux only. Apply to the inbound, outbound and report threads  </td></tr>
 </table>
 <p><span class="tt">connect_timeout_ms</span>, <span class="tt">recv_timeout_ms</span>, <span class="tt">send_timeout_ms</span>, <span class="tt">receive_buffer_size</span> and <span class="tt">send_buffer_size</span> are not read by any code in <span class="tt">src/</span>. The real values are constants in the connectors.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md369"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md383"></a>
 Where each claim comes from</h1>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md370"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md384"></a>
 Identity and links (chapter 01)</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -170,13 +170,13 @@ Identity and links (chapter 01)</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">TCP and SCTP: the E3 Agent listens on all addresses, IPv4 and IPv6, backlog 64, unless the endpoint names a host. The dApp connects to <span class="tt">127.0.0.1</span> unless the endpoint names a host  </td><td class="markdownTableBodyNone"><span class="tt">PosixE3Connector::listen_on</span>, <span class="tt">connect_to</span>  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">SCTP is a one-to-one stream socket with two streams requested, <span class="tt">SCTP_NODELAY</span>, buffers and delayed SACK set before the association exists, payload protocol identifier <span class="tt">0x00E3A001</span> and a stream chosen from the kind of PDU  </td><td class="markdownTableBodyNone"><span class="tt">PosixE3Connector::tune_socket</span>, <span class="tt">write_pdu</span>, <span class="tt">read_one</span>  </td></tr>
+<td class="markdownTableBodyNone">SCTP is a one-to-one stream socket with two streams requested, <span class="tt">SCTP_NODELAY</span>, buffers and delayed SACK set before the association exists, a retransmission timeout of 120 ms at first and 20 to 250 ms after, payload protocol identifier <span class="tt">0x00E3A001</span> and a stream chosen from the kind of PDU. Linux's own smallest timeout, 1 s, let a burst of large PDUs stall a send past the 500 ms send timeout, and the E3 Agent then dropped the dApp (7 to 8 times in 100 runs of 2000 PDUs on either socket link; never with these values)  </td><td class="markdownTableBodyNone"><span class="tt">tune_socket</span> in <span class="tt"><a class="el" href="socket__link_8cpp.html" title="Endpoint, sockets and framing shared by the POSIX and the io_uring link.">socket_link.cpp</a></span>; <span class="tt">write_pdu</span>, <span class="tt">read_one</span>; <span class="tt">UringE3Connector::prepare_send</span>, <span class="tt">consume_into</span>  </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">The dApp retries its connection 10 times at 200 ms intervals, and opens a new connection for each setup attempt  </td><td class="markdownTableBodyNone"><span class="tt">PosixE3Connector::setup_initial_connection_client</span>, <span class="tt">send_setup_request_client</span>  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Lowest free dApp identifier and subscription identifier  </td><td class="markdownTableBodyNone"><span class="tt"><a class="el" href="subscription__manager_8cpp.html" title="E3 Subscription Manager implementation.">src/core/subscription_manager.cpp</a>:58-82</span>, <span class="tt">211</span>  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md371"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md385"></a>
 Procedures (chapter 03)</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -238,25 +238,25 @@ Procedures (chapter 03)</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Outbound queue of 128 places, 10 ms pop  </td><td class="markdownTableBodyNone"><span class="tt"><a class="el" href="e3__interface_8cpp.html" title="E3Interface implementation.">e3_interface.cpp</a>:269</span>, <span class="tt">753-813</span>; <span class="tt"><a class="el" href="lockfree__queue_8hpp.html" title="Lock-free bounded blocking queue for the E3AP hot paths.">include/libe3/lockfree_queue.hpp</a>:55</span>  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md372"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md386"></a>
 Encoding and framing (chapter 04)</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Claim  </th><th class="markdownTableHeadNone">Code pointer  </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">POSIX over TCP: 4 octets of length in network order, then the E3-PDU, in both directions. A receiver refuses 0 and more than 65536  </td><td class="markdownTableBodyNone"><span class="tt">write_pdu</span>, <span class="tt">pop_stream_frame</span> in <span class="tt"><a class="el" href="posix__connector_8cpp.html" title="POSIX socket connector implementation.">posix_connector.cpp</a></span>  </td></tr>
+<td class="markdownTableBodyNone">POSIX over TCP: 4 octets of length in network order, then the E3-PDU, in both directions. A receiver refuses 0 and more than 65536  </td><td class="markdownTableBodyNone"><span class="tt">parse_stream_frame</span>, <span class="tt">write_stream_prefix</span> in <span class="tt"><a class="el" href="socket__link_8cpp.html" title="Endpoint, sockets and framing shared by the POSIX and the io_uring link.">socket_link.cpp</a></span>, shared by both socket links; <span class="tt">write_pdu</span>, <span class="tt">pop_stream_frame</span> in <span class="tt"><a class="el" href="posix__connector_8cpp.html" title="POSIX socket connector implementation.">posix_connector.cpp</a></span>; <span class="tt">consume_into</span>, <span class="tt">prepare_send</span> in <span class="tt"><a class="el" href="uring__connector_8cpp.html" title="io_uring connector implementation">uring_connector.cpp</a></span>  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">POSIX over IPC (a sequenced-packet socket) and over SCTP: one E3-PDU is one message, with no prefix. A message longer than 65536 octets is an error on IPC and on SCTP  </td><td class="markdownTableBodyNone"><span class="tt">write_pdu</span>, <span class="tt">read_one</span>  </td></tr>
+<td class="markdownTableBodyNone">POSIX over IPC (a sequenced-packet socket) and over SCTP: one E3-PDU is one message, with no prefix. A message longer than 65536 octets is an error on IPC and on SCTP  </td><td class="markdownTableBodyNone"><span class="tt">write_pdu</span>, <span class="tt">read_one</span>; <span class="tt">consume_into</span>; <span class="tt">set_sctp_send_info</span>, <span class="tt">sctp_ppid_acceptable</span> in <span class="tt"><a class="el" href="socket__link_8cpp.html" title="Endpoint, sockets and framing shared by the POSIX and the io_uring link.">socket_link.cpp</a></span>  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">The first E3-PDU of a POSIX connection goes to the setup path, every later one to <span class="tt">receive</span>  </td><td class="markdownTableBodyNone"><span class="tt">PosixE3Connector::pump</span>  </td></tr>
+<td class="markdownTableBodyNone">The first E3-PDU of a POSIX connection goes to the setup path, every later one to <span class="tt">receive</span>  </td><td class="markdownTableBodyNone"><span class="tt">PosixE3Connector::pump</span>, <span class="tt">UringE3Connector::deliver</span>  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">Per-peer send timeout 500 ms  </td><td class="markdownTableBodyNone"><span class="tt">PosixE3Connector::tune_socket</span>  </td></tr>
+<td class="markdownTableBodyNone">Per-peer send timeout 500 ms  </td><td class="markdownTableBodyNone"><span class="tt">tune_socket</span> in <span class="tt"><a class="el" href="socket__link_8cpp.html" title="Endpoint, sockets and framing shared by the POSIX and the io_uring link.">socket_link.cpp</a></span>; <span class="tt">UringE3Connector::transmit</span> cancels a write still waiting then  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">A POSIX E3 Agent removes a dApp whose connection closed, with or without a message after its setup request. ZeroMQ cannot tell its peers apart, so there the idle time removes the dApp  </td><td class="markdownTableBodyNone"><span class="tt">PosixE3Connector::drop_peer</span>, <span class="tt">take_closed_peers</span>; <span class="tt">E3Interface::remove_dapps_of_closed_peers</span>  </td></tr>
+<td class="markdownTableBodyNone">A POSIX E3 Agent removes a dApp whose connection closed, with or without a message after its setup request. ZeroMQ cannot tell its peers apart, so there the idle time removes the dApp  </td><td class="markdownTableBodyNone"><span class="tt">PosixE3Connector::drop_peer</span>, <span class="tt">UringE3Connector::drop</span>, <span class="tt">take_closed_peers</span>; <span class="tt">E3Interface::remove_dapps_of_closed_peers</span>  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">A POSIX E3 Agent binds a dApp identifier to the connection of the setup request it answered, and drops a later message that names it on another connection  </td><td class="markdownTableBodyNone"><span class="tt">E3Interface::bind_dapp_to_connection</span>, <span class="tt">admit_dapp_message</span>, <span class="tt">last_setup_peer_token</span>  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">A POSIX E3 Agent sends each PDU on the connection of the dApp it names, and a PDU for a dApp it cannot tie to a connection to every connection  </td><td class="markdownTableBodyNone"><span class="tt">E3Interface::outbound_loop_ran</span> (<span class="tt">target_dapp_of</span>), <span class="tt">PosixE3Connector::send_to</span>  </td></tr>
+<td class="markdownTableBodyNone">A POSIX E3 Agent sends each PDU on the connection of the dApp it names, and a PDU for a dApp it cannot tie to a connection to every connection  </td><td class="markdownTableBodyNone"><span class="tt">E3Interface::outbound_loop_ran</span> (<span class="tt">target_dapp_of</span>), <span class="tt">PosixE3Connector::send_to</span>, <span class="tt">UringE3Connector::send_to</span>  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">A dApp that lost the E3 Agent registers again every <span class="tt">reconnect_interval_ms</span> (default 1000, 0 is off), with a new identifier and no subscriptions. <span class="tt">release()</span> and <span class="tt">stop()</span> end it  </td><td class="markdownTableBodyNone"><span class="tt"><a class="el" href="e3__interface_8cpp.html" title="E3Interface implementation.">e3_interface.cpp</a>:1489-1538</span>  </td></tr>
 <tr class="markdownTableRowOdd">
@@ -272,7 +272,7 @@ Encoding and framing (chapter 04)</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Protobuf: response code and wrapper  </td><td class="markdownTableBodyNone"><span class="tt"><a class="el" href="protobuf__encoder_8cpp.html" title="Protocol Buffers encoder for E3AP PDUs.">src/encoder/protobuf_encoder.cpp</a>:48-51</span>, <span class="tt">121-130</span>, <span class="tt">407</span>  </td></tr>
 </table>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md373"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md387"></a>
 The pinned vectors</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -287,7 +287,7 @@ The pinned vectors</h2>
 <td class="markdownTableBodyNone"><span class="tt">tests/test_encoder_equivalence.cpp</span>  </td><td class="markdownTableBodyNone">the same PDU through the three encodings  </td></tr>
 </table>
 <p>Update the hex in <span class="tt">tests/test_asn1_golden.cpp</span> and add a row to the change ledger in <a class="el" href="md_docs_2interop.html">../interop.md</a> in the same pull request as any change of the wire.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md374"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md388"></a>
 Stale comments in the code</h1>
 <p>These comments disagree with the code. They are not discrepancies of the protocol.</p>
 <ul>
@@ -299,7 +299,7 @@ Stale comments in the code</h1>
 <li><span class="tt">LIBE3_PROTOCOL_VERSION</span>, <span class="tt">MAX_ACTION_DATA_SIZE</span>, <span class="tt">MAX_DAPP_REPORT_DATA_SIZE</span> and <span class="tt">MAX_XAPP_CTRL_DATA_SIZE</span> in <span class="tt"><a class="el" href="types_8hpp.html" title="E3AP Protocol Types - Vendor-neutral type definitions.">types.hpp</a></span> are not used.</li>
 <li>The README of the repository lists <span class="tt">send_control</span> and <span class="tt">send_report</span> without <span class="tt">sequence_id</span>, and lists the unused timeout and buffer fields.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md375"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md389"></a>
 Checklist for a new E3 Agent</h1>
 <ol type="1">
 <li>Open the channels with the same link, transport and encoding as your dApps. On a POSIX link that is one endpoint, and a dApp sent by an earlier layout of <a class="el" href="namespacelibe3.html">libe3</a> (three connections, no length prefix over IPC and SCTP) cannot connect to it.</li>

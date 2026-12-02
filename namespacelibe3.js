@@ -1,6 +1,7 @@
 var namespacelibe3 =
 [
     [ "e2sm_dapp", "namespacelibe3_1_1e2sm__dapp.html", "namespacelibe3_1_1e2sm__dapp" ],
+    [ "socket_link", "namespacelibe3_1_1socket__link.html", "namespacelibe3_1_1socket__link" ],
     [ "e3ap", "namespacelibe3_1_1e3ap.html", "namespacelibe3_1_1e3ap" ],
     [ "py", "namespacelibe3_1_1py.html", "namespacelibe3_1_1py" ],
     [ "DAppSubscriptionState", "classlibe3_1_1DAppSubscriptionState.html", "classlibe3_1_1DAppSubscriptionState" ],
@@ -39,6 +40,11 @@ var namespacelibe3 =
     [ "DAppEntry", "structlibe3_1_1DAppEntry.html", "structlibe3_1_1DAppEntry" ],
     [ "SubscriptionEntry", "structlibe3_1_1SubscriptionEntry.html", "structlibe3_1_1SubscriptionEntry" ],
     [ "PosixE3Connector", "classlibe3_1_1PosixE3Connector.html", "classlibe3_1_1PosixE3Connector" ],
+    [ "UringE3Connector", "classlibe3_1_1UringE3Connector.html", "classlibe3_1_1UringE3Connector" ],
+    [ "RingCompletion", "structlibe3_1_1RingCompletion.html", "structlibe3_1_1RingCompletion" ],
+    [ "RingOptions", "structlibe3_1_1RingOptions.html", "structlibe3_1_1RingOptions" ],
+    [ "RingFile", "structlibe3_1_1RingFile.html", "structlibe3_1_1RingFile" ],
+    [ "UringRing", "classlibe3_1_1UringRing.html", "classlibe3_1_1UringRing" ],
     [ "ZmqE3Connector", "classlibe3_1_1ZmqE3Connector.html", "classlibe3_1_1ZmqE3Connector" ],
     [ "Asn1E3Encoder", "classlibe3_1_1Asn1E3Encoder.html", "classlibe3_1_1Asn1E3Encoder" ],
     [ "JsonE3Encoder", "classlibe3_1_1JsonE3Encoder.html", "classlibe3_1_1JsonE3Encoder" ],
@@ -99,7 +105,8 @@ var namespacelibe3 =
     ] ],
     [ "E3LinkLayer", "namespacelibe3.html#a6cf81048dab516aa29417bb0dc741d0e", [
       [ "ZMQ", "namespacelibe3.html#a6cf81048dab516aa29417bb0dc741d0ea38cf8f016825407fb4e79e319d87bd5e", null ],
-      [ "POSIX", "namespacelibe3.html#a6cf81048dab516aa29417bb0dc741d0ea0028405011724c5677faba466637b1e5", null ]
+      [ "POSIX", "namespacelibe3.html#a6cf81048dab516aa29417bb0dc741d0ea0028405011724c5677faba466637b1e5", null ],
+      [ "URING", "namespacelibe3.html#a6cf81048dab516aa29417bb0dc741d0ea6c9da02afb9983fa5b1994f54387e9ef", null ]
     ] ],
     [ "E3Role", "namespacelibe3.html#a42d84c47e47cdcae78a4214ab412b2ec", [
       [ "RAN", "namespacelibe3.html#a42d84c47e47cdcae78a4214ab412b2eca76fd9d0957bea1e9be70ead21603222c", null ],
@@ -153,6 +160,7 @@ var namespacelibe3 =
     [ "cause_from_string", "namespacelibe3.html#aea5cad3e2e304461d5a38de98ca6a7bf", null ],
     [ "cause_from_value", "namespacelibe3.html#ab9079f464bfd858520f4bbce5386384b", null ],
     [ "cause_to_string", "namespacelibe3.html#a289413885a89ed74d969b7723f8e012e", null ],
+    [ "consume_into", "namespacelibe3.html#afd9b250ea672ea902fa622313a499292", null ],
     [ "cpu_relax", "namespacelibe3.html#a979479d8033aec7c1268d3a5af3223c7", null ],
     [ "create_connector", "namespacelibe3.html#a0ae46c52a51f72753d07fa244ad371d9", null ],
     [ "create_encoder", "namespacelibe3.html#a3fd9e4c182481cd094c35bab83ede638", null ],

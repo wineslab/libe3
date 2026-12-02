@@ -26,7 +26,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">libe3<span id="projectnumber">&#160;0.6.1</span>
+   <div id="projectname">libe3<span id="projectnumber">&#160;0.7.0</span>
    </div>
    <div id="projectbrief">C++ library for E3AP RAN vendor integration</div>
   </td>
@@ -93,6 +93,9 @@ $(function(){initNavTree('classlibe3_1_1DAppSubscriptionState.html','','classlib
 </div><!--header-->
 <div class="contents">
 
+<p>What a dApp knows about its session with the RAN: the identifier it was assigned, the RAN functions on offer and its active subscriptions.  
+ <a href="#details">More...</a></p>
+
 <p><code>#include &lt;<a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
@@ -122,6 +125,7 @@ Public Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a68a31bb303c90eb6c8b00f070b3d3371" id="r_a68a31bb303c90eb6c8b00f070b3d3371"><td class="memItemLeft" align="right" valign="top">std::mutex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a68a31bb303c90eb6c8b00f070b3d3371">mu</a></td></tr>
+<tr class="memdesc:a68a31bb303c90eb6c8b00f070b3d3371"><td class="mdescLeft">&#160;</td><td class="mdescRight">Guards every member below; hold it when reading or writing them directly.  <br /></td></tr>
 <tr class="memitem:a43cbaa7228ed68e8ca4c907b7e97ce5c" id="r_a43cbaa7228ed68e8ca4c907b7e97ce5c"><td class="memItemLeft" align="right" valign="top">std::optional&lt; uint32_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a43cbaa7228ed68e8ca4c907b7e97ce5c">assigned_dapp_id</a></td></tr>
 <tr class="memdesc:a43cbaa7228ed68e8ca4c907b7e97ce5c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Assigned by the RAN in <a class="el" href="structlibe3_1_1SetupResponse.html" title="E3AP Setup Response structure.">SetupResponse</a>. nullopt until setup completes.  <br /></td></tr>
 <tr class="memitem:a01046e990e36ad6805f61dda252d33cc" id="r_a01046e990e36ad6805f61dda252d33cc"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structlibe3_1_1RanFunctionDef.html">RanFunctionDef</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a01046e990e36ad6805f61dda252d33cc">remote_ran_functions</a></td></tr>
@@ -134,8 +138,10 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:aa156f903f3113f522bc3f49165bf04ef"><td class="mdescLeft">&#160;</td><td class="mdescRight">rf_id -&gt; when its subscriptionTime runs out; absent for no limit  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock">
-<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00036">36</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
+<div class="textblock"><p>What a dApp knows about its session with the RAN: the identifier it was assigned, the RAN functions on offer and its active subscriptions. </p>
+<p>Every helper takes the lock. The public members are for callers that hold <span class="tt"><a class="el" href="#a68a31bb303c90eb6c8b00f070b3d3371" title="Guards every member below; hold it when reading or writing them directly.">mu</a></span> themselves. </p>
+
+<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00043">43</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a64da3b3daa86423b33e89ca51328bfa0" name="a64da3b3daa86423b33e89ca51328bfa0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a64da3b3daa86423b33e89ca51328bfa0">&#9670;&#160;</a></span>DAppSubscriptionState() <span class="overload">[1/2]</span></h2>
@@ -212,8 +218,9 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Snapshot of active subscription IDs. </p>
+<dl class="section return"><dt>Returns</dt><dd>the IDs of the active subscriptions, in no particular order </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00152">152</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00165">165</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
 
 </div>
 </div>
@@ -242,7 +249,7 @@ Public Attributes</h2></td></tr>
 
 <p>Forget the RAN's assignment and every subscription (session ended). </p>
 
-<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00057">57</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00067">67</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
 
 </div>
 </div>
@@ -278,7 +285,7 @@ Public Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>the RAN functions whose subscription was forgotten </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00095">95</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00105">105</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
 
 </div>
 </div>
@@ -335,8 +342,15 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Store the assignment from a <a class="el" href="structlibe3_1_1SetupResponse.html" title="E3AP Setup Response structure.">SetupResponse</a>. Called once after a positive <a class="el" href="structlibe3_1_1SetupResponse.html" title="E3AP Setup Response structure.">SetupResponse</a> arrives. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">dapp_id</td><td>identifier the RAN assigned to this dApp </td></tr>
+    <tr><td class="paramname">functions</td><td>RAN functions the RAN advertised </td></tr>
+  </table>
+  </dd>
+</dl>
 
-<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00047">47</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00057">57</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
 
 </div>
 </div>
@@ -382,7 +396,7 @@ Public Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00077">77</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00087">87</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
 
 </div>
 </div>
@@ -410,9 +424,15 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Remove the subscription with a given subscription ID. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">subscription_id</td><td>ID of the subscription to remove </td></tr>
+  </table>
+  </dd>
+</dl>
 <dl class="section return"><dt>Returns</dt><dd>true if a subscription was removed; false if none existed. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00136">136</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00148">148</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
 
 </div>
 </div>
@@ -440,9 +460,15 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Remove the subscription for a given RAN function. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">ran_function_id</td><td>RAN function whose subscription is removed </td></tr>
+  </table>
+  </dd>
+</dl>
 <dl class="section return"><dt>Returns</dt><dd>true if a subscription was removed; false if none existed. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00119">119</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00130">130</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
 
 </div>
 </div>
@@ -470,8 +496,9 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Snapshot of RAN function IDs this dApp is currently subscribed to. </p>
+<dl class="section return"><dt>Returns</dt><dd>the RAN function IDs, in no particular order </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00166">166</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00180">180</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
 
 </div>
 </div>
@@ -499,8 +526,15 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Look up subscription ID for a RAN function. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">ran_function_id</td><td>RAN function to look up </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the subscription ID, or nullopt when there is no subscription </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00180">180</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00196">196</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
 
 </div>
 </div>
@@ -519,7 +553,7 @@ Public Attributes</h2></td></tr>
 
 <p>Assigned by the RAN in <a class="el" href="structlibe3_1_1SetupResponse.html" title="E3AP Setup Response structure.">SetupResponse</a>. nullopt until setup completes. </p>
 
-<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00197">197</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00214">214</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
 
 </div>
 </div>
@@ -543,7 +577,9 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00194">194</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
+<p>Guards every member below; hold it when reading or writing them directly. </p>
+
+<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00211">211</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
 
 </div>
 </div>
@@ -561,7 +597,7 @@ Public Attributes</h2></td></tr>
 
 <p>rf_id -&gt; when its subscriptionTime runs out; absent for no limit </p>
 
-<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00207">207</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00224">224</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
 
 </div>
 </div>
@@ -579,7 +615,7 @@ Public Attributes</h2></td></tr>
 
 <p>rf_id -&gt; sub_id </p>
 
-<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00203">203</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00220">220</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
 
 </div>
 </div>
@@ -597,7 +633,7 @@ Public Attributes</h2></td></tr>
 
 <p>RAN functions advertised by the RAN in <a class="el" href="structlibe3_1_1SetupResponse.html" title="E3AP Setup Response structure.">SetupResponse</a>. </p>
 
-<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00200">200</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00217">217</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
 
 </div>
 </div>
@@ -615,7 +651,7 @@ Public Attributes</h2></td></tr>
 
 <p>sub_id -&gt; rf_id (reverse, used for <a class="el" href="structlibe3_1_1SubscriptionDelete.html" title="E3AP Subscription Delete structure.">SubscriptionDelete</a>) </p>
 
-<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00205">205</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="dapp__subscription__state_8hpp_source.html#l00222">222</a> of file <a class="el" href="dapp__subscription__state_8hpp_source.html">dapp_subscription_state.hpp</a>.</p>
 
 </div>
 </div>

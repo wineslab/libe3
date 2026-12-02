@@ -26,7 +26,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">libe3<span id="projectnumber">&#160;0.6.1</span>
+   <div id="projectname">libe3<span id="projectnumber">&#160;0.7.0</span>
    </div>
    <div id="projectbrief">C++ library for E3AP RAN vendor integration</div>
   </td>
@@ -241,10 +241,10 @@ Public Member Functions</h2></td></tr>
 <div class="line">agent.stop();</div>
 <div class="ttc" id="aclasslibe3_1_1E3Agent_html"><div class="ttname"><a href="classlibe3_1_1E3Agent.html">libe3::E3Agent</a></div><div class="ttdoc">E3Agent - Main façade for RAN vendor integration.</div><div class="ttdef"><b>Definition</b> <a href="e3__agent_8hpp_source.html#l00094">e3_agent.hpp:94</a></div></div>
 <div class="ttc" id="aclasslibe3_1_1E3Agent_html_a94e98e9001263ed16d869dce6d647abc"><div class="ttname"><a href="#a94e98e9001263ed16d869dce6d647abc">libe3::E3Agent::config</a></div><div class="ttdeci">const E3Config &amp; config() const noexcept</div><div class="ttdoc">Get current configuration.</div><div class="ttdef"><b>Definition</b> <a href="e3__agent_8cpp_source.html#l00341">e3_agent.cpp:341</a></div></div>
-<div class="ttc" id="anamespacelibe3_html_a24bf966c6225dc47ac47d7a8a1986c40ac8660c6d72e7323867ec800d6bb953df"><div class="ttname"><a href="namespacelibe3.html#a24bf966c6225dc47ac47d7a8a1986c40ac8660c6d72e7323867ec800d6bb953df">libe3::E3TransportLayer::IPC</a></div><div class="ttdeci">@ IPC</div><div class="ttdoc">Unix Domain Sockets / IPC.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00088">types.hpp:88</a></div></div>
+<div class="ttc" id="anamespacelibe3_html_a24bf966c6225dc47ac47d7a8a1986c40ac8660c6d72e7323867ec800d6bb953df"><div class="ttname"><a href="namespacelibe3.html#a24bf966c6225dc47ac47d7a8a1986c40ac8660c6d72e7323867ec800d6bb953df">libe3::E3TransportLayer::IPC</a></div><div class="ttdeci">@ IPC</div><div class="ttdoc">Unix Domain Sockets / IPC.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00089">types.hpp:89</a></div></div>
 <div class="ttc" id="anamespacelibe3_html_a6cf81048dab516aa29417bb0dc741d0ea38cf8f016825407fb4e79e319d87bd5e"><div class="ttname"><a href="namespacelibe3.html#a6cf81048dab516aa29417bb0dc741d0ea38cf8f016825407fb4e79e319d87bd5e">libe3::E3LinkLayer::ZMQ</a></div><div class="ttdeci">@ ZMQ</div><div class="ttdoc">ZeroMQ-based transport.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00063">types.hpp:63</a></div></div>
 <div class="ttc" id="anamespacelibe3_html_a7f13391272eb5ca90bf9d7f86b841444a0ecd11c1d7a287401d148a23bbd7a2f8"><div class="ttname"><a href="namespacelibe3.html#a7f13391272eb5ca90bf9d7f86b841444a0ecd11c1d7a287401d148a23bbd7a2f8">libe3::EncodingFormat::JSON</a></div><div class="ttdeci">@ JSON</div><div class="ttdoc">JSON encoding (for development/debugging).</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00055">types.hpp:55</a></div></div>
-<div class="ttc" id="astructlibe3_1_1E3Config_html"><div class="ttname"><a href="structlibe3_1_1E3Config.html">libe3::E3Config</a></div><div class="ttdoc">Configuration for E3Agent.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00506">types.hpp:506</a></div></div>
+<div class="ttc" id="astructlibe3_1_1E3Config_html"><div class="ttname"><a href="structlibe3_1_1E3Config.html">libe3::E3Config</a></div><div class="ttdoc">Configuration for E3Agent.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00507">types.hpp:507</a></div></div>
 </div><!-- fragment --><p><b>Thread Safety:</b> All public methods are thread-safe. The agent manages its own internal threads for protocol handling. </p>
 
 <p class="definition">Definition at line <a class="el" href="e3__agent_8hpp_source.html#l00094">94</a> of file <a class="el" href="e3__agent_8hpp_source.html">e3_agent.hpp</a>.</p>
@@ -1185,7 +1185,7 @@ ErrorCode::STATE_ERROR if agent is already running </dd></dl>
 <p>Send an indication message to a specific dApp. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">dapp_id</td><td>Target dApp identifier </td></tr>
+    <tr><td class="paramname">dapp_id</td><td><a class="el" href="structlibe3_1_1socket__link_1_1Target.html" title="Where the endpoint string says to listen or connect.">Target</a> dApp identifier </td></tr>
     <tr><td class="paramname">ran_function_id</td><td>RAN function identifier </td></tr>
     <tr><td class="paramname">data</td><td>E3SM-encoded indication data </td></tr>
   </table>
@@ -1416,7 +1416,7 @@ ErrorCode::STATE_ERROR if agent is already running </dd></dl>
 <p>Send an xApp control action to a specific dApp coming from the E2SM-DAPP. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">dapp_id</td><td>Target dApp identifier </td></tr>
+    <tr><td class="paramname">dapp_id</td><td><a class="el" href="structlibe3_1_1socket__link_1_1Target.html" title="Where the endpoint string says to listen or connect.">Target</a> dApp identifier </td></tr>
     <tr><td class="paramname">ran_function_id</td><td>RAN function identifier </td></tr>
     <tr><td class="paramname">control_data</td><td>E3SM-encoded control payload </td></tr>
     <tr><td class="paramname">sequence_id</td><td>Correlation id from the E2SM-DAPP control header, so the dApp can carry it back on the control it re-issues. </td></tr>

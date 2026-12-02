@@ -26,7 +26,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">libe3<span id="projectnumber">&#160;0.6.1</span>
+   <div id="projectname">libe3<span id="projectnumber">&#160;0.7.0</span>
    </div>
    <div id="projectbrief">C++ library for E3AP RAN vendor integration</div>
   </td>
@@ -104,7 +104,8 @@ Inheritance diagram for libe3::E3Connector:</div>
   <img src="classlibe3_1_1E3Connector.png" usemap="#libe3_3A_3AE3Connector_map" alt=""/>
   <map id="libe3_3A_3AE3Connector_map" name="libe3_3A_3AE3Connector_map">
 <area href="classlibe3_1_1PosixE3Connector.html" title="POSIX socket-based E3 connector: one endpoint per dApp." alt="libe3::PosixE3Connector" shape="rect" coords="0,56,149,80"/>
-<area href="classlibe3_1_1ZmqE3Connector.html" title="ZeroMQ-based E3 connector." alt="libe3::ZmqE3Connector" shape="rect" coords="159,56,308,80"/>
+<area href="classlibe3_1_1UringE3Connector.html" title="io_uring E3 connector: same endpoint, sockets and bytes as PosixE3Connector" alt="libe3::UringE3Connector" shape="rect" coords="159,56,308,80"/>
+<area href="classlibe3_1_1ZmqE3Connector.html" title="ZeroMQ-based E3 connector." alt="libe3::ZmqE3Connector" shape="rect" coords="318,56,467,80"/>
   </map>
 </div></div>
 <table class="memberdecls">
@@ -190,10 +191,11 @@ Protected Attributes</h2></td></tr>
 <p>This class defines the transport-agnostic interface that all connectors must implement. The design mirrors the original C implementation's function pointer approach, but uses virtual methods for type safety.</p>
 <p>Derived classes:</p><ul>
 <li><a class="el" href="classlibe3_1_1PosixE3Connector.html" title="POSIX socket-based E3 connector: one endpoint per dApp.">PosixE3Connector</a>: POSIX socket-based transport (TCP, SCTP, IPC); one endpoint per dApp carries the setup, inbound and outbound traffic</li>
+<li><a class="el" href="classlibe3_1_1UringE3Connector.html" title="io_uring E3 connector: same endpoint, sockets and bytes as PosixE3Connector">UringE3Connector</a>: the same sockets and wire as <a class="el" href="classlibe3_1_1PosixE3Connector.html" title="POSIX socket-based E3 connector: one endpoint per dApp.">PosixE3Connector</a>, with the waiting and the sends done through io_uring (Linux, liburing)</li>
 <li><a class="el" href="classlibe3_1_1ZmqE3Connector.html" title="ZeroMQ-based E3 connector.">ZmqE3Connector</a>: ZeroMQ-based transport </li>
 </ul>
 
-<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00064">64</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00066">66</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a07d2a7aee506f2669b88f7e2e39e64cb" name="a07d2a7aee506f2669b88f7e2e39e64cb"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a07d2a7aee506f2669b88f7e2e39e64cb">&#9670;&#160;</a></span>~E3Connector()</h2>
@@ -323,7 +325,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Clean up and release all resources. </p>
 
-<p>Implemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#a5583b230f5ffe39460c6373bd5d49453">libe3::PosixE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#aa4faf908ab702dfef5414d98d0c6a305">libe3::ZmqE3Connector</a>.</p>
+<p>Implemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#a5583b230f5ffe39460c6373bd5d49453">libe3::PosixE3Connector</a>, <a class="el" href="classlibe3_1_1UringE3Connector.html#a893bc7a29577f1a2680c82c5da86467f">libe3::UringE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#aa4faf908ab702dfef5414d98d0c6a305">libe3::ZmqE3Connector</a>.</p>
 
 </div>
 </div>
@@ -353,7 +355,7 @@ Protected Attributes</h2></td></tr>
 <p>Get inbound endpoint. </p>
 <dl class="section return"><dt>Returns</dt><dd>The endpoint of the inbound channel </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00294">294</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00296">296</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
 
 </div>
 </div>
@@ -383,7 +385,7 @@ Protected Attributes</h2></td></tr>
 <p>Check if connector is connected. </p>
 <dl class="section return"><dt>Returns</dt><dd>true once the connector has set up its connections </dd></dl>
 
-<p>Implemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#afc4fe724c4cc6029681ec6c11a03e382">libe3::PosixE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#af69e028d029428a5790a72d3d751199e">libe3::ZmqE3Connector</a>.</p>
+<p>Implemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#afc4fe724c4cc6029681ec6c11a03e382">libe3::PosixE3Connector</a>, <a class="el" href="classlibe3_1_1UringE3Connector.html#a877e90638a6bba54e416c5eb5531156a">libe3::UringE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#af69e028d029428a5790a72d3d751199e">libe3::ZmqE3Connector</a>.</p>
 
 </div>
 </div>
@@ -414,9 +416,9 @@ Protected Attributes</h2></td></tr>
 <p>Call it on the thread that calls <a class="el" href="#a9963f7ca5b31c539904853ad27e471a9" title="Receive data from the inbound channel.">receive()</a>, right after a <a class="el" href="#a9963f7ca5b31c539904853ad27e471a9" title="Receive data from the inbound channel.">receive()</a> that returned bytes. A token names one accepted connection and is never reused by the same connector, so a closed peer's token cannot name a later one.</p>
 <dl class="section return"><dt>Returns</dt><dd>The peer's token, or 0 for a connector that cannot tell its peers apart (the default, and ZeroMQ) </dd></dl>
 
-<p>Reimplemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#a4773f04fe5c6f3655c5372a4784e8718">libe3::PosixE3Connector</a>.</p>
+<p>Reimplemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#a4773f04fe5c6f3655c5372a4784e8718">libe3::PosixE3Connector</a>, and <a class="el" href="classlibe3_1_1UringE3Connector.html#ad5d9b339808a0ecdc68ec9d93a9ab5fb">libe3::UringE3Connector</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00227">227</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00229">229</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
 
 </div>
 </div>
@@ -447,9 +449,9 @@ Protected Attributes</h2></td></tr>
 <p>Call it on the thread that calls <a class="el" href="#a0ab089ce40dd51cecbd8faf39aceb771" title="Receive a setup request.">recv_setup_request()</a>, right after a call that returned bytes. The token is the one <a class="el" href="#a5a41d42c96740aa4f0f70c77bd83f910" title="Which peer supplied the bytes the last receive() returned (RAN role).">last_peer_token()</a> gives for the same peer's later bytes, so a RAN can tie a dApp to its connection at setup.</p>
 <dl class="section return"><dt>Returns</dt><dd>The peer's token, or 0 for a connector that cannot tell its peers apart (the default, and ZeroMQ) </dd></dl>
 
-<p>Reimplemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#a535c2512e1cef6a76c0825bceefe4da5">libe3::PosixE3Connector</a>.</p>
+<p>Reimplemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#a535c2512e1cef6a76c0825bceefe4da5">libe3::PosixE3Connector</a>, and <a class="el" href="classlibe3_1_1UringE3Connector.html#afc2361cfb2adab03c5442e43fc4542a0">libe3::UringE3Connector</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00239">239</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00241">241</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
 
 </div>
 </div>
@@ -479,7 +481,7 @@ Protected Attributes</h2></td></tr>
 <p>Get the link layer type. </p>
 <dl class="section return"><dt>Returns</dt><dd>The link layer this connector runs on </dd></dl>
 
-<p>Implemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#a00b3eb462edc5ba4216db2d11034149c">libe3::PosixE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#a17db571c6bc4da600719e5c23fa981f5">libe3::ZmqE3Connector</a>.</p>
+<p>Implemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#a00b3eb462edc5ba4216db2d11034149c">libe3::PosixE3Connector</a>, <a class="el" href="classlibe3_1_1UringE3Connector.html#a072ea1bd01c3662747a8f44becf8c01b">libe3::UringE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#a17db571c6bc4da600719e5c23fa981f5">libe3::ZmqE3Connector</a>.</p>
 
 </div>
 </div>
@@ -562,7 +564,7 @@ Protected Attributes</h2></td></tr>
 <p>Get outbound endpoint. </p>
 <dl class="section return"><dt>Returns</dt><dd>The endpoint of the outbound channel </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00300">300</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00302">302</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
 
 </div>
 </div>
@@ -598,7 +600,7 @@ Protected Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Number of bytes received; 0 on timeout (nothing yet); ErrorCode::NOT_CONNECTED once the peer has closed (dApp role); any other negative <a class="el" href="namespacelibe3.html#a0f455c3a80f115f8aa8ad664850d6bb3" title="Error codes returned by libe3 operations Use shared error-code list (see libe3/error_codes....">ErrorCode</a> on a transport error </dd></dl>
 
-<p>Implemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#a78be8b3116078571b637153efb88b96d">libe3::PosixE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#abedf1390d6c6c7baed423ceb7593f4c0">libe3::ZmqE3Connector</a>.</p>
+<p>Implemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#a78be8b3116078571b637153efb88b96d">libe3::PosixE3Connector</a>, <a class="el" href="classlibe3_1_1UringE3Connector.html#a2ccd5d931aa11a4a6d5a49a4873c53a0">libe3::UringE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#abedf1390d6c6c7baed423ceb7593f4c0">libe3::ZmqE3Connector</a>.</p>
 
 </div>
 </div>
@@ -634,7 +636,7 @@ Protected Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Number of bytes received, or negative error code </dd></dl>
 
-<p>Implemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#a522da91e27c5c45d132a08fdda32fba9">libe3::PosixE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#ab174110e2c8518390afd7ad617650603">libe3::ZmqE3Connector</a>.</p>
+<p>Implemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#a522da91e27c5c45d132a08fdda32fba9">libe3::PosixE3Connector</a>, <a class="el" href="classlibe3_1_1UringE3Connector.html#a1a7dad67c92cd96f4f492c2a5d1cde9b">libe3::UringE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#ab174110e2c8518390afd7ad617650603">libe3::ZmqE3Connector</a>.</p>
 
 </div>
 </div>
@@ -664,9 +666,9 @@ Protected Attributes</h2></td></tr>
 <p>Receive a <a class="el" href="structlibe3_1_1SetupResponse.html" title="E3AP Setup Response structure.">SetupResponse</a> on the setup channel (dApp role). </p>
 <dl class="section return"><dt>Returns</dt><dd>Number of bytes received, 0 on timeout, a negative <a class="el" href="namespacelibe3.html#a0f455c3a80f115f8aa8ad664850d6bb3" title="Error codes returned by libe3 operations Use shared error-code list (see libe3/error_codes....">ErrorCode</a> on error </dd></dl>
 
-<p>Reimplemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#aa1148301c1383f0a68681a6e529efc9b">libe3::PosixE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#aeaa674b75ad9c9ac9e8509e4c2a1c668">libe3::ZmqE3Connector</a>.</p>
+<p>Reimplemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#aa1148301c1383f0a68681a6e529efc9b">libe3::PosixE3Connector</a>, <a class="el" href="classlibe3_1_1UringE3Connector.html#a8959c45fb62cb08a9e41d3a349fcc7ae">libe3::UringE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#aeaa674b75ad9c9ac9e8509e4c2a1c668">libe3::ZmqE3Connector</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00182">182</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00184">184</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
 
 </div>
 </div>
@@ -696,7 +698,7 @@ Protected Attributes</h2></td></tr>
 <p>Get current role. </p>
 <dl class="section return"><dt>Returns</dt><dd>The role of this peer </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00282">282</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00284">284</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
 
 </div>
 </div>
@@ -732,7 +734,7 @@ Protected Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>ErrorCode::SUCCESS on success, error code otherwise </dd></dl>
 
-<p>Implemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#a7a3d61abfe45806f412e20aeaeaeb4a9">libe3::PosixE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#ad9fdd0a60fb509156ff8e578dd0f1ebd">libe3::ZmqE3Connector</a>.</p>
+<p>Implemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#a7a3d61abfe45806f412e20aeaeaeb4a9">libe3::PosixE3Connector</a>, <a class="el" href="classlibe3_1_1UringE3Connector.html#a7c9cff22995da7928536cdc5200779c2">libe3::UringE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#ad9fdd0a60fb509156ff8e578dd0f1ebd">libe3::ZmqE3Connector</a>.</p>
 
 </div>
 </div>
@@ -768,7 +770,7 @@ Protected Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>ErrorCode::SUCCESS on success, error code otherwise </dd></dl>
 
-<p>Implemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#aba3ef581574f53cc9831325dc6cb1ec9">libe3::PosixE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#acf2ca8a463f4751617f6a92620b8abb4">libe3::ZmqE3Connector</a>.</p>
+<p>Implemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#aba3ef581574f53cc9831325dc6cb1ec9">libe3::PosixE3Connector</a>, <a class="el" href="classlibe3_1_1UringE3Connector.html#a905270275b52347b8c26228db8fa22ba">libe3::UringE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#acf2ca8a463f4751617f6a92620b8abb4">libe3::ZmqE3Connector</a>.</p>
 
 </div>
 </div>
@@ -798,9 +800,9 @@ Protected Attributes</h2></td></tr>
 <p>Send a <a class="el" href="structlibe3_1_1SetupRequest.html" title="E3AP Setup Request structure.">SetupRequest</a> on the setup channel (dApp role). </p>
 <dl class="section return"><dt>Returns</dt><dd>ErrorCode::SUCCESS on success, an error code otherwise </dd></dl>
 
-<p>Reimplemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#a050f26143b9390d56ff01ec94eebfead">libe3::PosixE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#a5d8b4a806fb8bac843e01884652c62bd">libe3::ZmqE3Connector</a>.</p>
+<p>Reimplemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#a050f26143b9390d56ff01ec94eebfead">libe3::PosixE3Connector</a>, <a class="el" href="classlibe3_1_1UringE3Connector.html#ae45733784cb3a8cf5c67b807c8e1d815">libe3::UringE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#a5d8b4a806fb8bac843e01884652c62bd">libe3::ZmqE3Connector</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00174">174</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00176">176</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
 
 </div>
 </div>
@@ -848,9 +850,9 @@ Protected Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>ErrorCode::SUCCESS on success, an error code otherwise </dd></dl>
 
-<p>Reimplemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#a90d25b63717193647dcf0691be6ec4b2">libe3::PosixE3Connector</a>.</p>
+<p>Reimplemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#a90d25b63717193647dcf0691be6ec4b2">libe3::PosixE3Connector</a>, and <a class="el" href="classlibe3_1_1UringE3Connector.html#aac0c95b9899ebcaa89855962b7a60bfe">libe3::UringE3Connector</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00146">146</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00148">148</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
 
 </div>
 </div>
@@ -885,7 +887,7 @@ Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00276">276</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00278">278</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
 
 </div>
 </div>
@@ -915,7 +917,7 @@ Protected Attributes</h2></td></tr>
 <p>Get setup endpoint. </p>
 <dl class="section return"><dt>Returns</dt><dd>The endpoint of the setup channel </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00288">288</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00290">290</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
 
 </div>
 </div>
@@ -945,7 +947,7 @@ Protected Attributes</h2></td></tr>
 <p>Set up the inbound connection (SUB channel). </p>
 <p>This establishes the channel for receiving control actions from dApps. </p><dl class="section return"><dt>Returns</dt><dd>ErrorCode::SUCCESS on success, error code otherwise </dd></dl>
 
-<p>Implemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#aebc794e9cf5f6e92a817610fc1c1a202">libe3::PosixE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#aca6c6851663b5a49894e32dfc70f2282">libe3::ZmqE3Connector</a>.</p>
+<p>Implemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#aebc794e9cf5f6e92a817610fc1c1a202">libe3::PosixE3Connector</a>, <a class="el" href="classlibe3_1_1UringE3Connector.html#a7aed93dd4f272e06f2d97972f6e625f7">libe3::UringE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#aca6c6851663b5a49894e32dfc70f2282">libe3::ZmqE3Connector</a>.</p>
 
 </div>
 </div>
@@ -975,9 +977,9 @@ Protected Attributes</h2></td></tr>
 <p>Connect the inbound channel (dApp role: SUB connect to the RAN's publisher endpoint). </p>
 <dl class="section return"><dt>Returns</dt><dd>ErrorCode::SUCCESS on success, an error code otherwise </dd></dl>
 
-<p>Reimplemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#adbe1526c1f351a3e6e6bf971ac94ee53">libe3::PosixE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#ac4011323bb13d364a645b970d64540d0">libe3::ZmqE3Connector</a>.</p>
+<p>Reimplemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#adbe1526c1f351a3e6e6bf971ac94ee53">libe3::PosixE3Connector</a>, <a class="el" href="classlibe3_1_1UringE3Connector.html#a8b41beb03bf5015df8ac01753980e52a">libe3::UringE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#ac4011323bb13d364a645b970d64540d0">libe3::ZmqE3Connector</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00191">191</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00193">193</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
 
 </div>
 </div>
@@ -1007,7 +1009,7 @@ Protected Attributes</h2></td></tr>
 <p>Set up the initial connection (setup channel). </p>
 <p>This establishes the REQ/REP channel used for E3 Setup procedures. </p><dl class="section return"><dt>Returns</dt><dd>ErrorCode::SUCCESS on success, error code otherwise </dd></dl>
 
-<p>Implemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#ae0b5bed5d0bde736bfc8cee16bb57bb7">libe3::PosixE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#a96a3a5e417f7d26d64174f71a1fdc4c2">libe3::ZmqE3Connector</a>.</p>
+<p>Implemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#ae0b5bed5d0bde736bfc8cee16bb57bb7">libe3::PosixE3Connector</a>, <a class="el" href="classlibe3_1_1UringE3Connector.html#a115e8015552f8809142a3cde560b2697">libe3::UringE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#a96a3a5e417f7d26d64174f71a1fdc4c2">libe3::ZmqE3Connector</a>.</p>
 
 </div>
 </div>
@@ -1037,9 +1039,9 @@ Protected Attributes</h2></td></tr>
 <p>Connect the setup channel (dApp role: REQ connect). </p>
 <dl class="section return"><dt>Returns</dt><dd>ErrorCode::SUCCESS on success, ErrorCode::INVALID_PARAM if the connector has no dApp role </dd></dl>
 
-<p>Reimplemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#a821510b86a0d1aec24a7feafc3309c01">libe3::PosixE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#a96fe3afe2ba766b96fb795daca3f4d66">libe3::ZmqE3Connector</a>.</p>
+<p>Reimplemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#a821510b86a0d1aec24a7feafc3309c01">libe3::PosixE3Connector</a>, <a class="el" href="classlibe3_1_1UringE3Connector.html#a4a4eb282b6ae22f4613fa33dbc926a30">libe3::UringE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#a96fe3afe2ba766b96fb795daca3f4d66">libe3::ZmqE3Connector</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00166">166</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00168">168</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
 
 </div>
 </div>
@@ -1069,7 +1071,7 @@ Protected Attributes</h2></td></tr>
 <p>Set up the outbound connection (PUB channel). </p>
 <p>This establishes the channel for sending indications to dApps. </p><dl class="section return"><dt>Returns</dt><dd>ErrorCode::SUCCESS on success, error code otherwise </dd></dl>
 
-<p>Implemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#af87b02230d7feff391c9eba51a568814">libe3::PosixE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#aea801c0333dfa5368343917c23e8fb0d">libe3::ZmqE3Connector</a>.</p>
+<p>Implemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#af87b02230d7feff391c9eba51a568814">libe3::PosixE3Connector</a>, <a class="el" href="classlibe3_1_1UringE3Connector.html#a2cd7f782e932c116e3295edc56384f1a">libe3::UringE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#aea801c0333dfa5368343917c23e8fb0d">libe3::ZmqE3Connector</a>.</p>
 
 </div>
 </div>
@@ -1099,9 +1101,9 @@ Protected Attributes</h2></td></tr>
 <p>Connect the outbound channel (dApp role: PUB connect to the RAN's subscriber endpoint). </p>
 <dl class="section return"><dt>Returns</dt><dd>ErrorCode::SUCCESS on success, an error code otherwise </dd></dl>
 
-<p>Reimplemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#ad733335f58c2b16785cfbe6b03ce78b5">libe3::PosixE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#a0b0349e33978730857f5f2be77ce6313">libe3::ZmqE3Connector</a>.</p>
+<p>Reimplemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#ad733335f58c2b16785cfbe6b03ce78b5">libe3::PosixE3Connector</a>, <a class="el" href="classlibe3_1_1UringE3Connector.html#a4e65e2f0e5dcc1ea75fb2ad00b5ea788">libe3::UringE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#a0b0349e33978730857f5f2be77ce6313">libe3::ZmqE3Connector</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00200">200</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00202">202</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
 
 </div>
 </div>
@@ -1131,9 +1133,9 @@ Protected Attributes</h2></td></tr>
 <p>Interrupt blocking operations for shutdown. </p>
 <p>Called before joining threads to unblock any blocking socket operations. Default implementation does nothing (for connectors that use timeouts). </p>
 
-<p>Reimplemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#ad24cf60976a943de987c1cb0e3f64b8f">libe3::PosixE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#aec115f18a6d0df057b6da23624d2c04f">libe3::ZmqE3Connector</a>.</p>
+<p>Reimplemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#ad24cf60976a943de987c1cb0e3f64b8f">libe3::PosixE3Connector</a>, <a class="el" href="classlibe3_1_1UringE3Connector.html#a5a30017af4df6e5469d630f9b97dbe92">libe3::UringE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#aec115f18a6d0df057b6da23624d2c04f">libe3::ZmqE3Connector</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00215">215</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00217">217</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
 
 </div>
 </div>
@@ -1164,9 +1166,9 @@ Protected Attributes</h2></td></tr>
 <p>Call it on the thread that calls <a class="el" href="#a9963f7ca5b31c539904853ad27e471a9" title="Receive data from the inbound channel.">receive()</a>. Each token is returned once, and only after the bytes that peer sent before closing were delivered. The default returns nothing: a connector that cannot tell its peers apart cannot tell that one left.</p>
 <dl class="section return"><dt>Returns</dt><dd>The tokens of the peers that closed, oldest first </dd></dl>
 
-<p>Reimplemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#ae00ef6909c6a7c3c379d0740777a3039">libe3::PosixE3Connector</a>.</p>
+<p>Reimplemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#ae00ef6909c6a7c3c379d0740777a3039">libe3::PosixE3Connector</a>, and <a class="el" href="classlibe3_1_1UringE3Connector.html#a9a5a460a4ec2c0881bb5ab68d2b0cc06">libe3::UringE3Connector</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00251">251</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00253">253</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
 
 </div>
 </div>
@@ -1196,7 +1198,7 @@ Protected Attributes</h2></td></tr>
 <p>Get the transport layer type. </p>
 <dl class="section return"><dt>Returns</dt><dd>The transport layer this connector runs on </dd></dl>
 
-<p>Implemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#a8853039ece3574b0ad72f7cc27fcf8c8">libe3::PosixE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#a89b91a5bb8f4d163a7eea4b2ab64c8d8">libe3::ZmqE3Connector</a>.</p>
+<p>Implemented in <a class="el" href="classlibe3_1_1PosixE3Connector.html#a8853039ece3574b0ad72f7cc27fcf8c8">libe3::PosixE3Connector</a>, <a class="el" href="classlibe3_1_1UringE3Connector.html#af93dd283980d1e9eae19d503ef0c995b">libe3::UringE3Connector</a>, and <a class="el" href="classlibe3_1_1ZmqE3Connector.html#a89b91a5bb8f4d163a7eea4b2ab64c8d8">libe3::ZmqE3Connector</a>.</p>
 
 </div>
 </div>
@@ -1223,7 +1225,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Endpoint of the inbound channel. </p>
 
-<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00306">306</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00308">308</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
 
 </div>
 </div>
@@ -1249,7 +1251,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Endpoint of the outbound channel. </p>
 
-<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00307">307</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00309">309</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
 
 </div>
 </div>
@@ -1275,7 +1277,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Role of this peer. </p>
 
-<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00308">308</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00310">310</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
 
 </div>
 </div>
@@ -1301,7 +1303,7 @@ Protected Attributes</h2></td></tr>
 
 <p>Endpoint of the setup channel. </p>
 
-<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00305">305</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="e3__connector_8hpp_source.html#l00307">307</a> of file <a class="el" href="e3__connector_8hpp_source.html">e3_connector.hpp</a>.</p>
 
 </div>
 </div>

@@ -5,6 +5,7 @@ var hierarchy =
       [ "libe3::e2sm_dapp::fixed_octstring< 3, true >", "classlibe3_1_1e2sm__dapp_1_1fixed__octstring.html", null ],
       [ "libe3::e2sm_dapp::fixed_octstring< N, Aligned >", "classlibe3_1_1e2sm__dapp_1_1fixed__octstring.html", null ]
     ] ],
+    [ "libe3::UringE3Connector::Conn", "structlibe3_1_1UringE3Connector_1_1Conn.html", null ],
     [ "libe3::ControlResponse", "structlibe3_1_1ControlResponse.html", null ],
     [ "libe3::ControlResult", "structlibe3_1_1ControlResult.html", null ],
     [ "libe3::e2sm_dapp::dapp_e3_subscription_item_s", "structlibe3_1_1e2sm__dapp_1_1dapp__e3__subscription__item__s.html", null ],
@@ -37,6 +38,7 @@ var hierarchy =
     [ "libe3::E3Config", "structlibe3_1_1E3Config.html", null ],
     [ "libe3::E3Connector", "classlibe3_1_1E3Connector.html", [
       [ "libe3::PosixE3Connector", "classlibe3_1_1PosixE3Connector.html", null ],
+      [ "libe3::UringE3Connector", "classlibe3_1_1UringE3Connector.html", null ],
       [ "libe3::ZmqE3Connector", "classlibe3_1_1ZmqE3Connector.html", null ]
     ] ],
     [ "libe3::E3Encoder", "classlibe3_1_1E3Encoder.html", [
@@ -54,6 +56,7 @@ var hierarchy =
     [ "libe3::E3Agent::Impl", "structlibe3_1_1E3Agent_1_1Impl.html", null ],
     [ "libe3::py::DAppSession::Impl", "structlibe3_1_1py_1_1DAppSession_1_1Impl.html", null ],
     [ "libe3::IndicationMessage", "structlibe3_1_1IndicationMessage.html", null ],
+    [ "libe3::UringE3Connector::Conn::iov", "structlibe3_1_1UringE3Connector_1_1Conn_1_1iov.html", null ],
     [ "latrec_hdr", "structlatrec__hdr.html", null ],
     [ "latrec_rec", "structlatrec__rec.html", null ],
     [ "latrec_t", "structlatrec__t.html", null ],
@@ -80,6 +83,8 @@ var hierarchy =
     [ "libe3::LogStream", "classlibe3_1_1LogStream.html", null ],
     [ "libe3::MessageAck", "structlibe3_1_1MessageAck.html", null ],
     [ "libe3::MpmcQueue&lt; T &gt;", "classlibe3_1_1MpmcQueue.html", null ],
+    [ "libe3::UringE3Connector::Conn::msg", "structlibe3_1_1UringE3Connector_1_1Conn_1_1msg.html", null ],
+    [ "libe3::UringE3Connector::SendOp::msg", "structlibe3_1_1UringE3Connector_1_1SendOp_1_1msg.html", null ],
     [ "libe3::Pdu", "structlibe3_1_1Pdu.html", null ],
     [ "libe3::PosixE3Connector::Peer", "structlibe3_1_1PosixE3Connector_1_1Peer.html", null ],
     [ "libe3::PosixOptions", "structlibe3_1_1PosixOptions.html", null ],
@@ -93,6 +98,7 @@ var hierarchy =
     [ "libe3::e2sm_dapp::ran_function_name_s", "structlibe3_1_1e2sm__dapp_1_1ran__function__name__s.html", null ],
     [ "libe3::RanFunctionDef", "structlibe3_1_1RanFunctionDef.html", null ],
     [ "libe3::RanFunctionDefinition", "structlibe3_1_1RanFunctionDefinition.html", null ],
+    [ "libe3::UringE3Connector::Ready", "structlibe3_1_1UringE3Connector_1_1Ready.html", null ],
     [ "libe3::ReleaseMessage", "structlibe3_1_1ReleaseMessage.html", null ],
     [ "libe3::e2sm_dapp::e2sm_dapp_ctrl_hdr_s::ric_ctrl_hdr_formats_c_", "structlibe3_1_1e2sm__dapp_1_1e2sm__dapp__ctrl__hdr__s_1_1ric__ctrl__hdr__formats__c__.html", null ],
     [ "libe3::e2sm_dapp::e2sm_dapp_ctrl_msg_s::ric_ctrl_msg_formats_c_", "structlibe3_1_1e2sm__dapp_1_1e2sm__dapp__ctrl__msg__s_1_1ric__ctrl__msg__formats__c__.html", null ],
@@ -100,18 +106,28 @@ var hierarchy =
     [ "libe3::e2sm_dapp::e2sm_dapp_event_trigger_s::ric_event_trigger_formats_c_", "structlibe3_1_1e2sm__dapp_1_1e2sm__dapp__event__trigger__s_1_1ric__event__trigger__formats__c__.html", null ],
     [ "libe3::e2sm_dapp::e2sm_dapp_ind_hdr_s::ric_ind_hdr_formats_c_", "structlibe3_1_1e2sm__dapp_1_1e2sm__dapp__ind__hdr__s_1_1ric__ind__hdr__formats__c__.html", null ],
     [ "libe3::e2sm_dapp::e2sm_dapp_ind_msg_s::ric_ind_msg_formats_c_", "structlibe3_1_1e2sm__dapp_1_1e2sm__dapp__ind__msg__s_1_1ric__ind__msg__formats__c__.html", null ],
+    [ "libe3::UringRing::State::ring", "structlibe3_1_1UringRing_1_1State_1_1ring.html", null ],
+    [ "libe3::RingCompletion", "structlibe3_1_1RingCompletion.html", null ],
+    [ "libe3::RingFile", "structlibe3_1_1RingFile.html", null ],
+    [ "libe3::RingOptions", "structlibe3_1_1RingOptions.html", null ],
+    [ "libe3::UringE3Connector::SendOp", "structlibe3_1_1UringE3Connector_1_1SendOp.html", null ],
     [ "libe3::ServiceModel", "classlibe3_1_1ServiceModel.html", [
       [ "e3_service_model_handle_s", "structe3__service__model__handle__s.html", null ]
     ] ],
+    [ "libe3::UringE3Connector::Settings", "structlibe3_1_1UringE3Connector_1_1Settings.html", null ],
     [ "libe3::SetupRequest", "structlibe3_1_1SetupRequest.html", null ],
     [ "libe3::SetupResponse", "structlibe3_1_1SetupResponse.html", null ],
+    [ "libe3::UringE3Connector::Slots", "structlibe3_1_1UringE3Connector_1_1Slots.html", null ],
     [ "libe3::SmRegistry", "classlibe3_1_1SmRegistry.html", null ],
+    [ "libe3::socket_link::SocketSpec", "structlibe3_1_1socket__link_1_1SocketSpec.html", null ],
+    [ "libe3::UringRing::State", "structlibe3_1_1UringRing_1_1State.html", null ],
     [ "libe3::SubscriptionDelete", "structlibe3_1_1SubscriptionDelete.html", null ],
     [ "libe3::SubscriptionDetails", "structlibe3_1_1SubscriptionDetails.html", null ],
     [ "libe3::SubscriptionEntry", "structlibe3_1_1SubscriptionEntry.html", null ],
     [ "libe3::SubscriptionManager", "classlibe3_1_1SubscriptionManager.html", null ],
     [ "libe3::SubscriptionRequest", "structlibe3_1_1SubscriptionRequest.html", null ],
     [ "libe3::SubscriptionResponse", "structlibe3_1_1SubscriptionResponse.html", null ],
+    [ "libe3::socket_link::Target", "structlibe3_1_1socket__link_1_1Target.html", null ],
     [ "libe3::e2sm_dapp::e2sm_dapp_action_definition_s::action_definition_formats_c_::types_opts", "structlibe3_1_1e2sm__dapp_1_1e2sm__dapp__action__definition__s_1_1action__definition__formats__c___1_1types__opts.html", null ],
     [ "libe3::e2sm_dapp::e2sm_dapp_ctrl_hdr_s::ric_ctrl_hdr_formats_c_::types_opts", "structlibe3_1_1e2sm__dapp_1_1e2sm__dapp__ctrl__hdr__s_1_1ric__ctrl__hdr__formats__c___1_1types__opts.html", null ],
     [ "libe3::e2sm_dapp::e2sm_dapp_ctrl_msg_s::ric_ctrl_msg_formats_c_::types_opts", "structlibe3_1_1e2sm__dapp_1_1e2sm__dapp__ctrl__msg__s_1_1ric__ctrl__msg__formats__c___1_1types__opts.html", null ],
@@ -122,6 +138,7 @@ var hierarchy =
     [ "types_opts", null, [
       [ "libe3::e2sm_dapp::enumerated< types_opts, true >", "classlibe3_1_1e2sm__dapp_1_1enumerated.html", null ]
     ] ],
+    [ "libe3::UringRing", "classlibe3_1_1UringRing.html", null ],
     [ "std::vector", null, [
       [ "libe3::e2sm_dapp::bounded_array< uint64_t, 64 >", "classlibe3_1_1e2sm__dapp_1_1bounded__array.html", null ],
       [ "libe3::e2sm_dapp::bounded_octstring< 1, 32768, true >", "classlibe3_1_1e2sm__dapp_1_1bounded__octstring.html", null ],

@@ -62,7 +62,8 @@ var types_8hpp =
     ] ],
     [ "libe3::E3LinkLayer", "namespacelibe3.html#a6cf81048dab516aa29417bb0dc741d0e", [
       [ "libe3::E3LinkLayer::ZMQ", "namespacelibe3.html#a6cf81048dab516aa29417bb0dc741d0ea38cf8f016825407fb4e79e319d87bd5e", null ],
-      [ "libe3::E3LinkLayer::POSIX", "namespacelibe3.html#a6cf81048dab516aa29417bb0dc741d0ea0028405011724c5677faba466637b1e5", null ]
+      [ "libe3::E3LinkLayer::POSIX", "namespacelibe3.html#a6cf81048dab516aa29417bb0dc741d0ea0028405011724c5677faba466637b1e5", null ],
+      [ "libe3::E3LinkLayer::URING", "namespacelibe3.html#a6cf81048dab516aa29417bb0dc741d0ea6c9da02afb9983fa5b1994f54387e9ef", null ]
     ] ],
     [ "libe3::E3Role", "namespacelibe3.html#a42d84c47e47cdcae78a4214ab412b2ec", [
       [ "libe3::E3Role::RAN", "namespacelibe3.html#a42d84c47e47cdcae78a4214ab412b2eca76fd9d0957bea1e9be70ead21603222c", null ],

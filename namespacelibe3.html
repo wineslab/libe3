@@ -26,7 +26,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">libe3<span id="projectnumber">&#160;0.6.1</span>
+   <div id="projectname">libe3<span id="projectnumber">&#160;0.7.0</span>
    </div>
    <div id="projectbrief">C++ library for E3AP RAN vendor integration</div>
   </td>
@@ -96,16 +96,18 @@ $(function(){initNavTree('namespacelibe3.html','',''); });
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:e2sm_5Fdapp" id="r_e2sm_5Fdapp"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelibe3_1_1e2sm__dapp.html">e2sm_dapp</a></td></tr>
+<tr class="memitem:socket_5Flink" id="r_socket_5Flink"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelibe3_1_1socket__link.html">socket_link</a></td></tr>
 <tr class="memitem:e3ap" id="r_e3ap"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelibe3_1_1e3ap.html">e3ap</a></td></tr>
 <tr class="memitem:py" id="r_py"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelibe3_1_1py.html">py</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:DAppSubscriptionState" id="r_DAppSubscriptionState"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlibe3_1_1DAppSubscriptionState.html">DAppSubscriptionState</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">What a dApp knows about its session with the RAN: the identifier it was assigned, the RAN functions on offer and its active subscriptions.  <a href="classlibe3_1_1DAppSubscriptionState.html#details">More...</a><br /></td></tr>
 <tr class="memitem:E3Agent" id="r_E3Agent"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlibe3_1_1E3Agent.html">E3Agent</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classlibe3_1_1E3Agent.html" title="E3Agent - Main façade for RAN vendor integration.">E3Agent</a> - Main façade for RAN vendor integration.  <a href="classlibe3_1_1E3Agent.html#details">More...</a><br /></td></tr>
 <tr class="memitem:PosixOptions" id="r_PosixOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlibe3_1_1PosixOptions.html">PosixOptions</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Socket and admission options of the POSIX link.  <a href="structlibe3_1_1PosixOptions.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Socket and admission options of the POSIX and the io_uring link.  <a href="structlibe3_1_1PosixOptions.html#details">More...</a><br /></td></tr>
 <tr class="memitem:E3Connector" id="r_E3Connector"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlibe3_1_1E3Connector.html">E3Connector</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Abstract base class for E3AP transport connectors.  <a href="classlibe3_1_1E3Connector.html#details">More...</a><br /></td></tr>
 <tr class="memitem:E3Encoder" id="r_E3Encoder"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlibe3_1_1E3Encoder.html">E3Encoder</a></td></tr>
@@ -172,6 +174,16 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Subscription entry representing dApp-RAN function association.  <a href="structlibe3_1_1SubscriptionEntry.html#details">More...</a><br /></td></tr>
 <tr class="memitem:PosixE3Connector" id="r_PosixE3Connector"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlibe3_1_1PosixE3Connector.html">PosixE3Connector</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">POSIX socket-based E3 connector: one endpoint per dApp.  <a href="classlibe3_1_1PosixE3Connector.html#details">More...</a><br /></td></tr>
+<tr class="memitem:UringE3Connector" id="r_UringE3Connector"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlibe3_1_1UringE3Connector.html">UringE3Connector</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">io_uring E3 connector: same endpoint, sockets and bytes as <a class="el" href="classlibe3_1_1PosixE3Connector.html" title="POSIX socket-based E3 connector: one endpoint per dApp.">PosixE3Connector</a>  <a href="classlibe3_1_1UringE3Connector.html#details">More...</a><br /></td></tr>
+<tr class="memitem:RingCompletion" id="r_RingCompletion"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlibe3_1_1RingCompletion.html">RingCompletion</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A completion, as the ring reported it.  <a href="structlibe3_1_1RingCompletion.html#details">More...</a><br /></td></tr>
+<tr class="memitem:RingOptions" id="r_RingOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlibe3_1_1RingOptions.html">RingOptions</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">How a ring is set up.  <a href="structlibe3_1_1RingOptions.html#details">More...</a><br /></td></tr>
+<tr class="memitem:RingFile" id="r_RingFile"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlibe3_1_1RingFile.html">RingFile</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A socket an operation acts on: by descriptor, or by registered-file slot.  <a href="structlibe3_1_1RingFile.html#details">More...</a><br /></td></tr>
+<tr class="memitem:UringRing" id="r_UringRing"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlibe3_1_1UringRing.html">UringRing</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One io_uring instance.  <a href="classlibe3_1_1UringRing.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ZmqE3Connector" id="r_ZmqE3Connector"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlibe3_1_1ZmqE3Connector.html">ZmqE3Connector</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">ZeroMQ-based E3 connector.  <a href="classlibe3_1_1ZmqE3Connector.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Asn1E3Encoder" id="r_Asn1E3Encoder"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classlibe3_1_1Asn1E3Encoder.html">Asn1E3Encoder</a></td></tr>
@@ -238,6 +250,7 @@ Enumerations</h2></td></tr>
 <tr class="memdesc:a7f13391272eb5ca90bf9d7f86b841444"><td class="mdescLeft">&#160;</td><td class="mdescRight">E3AP encoding formats supported by the library.  <a href="#a7f13391272eb5ca90bf9d7f86b841444">More...</a><br /></td></tr>
 <tr class="memitem:a6cf81048dab516aa29417bb0dc741d0e" id="r_a6cf81048dab516aa29417bb0dc741d0e"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6cf81048dab516aa29417bb0dc741d0e">E3LinkLayer</a> : uint8_t { <a class="el" href="#a6cf81048dab516aa29417bb0dc741d0ea38cf8f016825407fb4e79e319d87bd5e">ZMQ</a> = 0
 , <a class="el" href="#a6cf81048dab516aa29417bb0dc741d0ea0028405011724c5677faba466637b1e5">POSIX</a> = 1
+, <a class="el" href="#a6cf81048dab516aa29417bb0dc741d0ea6c9da02afb9983fa5b1994f54387e9ef">URING</a> = 2
  }</td></tr>
 <tr class="memdesc:a6cf81048dab516aa29417bb0dc741d0e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Link layer types (matches Python E3LinkLayer).  <a href="#a6cf81048dab516aa29417bb0dc741d0e">More...</a><br /></td></tr>
 <tr class="memitem:a42d84c47e47cdcae78a4214ab412b2ec" id="r_a42d84c47e47cdcae78a4214ab412b2ec"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a42d84c47e47cdcae78a4214ab412b2ec">E3Role</a> : uint8_t { <a class="el" href="#a42d84c47e47cdcae78a4214ab412b2eca76fd9d0957bea1e9be70ead21603222c">RAN</a> = 0
@@ -357,6 +370,8 @@ Functions</h2></td></tr>
 <tr class="memdesc:aa315ed8a2ba72534a600f7d9305b5ff8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert <a class="el" href="#a6cf81048dab516aa29417bb0dc741d0e" title="Link layer types (matches Python E3LinkLayer).">E3LinkLayer</a> to string representation.  <br /></td></tr>
 <tr class="memitem:a952757655773611abf6832b06ce0914d" id="r_a952757655773611abf6832b06ce0914d"><td class="memItemLeft" align="right" valign="top">const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a952757655773611abf6832b06ce0914d">transport_layer_to_string</a> (<a class="el" href="#a24bf966c6225dc47ac47d7a8a1986c40">E3TransportLayer</a> layer) noexcept</td></tr>
 <tr class="memdesc:a952757655773611abf6832b06ce0914d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert <a class="el" href="#a24bf966c6225dc47ac47d7a8a1986c40" title="Transport layer types (matches Python E3TransportLayer).">E3TransportLayer</a> to string representation.  <br /></td></tr>
+<tr class="memitem:afd9b250ea672ea902fa622313a499292" id="r_afd9b250ea672ea902fa622313a499292"><td class="memItemLeft" align="right" valign="top">static Got&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afd9b250ea672ea902fa622313a499292">consume_into</a> (<a class="el" href="#a24bf966c6225dc47ac47d7a8a1986c40">E3TransportLayer</a> transport, uint8_t *rx, size_t &amp;held, const struct msghdr &amp;msg, bool first, int result, std::vector&lt; std::vector&lt; uint8_t &gt; &gt; &amp;pdus)</td></tr>
+<tr class="memdesc:afd9b250ea672ea902fa622313a499292"><td class="mdescLeft">&#160;</td><td class="mdescRight">Turn what a completed receive brought into whole PDUs.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
@@ -563,22 +578,22 @@ template&lt;typename T&gt; </div>
 <div class="line">    <a class="code hl_struct" href="structlibe3_1_1MessageAck.html">MessageAck</a>,</div>
 <div class="line">    <a class="code hl_struct" href="structlibe3_1_1ControlResponse.html">ControlResponse</a></div>
 <div class="line">&gt;</div>
-<div class="ttc" id="astructlibe3_1_1ControlResponse_html"><div class="ttname"><a href="structlibe3_1_1ControlResponse.html">libe3::ControlResponse</a></div><div class="ttdoc">E3AP Control Response structure.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00366">types.hpp:366</a></div></div>
-<div class="ttc" id="astructlibe3_1_1DAppControlAction_html"><div class="ttname"><a href="structlibe3_1_1DAppControlAction.html">libe3::DAppControlAction</a></div><div class="ttdoc">E3AP dApp Control Action structure.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00332">types.hpp:332</a></div></div>
-<div class="ttc" id="astructlibe3_1_1DAppReport_html"><div class="ttname"><a href="structlibe3_1_1DAppReport.html">libe3::DAppReport</a></div><div class="ttdoc">E3AP dApp Report structure.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00392">types.hpp:392</a></div></div>
-<div class="ttc" id="astructlibe3_1_1IndicationMessage_html"><div class="ttname"><a href="structlibe3_1_1IndicationMessage.html">libe3::IndicationMessage</a></div><div class="ttdoc">E3AP Indication Message structure.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00323">types.hpp:323</a></div></div>
-<div class="ttc" id="astructlibe3_1_1MessageAck_html"><div class="ttname"><a href="structlibe3_1_1MessageAck.html">libe3::MessageAck</a></div><div class="ttdoc">E3AP Message Acknowledgment structure.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00351">types.hpp:351</a></div></div>
-<div class="ttc" id="astructlibe3_1_1ReleaseMessage_html"><div class="ttname"><a href="structlibe3_1_1ReleaseMessage.html">libe3::ReleaseMessage</a></div><div class="ttdoc">E3AP Release Message structure.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00423">types.hpp:423</a></div></div>
-<div class="ttc" id="astructlibe3_1_1SetupRequest_html"><div class="ttname"><a href="structlibe3_1_1SetupRequest.html">libe3::SetupRequest</a></div><div class="ttdoc">E3AP Setup Request structure.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00253">types.hpp:253</a></div></div>
-<div class="ttc" id="astructlibe3_1_1SetupResponse_html"><div class="ttname"><a href="structlibe3_1_1SetupResponse.html">libe3::SetupResponse</a></div><div class="ttdoc">E3AP Setup Response structure.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00273">types.hpp:273</a></div></div>
-<div class="ttc" id="astructlibe3_1_1SubscriptionDelete_html"><div class="ttname"><a href="structlibe3_1_1SubscriptionDelete.html">libe3::SubscriptionDelete</a></div><div class="ttdoc">E3AP Subscription Delete structure.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00299">types.hpp:299</a></div></div>
-<div class="ttc" id="astructlibe3_1_1SubscriptionRequest_html"><div class="ttname"><a href="structlibe3_1_1SubscriptionRequest.html">libe3::SubscriptionRequest</a></div><div class="ttdoc">E3AP Subscription Request structure.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00287">types.hpp:287</a></div></div>
-<div class="ttc" id="astructlibe3_1_1SubscriptionResponse_html"><div class="ttname"><a href="structlibe3_1_1SubscriptionResponse.html">libe3::SubscriptionResponse</a></div><div class="ttdoc">E3AP Subscription Response structure.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00307">types.hpp:307</a></div></div>
-<div class="ttc" id="astructlibe3_1_1XAppControlAction_html"><div class="ttname"><a href="structlibe3_1_1XAppControlAction.html">libe3::XAppControlAction</a></div><div class="ttdoc">E3AP xApp Control Action structure.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00405">types.hpp:405</a></div></div>
+<div class="ttc" id="astructlibe3_1_1ControlResponse_html"><div class="ttname"><a href="structlibe3_1_1ControlResponse.html">libe3::ControlResponse</a></div><div class="ttdoc">E3AP Control Response structure.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00367">types.hpp:367</a></div></div>
+<div class="ttc" id="astructlibe3_1_1DAppControlAction_html"><div class="ttname"><a href="structlibe3_1_1DAppControlAction.html">libe3::DAppControlAction</a></div><div class="ttdoc">E3AP dApp Control Action structure.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00333">types.hpp:333</a></div></div>
+<div class="ttc" id="astructlibe3_1_1DAppReport_html"><div class="ttname"><a href="structlibe3_1_1DAppReport.html">libe3::DAppReport</a></div><div class="ttdoc">E3AP dApp Report structure.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00393">types.hpp:393</a></div></div>
+<div class="ttc" id="astructlibe3_1_1IndicationMessage_html"><div class="ttname"><a href="structlibe3_1_1IndicationMessage.html">libe3::IndicationMessage</a></div><div class="ttdoc">E3AP Indication Message structure.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00324">types.hpp:324</a></div></div>
+<div class="ttc" id="astructlibe3_1_1MessageAck_html"><div class="ttname"><a href="structlibe3_1_1MessageAck.html">libe3::MessageAck</a></div><div class="ttdoc">E3AP Message Acknowledgment structure.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00352">types.hpp:352</a></div></div>
+<div class="ttc" id="astructlibe3_1_1ReleaseMessage_html"><div class="ttname"><a href="structlibe3_1_1ReleaseMessage.html">libe3::ReleaseMessage</a></div><div class="ttdoc">E3AP Release Message structure.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00424">types.hpp:424</a></div></div>
+<div class="ttc" id="astructlibe3_1_1SetupRequest_html"><div class="ttname"><a href="structlibe3_1_1SetupRequest.html">libe3::SetupRequest</a></div><div class="ttdoc">E3AP Setup Request structure.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00254">types.hpp:254</a></div></div>
+<div class="ttc" id="astructlibe3_1_1SetupResponse_html"><div class="ttname"><a href="structlibe3_1_1SetupResponse.html">libe3::SetupResponse</a></div><div class="ttdoc">E3AP Setup Response structure.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00274">types.hpp:274</a></div></div>
+<div class="ttc" id="astructlibe3_1_1SubscriptionDelete_html"><div class="ttname"><a href="structlibe3_1_1SubscriptionDelete.html">libe3::SubscriptionDelete</a></div><div class="ttdoc">E3AP Subscription Delete structure.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00300">types.hpp:300</a></div></div>
+<div class="ttc" id="astructlibe3_1_1SubscriptionRequest_html"><div class="ttname"><a href="structlibe3_1_1SubscriptionRequest.html">libe3::SubscriptionRequest</a></div><div class="ttdoc">E3AP Subscription Request structure.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00288">types.hpp:288</a></div></div>
+<div class="ttc" id="astructlibe3_1_1SubscriptionResponse_html"><div class="ttname"><a href="structlibe3_1_1SubscriptionResponse.html">libe3::SubscriptionResponse</a></div><div class="ttdoc">E3AP Subscription Response structure.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00308">types.hpp:308</a></div></div>
+<div class="ttc" id="astructlibe3_1_1XAppControlAction_html"><div class="ttname"><a href="structlibe3_1_1XAppControlAction.html">libe3::XAppControlAction</a></div><div class="ttdoc">E3AP xApp Control Action structure.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00406">types.hpp:406</a></div></div>
 </div><!-- fragment -->
 <p>Generic E3AP PDU using std::variant for type-safe union. </p>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00430">430</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00431">431</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -735,7 +750,7 @@ template&lt;typename T&gt; </div>
 
 <p><a class="el" href="#a6dc96978d420b62130fbd1e5c17497aa" title="Timestamp type using steady_clock for monotonic time.">Timestamp</a> type using steady_clock for monotonic time. </p>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00673">673</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00675">675</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -787,7 +802,7 @@ template&lt;typename T&gt; </div>
 </td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00094">94</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00095">95</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -831,7 +846,7 @@ template&lt;typename T&gt; </div>
 </td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00162">162</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00163">163</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -890,7 +905,7 @@ template&lt;typename T&gt; </div>
 </td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00115">115</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00116">116</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -922,7 +937,7 @@ template&lt;typename T&gt; </div>
 </td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00136">136</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00137">137</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -951,6 +966,8 @@ template&lt;typename T&gt; </div>
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a6cf81048dab516aa29417bb0dc741d0ea38cf8f016825407fb4e79e319d87bd5e" name="a6cf81048dab516aa29417bb0dc741d0ea38cf8f016825407fb4e79e319d87bd5e"></a>ZMQ&#160;</td><td class="fielddoc"><p>ZeroMQ-based transport. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="a6cf81048dab516aa29417bb0dc741d0ea0028405011724c5677faba466637b1e5" name="a6cf81048dab516aa29417bb0dc741d0ea0028405011724c5677faba466637b1e5"></a>POSIX&#160;</td><td class="fielddoc"><p>POSIX socket-based transport. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a6cf81048dab516aa29417bb0dc741d0ea6c9da02afb9983fa5b1994f54387e9ef" name="a6cf81048dab516aa29417bb0dc741d0ea6c9da02afb9983fa5b1994f54387e9ef"></a>URING&#160;</td><td class="fielddoc"><p>The POSIX link's wire driven through io_uring (Linux, built with liburing). </p>
 </td></tr>
 </table>
 
@@ -988,7 +1005,7 @@ template&lt;typename T&gt; </div>
 </td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00077">77</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00078">78</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -1022,7 +1039,7 @@ template&lt;typename T&gt; </div>
 </td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00085">85</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00086">86</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -1085,7 +1102,7 @@ template&lt;typename T&gt; </div>
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a0f455c3a80f115f8aa8ad664850d6bb3a4951c208dce6a888038bdc3926e5636f" name="a0f455c3a80f115f8aa8ad664850d6bb3a4951c208dce6a888038bdc3926e5636f"></a>LIBE3_ERROR_CODE_LIST&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00177">177</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00178">178</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -1193,7 +1210,7 @@ template&lt;typename T&gt; </div>
 <tr><td class="fieldname"><a id="a675f37e2936d707807212fcd3cfa8185ae5ace417608d1f7ed09f8abcd1198eef" name="a675f37e2936d707807212fcd3cfa8185ae5ace417608d1f7ed09f8abcd1198eef"></a>CONTROL_RESPONSE&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00144">144</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00145">145</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -1225,7 +1242,7 @@ template&lt;typename T&gt; </div>
 </td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00103">103</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00104">104</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -1262,7 +1279,7 @@ template&lt;typename T&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A static name, "unknown" for a value outside the enumeration </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00724">724</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00726">726</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -1298,7 +1315,7 @@ template&lt;typename T&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A static name, "Unknown" for a value outside the enumeration </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00832">832</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00834">834</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -1334,7 +1351,7 @@ template&lt;typename T&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The cause; <a class="el" href="#aa5a8f2c5dd74ad4e6a1e12859aa8c6c7a1c04cc3823d476c3017238679a0fdf52" title="No more specific cause applies.">Cause::UNSPECIFIED</a> for a name this version does not know, so a peer that adds a cause is still read as a refusal </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00778">778</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00780">780</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -1370,7 +1387,7 @@ template&lt;typename T&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The cause; <a class="el" href="#aa5a8f2c5dd74ad4e6a1e12859aa8c6c7a1c04cc3823d476c3017238679a0fdf52" title="No more specific cause applies.">Cause::UNSPECIFIED</a> for a value this version does not know </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00790">790</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00792">792</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -1406,7 +1423,78 @@ template&lt;typename T&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The camelCase name, for example "unsupportedIdentifier"; "unspecified" for a value outside the enumeration </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00751">751</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00753">753</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+
+</div>
+</div>
+<a id="afd9b250ea672ea902fa622313a499292" name="afd9b250ea672ea902fa622313a499292"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afd9b250ea672ea902fa622313a499292">&#9670;&#160;</a></span>consume_into()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Got libe3::consume_into </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a24bf966c6225dc47ac47d7a8a1986c40">E3TransportLayer</a></td>          <td class="paramname"><span class="paramname"><em>transport</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t *</td>          <td class="paramname"><span class="paramname"><em>rx</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t &amp;</td>          <td class="paramname"><span class="paramname"><em>held</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const struct msghdr &amp;</td>          <td class="paramname"><span class="paramname"><em>msg</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>first</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>result</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; std::vector&lt; uint8_t &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>pdus</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Turn what a completed receive brought into whole PDUs. </p>
+<p>TCP: stream bytes, cut by the length prefix. IPC: one receive is one PDU, and one longer than the limit is an error rather than a silent cut. SCTP: one recvmsg is one fragment of a message, joined up to MSG_EOR; notifications are skipped, and a payload protocol id other than 0 and <a class="el" href="namespacelibe3.html">libe3</a>'s is an error. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">transport</td><td>The connector's transport </td></tr>
+    <tr><td class="paramname">rx</td><td>The connection's receive buffer </td></tr>
+    <tr><td class="paramname">held</td><td>Bytes kept in it from earlier receives; updated </td></tr>
+    <tr><td class="paramname">msg</td><td>SCTP: the receive's header, with the flags and control data the kernel wrote </td></tr>
+    <tr><td class="paramname">first</td><td>Nothing has been read from this connection yet </td></tr>
+    <tr><td class="paramname">result</td><td>The completion's result: bytes, 0 for a close, or -errno </td></tr>
+    <tr><td class="paramname">pdus</td><td>Whole PDUs are appended here </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>MORE to go on receiving, CLOSED or FAILED to drop the connection </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="uring__connector_8cpp_source.html#l00421">421</a> of file <a class="el" href="uring__connector_8cpp_source.html">uring_connector.cpp</a>.</p>
 
 </div>
 </div>
@@ -1436,7 +1524,7 @@ template&lt;typename T&gt; </div>
 <p>Emit a CPU-level pause/yield hint inside spin-wait loops. </p>
 <p>Reduces power consumption and inter-core bus traffic while spinning. On architectures without a dedicated pause instruction this is a no-op. </p>
 
-<p class="definition">Definition at line <a class="el" href="mpmc__queue_8hpp_source.html#l00202">202</a> of file <a class="el" href="mpmc__queue_8hpp_source.html">mpmc_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mpmc__queue_8hpp_source.html#l00214">214</a> of file <a class="el" href="mpmc__queue_8hpp_source.html">mpmc_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -1508,7 +1596,7 @@ template&lt;typename T&gt; </div>
 <p>Creates a connector instance based on the link and transport layers specified.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">link_layer</td><td>Link layer to use (ZMQ or POSIX) </td></tr>
+    <tr><td class="paramname">link_layer</td><td>Link layer to use (ZMQ, POSIX or URING) </td></tr>
     <tr><td class="paramname">transport_layer</td><td>Transport layer to use (SCTP, TCP, or IPC) </td></tr>
     <tr><td class="paramname">setup_endpoint</td><td>Endpoint for setup channel </td></tr>
     <tr><td class="paramname">inbound_endpoint</td><td>Endpoint for inbound channel </td></tr>
@@ -1518,14 +1606,14 @@ template&lt;typename T&gt; </div>
     <tr><td class="paramname">outbound_port</td><td>Port of the outbound channel (SCTP and TCP) </td></tr>
     <tr><td class="paramname">io_threads</td><td>Number of I/O threads (for ZMQ) </td></tr>
     <tr><td class="paramname">role</td><td>Role of the peer (RAN or dApp) </td></tr>
-    <tr><td class="paramname">posix</td><td>Socket and admission options of the POSIX link (ignored by ZMQ) </td></tr>
+    <tr><td class="paramname">posix</td><td>Socket and admission options of the POSIX and io_uring links (ignored by ZMQ) </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Unique pointer to created connector, nullptr on failure</dd></dl>
-<p>The POSIX link serves everything on the setup endpoint and port, and ignores the inbound and outbound ones. </p>
+<dl class="section return"><dt>Returns</dt><dd>Unique pointer to created connector, nullptr on failure: the link was not built (ZMQ without libzmq, URING without liburing or off Linux), or the kernel refuses io_uring here (seccomp, kernel.io_uring_disabled, a kernel before 5.11); the reason is logged</dd></dl>
+<p>The POSIX and io_uring links serve everything on the setup endpoint and port, and ignore the inbound and outbound ones. </p>
 
-<p class="definition">Definition at line <a class="el" href="connector__factory_8cpp_source.html#l00018">18</a> of file <a class="el" href="connector__factory_8cpp_source.html">connector_factory.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="connector__factory_8cpp_source.html#l00021">21</a> of file <a class="el" href="connector__factory_8cpp_source.html">connector_factory.cpp</a>.</p>
 
 </div>
 </div>
@@ -1590,7 +1678,7 @@ template&lt;typename T&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A short description, "Unknown error" for a value outside the enumeration </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00800">800</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00802">802</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -1627,7 +1715,7 @@ template&lt;typename T&gt; </div>
 <dl class="section return"><dt>Returns</dt><dd>The enumerator's name, or "UNKNOWN_ERROR_CODE" for a value outside the list </dd></dl>
 <p>Expands one entry of the shared error-code list to a case label that returns its name.</p>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00189">189</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00190">190</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -1661,9 +1749,9 @@ template&lt;typename T&gt; </div>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>"zmq" or "posix", "unknown" for a value outside the enumeration </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>"zmq", "posix" or "uring", "unknown" for a value outside the enumeration </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00864">864</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00866">866</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -1731,7 +1819,7 @@ template&lt;typename T&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A static name, "unknown" for a value outside the enumeration </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00701">701</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00703">703</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -1767,7 +1855,7 @@ template&lt;typename T&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>"positive" or "negative", "unknown" for a value outside the enumeration </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00738">738</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00740">740</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -1803,7 +1891,7 @@ template&lt;typename T&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>"ran" or "dapp", "unknown" for a value outside the enumeration </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00851">851</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00853">853</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -1839,7 +1927,7 @@ template&lt;typename T&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>"sctp", "tcp" or "ipc", "unknown" for a value outside the enumeration </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00877">877</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00880">880</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -1867,7 +1955,8 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 
 <p>Get <a class="el" href="namespacelibe3.html">libe3</a> version string. </p>
-<p>Get library version string. </p>
+<p>Get library version string.</p>
+<dl class="section return"><dt>Returns</dt><dd>the version, e.g. "0.5.0", as a static NUL-terminated string </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="libe3_8hpp_source.html#l00034">34</a> of file <a class="el" href="libe3_8hpp_source.html">libe3.hpp</a>.</p>
 
@@ -1969,7 +2058,7 @@ template&lt;typename T&gt; </div>
 
 <p>Default encode and receive buffer size, in bytes. </p>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00208">208</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00209">209</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -1995,7 +2084,7 @@ template&lt;typename T&gt; </div>
 
 <p>Protocol version this library speaks. </p>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00212">212</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00213">213</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -2021,7 +2110,7 @@ template&lt;typename T&gt; </div>
 
 <p>Largest <span class="tt">actionData</span> of a dApp control action, in bytes. </p>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00201">201</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00202">202</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -2047,7 +2136,7 @@ template&lt;typename T&gt; </div>
 
 <p>Largest <span class="tt">controlOutcome</span> of a control response, in bytes. </p>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00205">205</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00206">206</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -2073,7 +2162,7 @@ template&lt;typename T&gt; </div>
 
 <p>Largest <span class="tt">reportData</span> of a dApp report, in bytes. </p>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00202">202</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00203">203</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -2099,7 +2188,7 @@ template&lt;typename T&gt; </div>
 
 <p>Largest <span class="tt">detail</span> text of a negative response, in bytes (E3-Text). </p>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00209">209</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00210">210</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -2125,7 +2214,7 @@ template&lt;typename T&gt; </div>
 
 <p>telemetry and control lists SIZE (0..256) </p>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00207">207</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00208">208</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -2151,7 +2240,7 @@ template&lt;typename T&gt; </div>
 
 <p>Most dApp controls a RAN holds an answer for at once. </p>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00204">204</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00205">205</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -2177,7 +2266,7 @@ template&lt;typename T&gt; </div>
 
 <p>Largest <span class="tt">protocolData</span> of an indication, in bytes. </p>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00200">200</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00201">201</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -2203,7 +2292,7 @@ template&lt;typename T&gt; </div>
 
 <p>ranFunctionList SIZE (0..64) </p>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00206">206</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00207">207</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>
@@ -2229,7 +2318,7 @@ template&lt;typename T&gt; </div>
 
 <p>Largest <span class="tt">xAppControlData</span> of an xApp control action, in bytes. </p>
 
-<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00203">203</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="types_8hpp_source.html#l00204">204</a> of file <a class="el" href="types_8hpp_source.html">types.hpp</a>.</p>
 
 </div>
 </div>

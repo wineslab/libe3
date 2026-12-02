@@ -26,7 +26,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">libe3<span id="projectnumber">&#160;0.6.1</span>
+   <div id="projectname">libe3<span id="projectnumber">&#160;0.7.0</span>
    </div>
    <div id="projectbrief">C++ library for E3AP RAN vendor integration</div>
   </td>
@@ -123,11 +123,17 @@ Namespaces</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
 <tr class="memitem:a1d58f9b4cf034b9f286cfc8174549eb8" id="r_a1d58f9b4cf034b9f286cfc8174549eb8"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1d58f9b4cf034b9f286cfc8174549eb8">E3_LOG</a>(level,  component)</td></tr>
+<tr class="memdesc:a1d58f9b4cf034b9f286cfc8174549eb8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stream a message at <span class="tt">level</span> for <span class="tt">component</span>; nothing is built when the level is filtered out.  <br /></td></tr>
 <tr class="memitem:a95e326d05fe1b245f98aa703ee67a10c" id="r_a95e326d05fe1b245f98aa703ee67a10c"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a95e326d05fe1b245f98aa703ee67a10c">E3_LOG_ERROR</a>(component)</td></tr>
+<tr class="memdesc:a95e326d05fe1b245f98aa703ee67a10c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stream a error message for <span class="tt">component</span>.  <br /></td></tr>
 <tr class="memitem:a7f75a042163c4481851f2abe04368297" id="r_a7f75a042163c4481851f2abe04368297"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7f75a042163c4481851f2abe04368297">E3_LOG_WARN</a>(component)</td></tr>
+<tr class="memdesc:a7f75a042163c4481851f2abe04368297"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stream a warn message for <span class="tt">component</span>.  <br /></td></tr>
 <tr class="memitem:a906335a400f72df53e6a8658f73cd17b" id="r_a906335a400f72df53e6a8658f73cd17b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a906335a400f72df53e6a8658f73cd17b">E3_LOG_INFO</a>(component)</td></tr>
+<tr class="memdesc:a906335a400f72df53e6a8658f73cd17b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stream a info message for <span class="tt">component</span>.  <br /></td></tr>
 <tr class="memitem:a8b7f640421222e88795f275b8c98a138" id="r_a8b7f640421222e88795f275b8c98a138"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8b7f640421222e88795f275b8c98a138">E3_LOG_DEBUG</a>(component)</td></tr>
+<tr class="memdesc:a8b7f640421222e88795f275b8c98a138"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stream a debug message for <span class="tt">component</span>.  <br /></td></tr>
 <tr class="memitem:a3e18bb494d10f456291f77eff01f0b1b" id="r_a3e18bb494d10f456291f77eff01f0b1b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3e18bb494d10f456291f77eff01f0b1b">E3_LOG_TRACE</a>(component)</td></tr>
+<tr class="memdesc:a3e18bb494d10f456291f77eff01f0b1b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stream a trace message for <span class="tt">component</span>.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
@@ -175,9 +181,11 @@ Enumerations</h2></td></tr>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line">    <span class="keywordflow">if</span> (<a class="code hl_function" href="classlibe3_1_1Logger.html#a8f40bcd6249ad424b8eb15e60049f65e">::libe3::Logger::instance</a>().should_log(level)) \</div>
 <div class="line">        ::libe3::LogStream(level, component)</div>
-<div class="ttc" id="aclasslibe3_1_1Logger_html_a8f40bcd6249ad424b8eb15e60049f65e"><div class="ttname"><a href="classlibe3_1_1Logger.html#a8f40bcd6249ad424b8eb15e60049f65e">libe3::Logger::instance</a></div><div class="ttdeci">static Logger &amp; instance()</div><div class="ttdoc">Get the singleton logger instance.</div><div class="ttdef"><b>Definition</b> <a href="logger_8hpp_source.html#l00060">logger.hpp:60</a></div></div>
+<div class="ttc" id="aclasslibe3_1_1Logger_html_a8f40bcd6249ad424b8eb15e60049f65e"><div class="ttname"><a href="classlibe3_1_1Logger.html#a8f40bcd6249ad424b8eb15e60049f65e">libe3::Logger::instance</a></div><div class="ttdeci">static Logger &amp; instance()</div><div class="ttdoc">Get the singleton logger instance.</div><div class="ttdef"><b>Definition</b> <a href="logger_8hpp_source.html#l00061">logger.hpp:61</a></div></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="logger_8hpp_source.html#l00221">221</a> of file <a class="el" href="logger_8hpp_source.html">logger.hpp</a>.</p>
+<p>Stream a message at <span class="tt">level</span> for <span class="tt">component</span>; nothing is built when the level is filtered out. </p>
+
+<p class="definition">Definition at line <a class="el" href="logger_8hpp_source.html#l00248">248</a> of file <a class="el" href="logger_8hpp_source.html">logger.hpp</a>.</p>
 
 </div>
 </div>
@@ -196,10 +204,12 @@ Enumerations</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line"><a class="code hl_define" href="#a1d58f9b4cf034b9f286cfc8174549eb8">E3_LOG</a>(<a class="code hl_enumvalue" href="namespacelibe3.html#a509338e1414d84a610f21816d04940a0adc30ec20708ef7b0f641ef78b7880a15">::libe3::LogLevel::DEBUG</a>, component)</div>
-<div class="ttc" id="alogger_8hpp_html_a1d58f9b4cf034b9f286cfc8174549eb8"><div class="ttname"><a href="#a1d58f9b4cf034b9f286cfc8174549eb8">E3_LOG</a></div><div class="ttdeci">#define E3_LOG(level, component)</div><div class="ttdef"><b>Definition</b> <a href="logger_8hpp_source.html#l00221">logger.hpp:221</a></div></div>
+<div class="ttc" id="alogger_8hpp_html_a1d58f9b4cf034b9f286cfc8174549eb8"><div class="ttname"><a href="#a1d58f9b4cf034b9f286cfc8174549eb8">E3_LOG</a></div><div class="ttdeci">#define E3_LOG(level, component)</div><div class="ttdoc">Stream a message at level for component; nothing is built when the level is filtered out.</div><div class="ttdef"><b>Definition</b> <a href="logger_8hpp_source.html#l00248">logger.hpp:248</a></div></div>
 <div class="ttc" id="anamespacelibe3_html_a509338e1414d84a610f21816d04940a0adc30ec20708ef7b0f641ef78b7880a15"><div class="ttname"><a href="namespacelibe3.html#a509338e1414d84a610f21816d04940a0adc30ec20708ef7b0f641ef78b7880a15">libe3::LogLevel::DEBUG</a></div><div class="ttdeci">@ DEBUG</div><div class="ttdef"><b>Definition</b> <a href="logger_8hpp_source.html#l00038">logger.hpp:38</a></div></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="logger_8hpp_source.html#l00228">228</a> of file <a class="el" href="logger_8hpp_source.html">logger.hpp</a>.</p>
+<p>Stream a debug message for <span class="tt">component</span>. </p>
+
+<p class="definition">Definition at line <a class="el" href="logger_8hpp_source.html#l00259">259</a> of file <a class="el" href="logger_8hpp_source.html">logger.hpp</a>.</p>
 
 </div>
 </div>
@@ -220,7 +230,9 @@ Enumerations</h2></td></tr>
 <b>Value:</b><div class="fragment"><div class="line"><a class="code hl_define" href="#a1d58f9b4cf034b9f286cfc8174549eb8">E3_LOG</a>(<a class="code hl_enumvalue" href="namespacelibe3.html#a509338e1414d84a610f21816d04940a0abb1ca97ec761fc37101737ba0aa2e7c5">::libe3::LogLevel::ERROR</a>, component)</div>
 <div class="ttc" id="anamespacelibe3_html_a509338e1414d84a610f21816d04940a0abb1ca97ec761fc37101737ba0aa2e7c5"><div class="ttname"><a href="namespacelibe3.html#a509338e1414d84a610f21816d04940a0abb1ca97ec761fc37101737ba0aa2e7c5">libe3::LogLevel::ERROR</a></div><div class="ttdeci">@ ERROR</div><div class="ttdef"><b>Definition</b> <a href="logger_8hpp_source.html#l00035">logger.hpp:35</a></div></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="logger_8hpp_source.html#l00225">225</a> of file <a class="el" href="logger_8hpp_source.html">logger.hpp</a>.</p>
+<p>Stream a error message for <span class="tt">component</span>. </p>
+
+<p class="definition">Definition at line <a class="el" href="logger_8hpp_source.html#l00253">253</a> of file <a class="el" href="logger_8hpp_source.html">logger.hpp</a>.</p>
 
 </div>
 </div>
@@ -241,7 +253,9 @@ Enumerations</h2></td></tr>
 <b>Value:</b><div class="fragment"><div class="line"><a class="code hl_define" href="#a1d58f9b4cf034b9f286cfc8174549eb8">E3_LOG</a>(<a class="code hl_enumvalue" href="namespacelibe3.html#a509338e1414d84a610f21816d04940a0a551b723eafd6a31d444fcb2f5920fbd3">::libe3::LogLevel::INFO</a>, component)</div>
 <div class="ttc" id="anamespacelibe3_html_a509338e1414d84a610f21816d04940a0a551b723eafd6a31d444fcb2f5920fbd3"><div class="ttname"><a href="namespacelibe3.html#a509338e1414d84a610f21816d04940a0a551b723eafd6a31d444fcb2f5920fbd3">libe3::LogLevel::INFO</a></div><div class="ttdeci">@ INFO</div><div class="ttdef"><b>Definition</b> <a href="logger_8hpp_source.html#l00037">logger.hpp:37</a></div></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="logger_8hpp_source.html#l00227">227</a> of file <a class="el" href="logger_8hpp_source.html">logger.hpp</a>.</p>
+<p>Stream a info message for <span class="tt">component</span>. </p>
+
+<p class="definition">Definition at line <a class="el" href="logger_8hpp_source.html#l00257">257</a> of file <a class="el" href="logger_8hpp_source.html">logger.hpp</a>.</p>
 
 </div>
 </div>
@@ -262,7 +276,9 @@ Enumerations</h2></td></tr>
 <b>Value:</b><div class="fragment"><div class="line"><a class="code hl_define" href="#a1d58f9b4cf034b9f286cfc8174549eb8">E3_LOG</a>(<a class="code hl_enumvalue" href="namespacelibe3.html#a509338e1414d84a610f21816d04940a0a2d3e4144aa384b18849ab9a8abad74d6">::libe3::LogLevel::TRACE</a>, component)</div>
 <div class="ttc" id="anamespacelibe3_html_a509338e1414d84a610f21816d04940a0a2d3e4144aa384b18849ab9a8abad74d6"><div class="ttname"><a href="namespacelibe3.html#a509338e1414d84a610f21816d04940a0a2d3e4144aa384b18849ab9a8abad74d6">libe3::LogLevel::TRACE</a></div><div class="ttdeci">@ TRACE</div><div class="ttdef"><b>Definition</b> <a href="logger_8hpp_source.html#l00039">logger.hpp:39</a></div></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="logger_8hpp_source.html#l00229">229</a> of file <a class="el" href="logger_8hpp_source.html">logger.hpp</a>.</p>
+<p>Stream a trace message for <span class="tt">component</span>. </p>
+
+<p class="definition">Definition at line <a class="el" href="logger_8hpp_source.html#l00261">261</a> of file <a class="el" href="logger_8hpp_source.html">logger.hpp</a>.</p>
 
 </div>
 </div>
@@ -283,7 +299,9 @@ Enumerations</h2></td></tr>
 <b>Value:</b><div class="fragment"><div class="line"><a class="code hl_define" href="#a1d58f9b4cf034b9f286cfc8174549eb8">E3_LOG</a>(<a class="code hl_enumvalue" href="namespacelibe3.html#a509338e1414d84a610f21816d04940a0a32bd8a1db2275458673903bdb84cb277">::libe3::LogLevel::WARN</a>, component)</div>
 <div class="ttc" id="anamespacelibe3_html_a509338e1414d84a610f21816d04940a0a32bd8a1db2275458673903bdb84cb277"><div class="ttname"><a href="namespacelibe3.html#a509338e1414d84a610f21816d04940a0a32bd8a1db2275458673903bdb84cb277">libe3::LogLevel::WARN</a></div><div class="ttdeci">@ WARN</div><div class="ttdef"><b>Definition</b> <a href="logger_8hpp_source.html#l00036">logger.hpp:36</a></div></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="logger_8hpp_source.html#l00226">226</a> of file <a class="el" href="logger_8hpp_source.html">logger.hpp</a>.</p>
+<p>Stream a warn message for <span class="tt">component</span>. </p>
+
+<p class="definition">Definition at line <a class="el" href="logger_8hpp_source.html#l00255">255</a> of file <a class="el" href="logger_8hpp_source.html">logger.hpp</a>.</p>
 
 </div>
 </div>

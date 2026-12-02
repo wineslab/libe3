@@ -26,7 +26,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">libe3<span id="projectnumber">&#160;0.6.1</span>
+   <div id="projectname">libe3<span id="projectnumber">&#160;0.7.0</span>
    </div>
    <div id="projectbrief">C++ library for E3AP RAN vendor integration</div>
   </td>
@@ -120,6 +120,7 @@ $(function(){initNavTree('functions_vars_r.html','',''); });
 <li>receive_buffer_size&#160;:&#160;<a class="el" href="structlibe3_1_1E3Config.html#ae3b5e07e651f71ab413d4791e3458ca9">libe3::E3Config</a></li>
 <li>reconnect_interval_ms&#160;:&#160;<a class="el" href="structlibe3_1_1E3Config.html#a02e8e746e4fe2c86b56cd47cbc12f480">libe3::E3Config</a></li>
 <li>recs&#160;:&#160;<a class="el" href="structlatrec__t.html#a92bebb9c3f48fe4299721f14eb664c7c">latrec_t</a></li>
+<li>recv_in_flight&#160;:&#160;<a class="el" href="structlibe3_1_1UringE3Connector_1_1Conn.html#a86406f5120c764a167ffe2fd8913146c">libe3::UringE3Connector::Conn</a></li>
 <li>recv_seq&#160;:&#160;<a class="el" href="structlibe3_1_1DAppReport.html#aa192ff9e859fc5b94927f500f2bba252">libe3::DAppReport</a></li>
 <li>recv_timeout_ms&#160;:&#160;<a class="el" href="structlibe3_1_1E3Config.html#acf888c5db2f504e618d3e31dddca9f89">libe3::E3Config</a></li>
 <li>registered_time&#160;:&#160;<a class="el" href="structlibe3_1_1DAppEntry.html#abcee6c11633870be21f37de86d0679b9">libe3::DAppEntry</a></li>
@@ -129,6 +130,7 @@ $(function(){initNavTree('functions_vars_r.html','',''); });
 <li>report_styles&#160;:&#160;<a class="el" href="structlibe3__e2sm__dapp__ran__function__definition__t.html#a2671c2596033faf2323347cb8318e577">libe3_e2sm_dapp_ran_function_definition_t</a></li>
 <li>request_ack&#160;:&#160;<a class="el" href="structlibe3_1_1DAppControlAction.html#aa42d632bbe3334506bcd5284261f3c52">libe3::DAppControlAction</a>, <a class="el" href="structlibe3_1_1py_1_1E3Event.html#aa7d92a6aa52b63f17afc2e613f215286">libe3::py::E3Event</a>, <a class="el" href="structlibe3_1_1XAppControlAction.html#ac7b1eaf036ccbe30d25df6260b2ed0fd">libe3::XAppControlAction</a></li>
 <li>request_id&#160;:&#160;<a class="el" href="structlibe3_1_1ControlResponse.html#a05a28ed87ba36a32c84cd50a0f9450b8">libe3::ControlResponse</a>, <a class="el" href="structlibe3_1_1MessageAck.html#acb67ea142416987e3e0ca8c225ee2533">libe3::MessageAck</a>, <a class="el" href="structlibe3_1_1py_1_1E3Event.html#a5b3211fec7235552b8167b576722c0c8">libe3::py::E3Event</a>, <a class="el" href="structlibe3_1_1SetupResponse.html#a2a66fca6ddff49fed404040d9e14b805">libe3::SetupResponse</a>, <a class="el" href="structlibe3_1_1SubscriptionResponse.html#a5e609a60e2885f5b31fd4be5189d7fcf">libe3::SubscriptionResponse</a></li>
+<li>res&#160;:&#160;<a class="el" href="structlibe3_1_1RingCompletion.html#a4cbf20c7342134eafc181e51de41f8f0">libe3::RingCompletion</a></li>
 <li>response_code&#160;:&#160;<a class="el" href="structlibe3_1_1ControlResponse.html#a48b90a997c321be23eeafdae43759efc">libe3::ControlResponse</a>, <a class="el" href="structlibe3_1_1ControlResult.html#a1665c7850adfe413fea00c67fc8bd840">libe3::ControlResult</a>, <a class="el" href="structlibe3_1_1MessageAck.html#a85e368c648061152821524b97c43d3b4">libe3::MessageAck</a>, <a class="el" href="structlibe3_1_1py_1_1E3Event.html#a7071a62be00d55a5b3473de7004e8cdb">libe3::py::E3Event</a>, <a class="el" href="structlibe3_1_1SetupResponse.html#a9f790210d7668bc417f7e06cb7104836">libe3::SetupResponse</a>, <a class="el" href="structlibe3_1_1SubscriptionResponse.html#aec78b192844ca67399ac8542221ba05f">libe3::SubscriptionResponse</a></li>
 <li>ric_ctrl_hdr_format_type&#160;:&#160;<a class="el" href="structlibe3_1_1e2sm__dapp_1_1ran__function__definition__ctrl__item__s.html#aca87923c0fd796dd1a193cc6295475b3">libe3::e2sm_dapp::ran_function_definition_ctrl_item_s</a></li>
 <li>ric_ctrl_hdr_formats&#160;:&#160;<a class="el" href="structlibe3_1_1e2sm__dapp_1_1e2sm__dapp__ctrl__hdr__s.html#afc1f8a87525285a2959183a665f16660">libe3::e2sm_dapp::e2sm_dapp_ctrl_hdr_s</a></li>
@@ -150,7 +152,7 @@ $(function(){initNavTree('functions_vars_r.html','',''); });
 <li>ric_style_type&#160;:&#160;<a class="el" href="structlibe3_1_1e2sm__dapp_1_1e2sm__dapp__action__definition__s.html#a60a1ddd228f624039c757dd21621f9ac">libe3::e2sm_dapp::e2sm_dapp_action_definition_s</a>, <a class="el" href="structlibe3__e2sm__dapp__action__definition__t.html#a798281d992fc759c609ebb7859903bcf">libe3_e2sm_dapp_action_definition_t</a></li>
 <li>role&#160;:&#160;<a class="el" href="structlibe3_1_1E3Config.html#a348b15e9a72856994dee4b87e520da01">libe3::E3Config</a></li>
 <li>role_&#160;:&#160;<a class="el" href="classlibe3_1_1E3Connector.html#a15706dd6a95c019900ab528e39b4760d">libe3::E3Connector</a></li>
-<li>rx&#160;:&#160;<a class="el" href="structlibe3_1_1PosixE3Connector_1_1Peer.html#a421175c4a68d8f0424a9b281b4c1ac10">libe3::PosixE3Connector::Peer</a></li>
+<li>rx&#160;:&#160;<a class="el" href="structlibe3_1_1PosixE3Connector_1_1Peer.html#a421175c4a68d8f0424a9b281b4c1ac10">libe3::PosixE3Connector::Peer</a>, <a class="el" href="structlibe3_1_1UringE3Connector_1_1Conn.html#a3921a378a5643b700dc58e53054e5f52">libe3::UringE3Connector::Conn</a>, <a class="el" href="structlibe3_1_1UringE3Connector_1_1Slots.html#ace31df4be965892c7d328ba11c75c895">libe3::UringE3Connector::Slots</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

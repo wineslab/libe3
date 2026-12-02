@@ -26,7 +26,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">libe3<span id="projectnumber">&#160;0.6.1</span>
+   <div id="projectname">libe3<span id="projectnumber">&#160;0.7.0</span>
    </div>
    <div id="projectbrief">C++ library for E3AP RAN vendor integration</div>
   </td>
@@ -117,17 +117,17 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a793126e57a1f9bf6000443985cd52836" id="r_a793126e57a1f9bf6000443985cd52836"><td class="memItemLeft" align="right" valign="top">std::optional&lt; T &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a793126e57a1f9bf6000443985cd52836">try_pop</a> ()</td></tr>
 <tr class="memdesc:a793126e57a1f9bf6000443985cd52836"><td class="mdescLeft">&#160;</td><td class="mdescRight">Try to dequeue without blocking.  <br /></td></tr>
 <tr class="memitem:a965f51d90d401f1b56157a96e08aeaca" id="r_a965f51d90d401f1b56157a96e08aeaca"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a965f51d90d401f1b56157a96e08aeaca">empty</a> () const</td></tr>
-<tr class="memdesc:a965f51d90d401f1b56157a96e08aeaca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return true if the queue appears empty (approximate).  <br /></td></tr>
+<tr class="memdesc:a965f51d90d401f1b56157a96e08aeaca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tell whether the queue appears empty (approximate).  <br /></td></tr>
 <tr class="memitem:a92b4111b3922838b34bfa6dc63f8095f" id="r_a92b4111b3922838b34bfa6dc63f8095f"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a92b4111b3922838b34bfa6dc63f8095f">size</a> () const</td></tr>
-<tr class="memdesc:a92b4111b3922838b34bfa6dc63f8095f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the approximate number of items in the queue.  <br /></td></tr>
+<tr class="memdesc:a92b4111b3922838b34bfa6dc63f8095f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Count the queued items (approximate).  <br /></td></tr>
 <tr class="memitem:abdf051c110e72b90d9850db33249fb59" id="r_abdf051c110e72b90d9850db33249fb59"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abdf051c110e72b90d9850db33249fb59">capacity</a> () const noexcept</td></tr>
-<tr class="memdesc:abdf051c110e72b90d9850db33249fb59"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the ring buffer capacity (always a power of two).  <br /></td></tr>
+<tr class="memdesc:abdf051c110e72b90d9850db33249fb59"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the ring buffer capacity.  <br /></td></tr>
 <tr class="memitem:aa99081934ae4ec29e7bbbea5a37e78ca" id="r_aa99081934ae4ec29e7bbbea5a37e78ca"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa99081934ae4ec29e7bbbea5a37e78ca">clear</a> ()</td></tr>
 <tr class="memdesc:aa99081934ae4ec29e7bbbea5a37e78ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Discard all items currently in the queue.  <br /></td></tr>
 <tr class="memitem:aa23c2c98d162d660fc61a68906946cdd" id="r_aa23c2c98d162d660fc61a68906946cdd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa23c2c98d162d660fc61a68906946cdd">shutdown</a> ()</td></tr>
 <tr class="memdesc:aa23c2c98d162d660fc61a68906946cdd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Signal shutdown so that all blocked <a class="el" href="#ae19091d1178d9b1531a8c894fb3456a6" title="Dequeue an item, blocking indefinitely until one is available.">pop()</a> calls return promptly.  <br /></td></tr>
 <tr class="memitem:af7c39522f8cd6592b17674ad47e592fe" id="r_af7c39522f8cd6592b17674ad47e592fe"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af7c39522f8cd6592b17674ad47e592fe">is_shutdown</a> () const</td></tr>
-<tr class="memdesc:af7c39522f8cd6592b17674ad47e592fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return true if <a class="el" href="#aa23c2c98d162d660fc61a68906946cdd" title="Signal shutdown so that all blocked pop() calls return promptly.">shutdown()</a> has been called.  <br /></td></tr>
+<tr class="memdesc:af7c39522f8cd6592b17674ad47e592fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tell whether <a class="el" href="#aa23c2c98d162d660fc61a68906946cdd" title="Signal shutdown so that all blocked pop() calls return promptly.">shutdown()</a> has been called.  <br /></td></tr>
 <tr class="memitem:ae31b92de452540fe3bd17e645d68aae9" id="r_ae31b92de452540fe3bd17e645d68aae9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae31b92de452540fe3bd17e645d68aae9">rearm</a> ()</td></tr>
 <tr class="memdesc:ae31b92de452540fe3bd17e645d68aae9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clear shutdown and discard any residual items so the queue is reusable after a <a class="el" href="#aa23c2c98d162d660fc61a68906946cdd" title="Signal shutdown so that all blocked pop() calls return promptly.">shutdown()</a>. The queue object itself is not moved, so any reference/pointer held by a consumer stays valid across a re-arm.  <br /></td></tr>
 </table>
@@ -296,9 +296,10 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Return the ring buffer capacity (always a power of two). </p>
+<p>Get the ring buffer capacity. </p>
+<dl class="section return"><dt>Returns</dt><dd>the capacity, always a power of two </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00201">201</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00212">212</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -329,7 +330,7 @@ template&lt;typename T&gt; </div>
 
 <p>Discard all items currently in the queue. </p>
 
-<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00204">204</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00215">215</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -358,9 +359,10 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Return true if the queue appears empty (approximate). </p>
+<p>Tell whether the queue appears empty (approximate). </p>
+<dl class="section return"><dt>Returns</dt><dd>true when no item looks queued </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00195">195</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00200">200</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -389,9 +391,10 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Return true if <a class="el" href="#aa23c2c98d162d660fc61a68906946cdd" title="Signal shutdown so that all blocked pop() calls return promptly.">shutdown()</a> has been called. </p>
+<p>Tell whether <a class="el" href="#aa23c2c98d162d660fc61a68906946cdd" title="Signal shutdown so that all blocked pop() calls return promptly.">shutdown()</a> has been called. </p>
+<dl class="section return"><dt>Returns</dt><dd>true after <a class="el" href="#aa23c2c98d162d660fc61a68906946cdd" title="Signal shutdown so that all blocked pop() calls return promptly.">shutdown()</a>, until <a class="el" href="#ae31b92de452540fe3bd17e645d68aae9" title="Clear shutdown and discard any residual items so the queue is reusable after a shutdown()....">rearm()</a> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00225">225</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00239">239</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -475,9 +478,9 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 
 <p>Dequeue an item, blocking indefinitely until one is available. </p>
-<p>Returns a default-constructed T{} if <a class="el" href="#aa23c2c98d162d660fc61a68906946cdd" title="Signal shutdown so that all blocked pop() calls return promptly.">shutdown()</a> is called while waiting. </p>
+<dl class="section return"><dt>Returns</dt><dd>the item, or a default-constructed T{} if <a class="el" href="#aa23c2c98d162d660fc61a68906946cdd" title="Signal shutdown so that all blocked pop() calls return promptly.">shutdown()</a> is called while waiting. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00112">112</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00113">113</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -507,9 +510,15 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 
 <p>Dequeue an item with a maximum wait duration. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">timeout</td><td>longest time to wait for an item </td></tr>
+  </table>
+  </dd>
+</dl>
 <dl class="section return"><dt>Returns</dt><dd>The item on success; std::nullopt on timeout or shutdown. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00148">148</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00150">150</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -539,13 +548,19 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 
 <p>Enqueue an item (non-blocking, lock-free). </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">item</td><td>item to enqueue, moved into the queue </td></tr>
+  </table>
+  </dd>
+</dl>
 <dl class="section return"><dt>Returns</dt><dd>ErrorCode::SUCCESS on success. </dd>
 <dd>
 ErrorCode::BUFFER_TOO_SMALL if the ring buffer is full. </dd>
 <dd>
 ErrorCode::NOT_INITIALIZED if <a class="el" href="#aa23c2c98d162d660fc61a68906946cdd" title="Signal shutdown so that all blocked pop() calls return promptly.">shutdown()</a> has been called. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00082">82</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00083">83</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -576,7 +591,7 @@ template&lt;typename T&gt; </div>
 
 <p>Clear shutdown and discard any residual items so the queue is reusable after a <a class="el" href="#aa23c2c98d162d660fc61a68906946cdd" title="Signal shutdown so that all blocked pop() calls return promptly.">shutdown()</a>. The queue object itself is not moved, so any reference/pointer held by a consumer stays valid across a re-arm. </p>
 
-<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00234">234</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00248">248</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -607,7 +622,7 @@ template&lt;typename T&gt; </div>
 
 <p>Signal shutdown so that all blocked <a class="el" href="#ae19091d1178d9b1531a8c894fb3456a6" title="Dequeue an item, blocking indefinitely until one is available.">pop()</a> calls return promptly. </p>
 
-<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00213">213</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00224">224</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -636,9 +651,10 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Return the approximate number of items in the queue. </p>
+<p>Count the queued items (approximate). </p>
+<dl class="section return"><dt>Returns</dt><dd>the number of items that look queued </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00198">198</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00206">206</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -670,7 +686,7 @@ template&lt;typename T&gt; </div>
 <p>Try to dequeue without blocking. </p>
 <dl class="section return"><dt>Returns</dt><dd>The item if one was available; std::nullopt otherwise. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00188">188</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00190">190</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
 
 </div>
 </div>

@@ -26,7 +26,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">libe3<span id="projectnumber">&#160;0.6.1</span>
+   <div id="projectname">libe3<span id="projectnumber">&#160;0.7.0</span>
    </div>
    <div id="projectbrief">C++ library for E3AP RAN vendor integration</div>
   </td>
@@ -101,14 +101,17 @@ $(function(){initNavTree('classlibe3_1_1LogStream.html','','classlibe3_1_1LogStr
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a818ac1789d1a862863d793b8797b1165" id="r_a818ac1789d1a862863d793b8797b1165"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a818ac1789d1a862863d793b8797b1165">LogStream</a> (<a class="el" href="namespacelibe3.html#a509338e1414d84a610f21816d04940a0">LogLevel</a> level, std::string component)</td></tr>
+<tr class="memdesc:a818ac1789d1a862863d793b8797b1165"><td class="mdescLeft">&#160;</td><td class="mdescRight">Start a message.  <br /></td></tr>
 <tr class="memitem:a2a4a53729988364f1694d1097015dc74" id="r_a2a4a53729988364f1694d1097015dc74"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2a4a53729988364f1694d1097015dc74">~LogStream</a> ()</td></tr>
+<tr class="memdesc:a2a4a53729988364f1694d1097015dc74"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes the message, unless nothing was streamed into it.  <br /></td></tr>
 <tr class="memitem:a42908f56829b9546e15834e8ec064a38" id="r_a42908f56829b9546e15834e8ec064a38"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
 <tr class="memitem:a42908f56829b9546e15834e8ec064a38 template"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a818ac1789d1a862863d793b8797b1165">LogStream</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a42908f56829b9546e15834e8ec064a38">operator&lt;&lt;</a> (const T &amp;value)</td></tr>
+<tr class="memdesc:a42908f56829b9546e15834e8ec064a38"><td class="mdescLeft">&#160;</td><td class="mdescRight">Append a value to the message.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Log stream helper for efficient message construction. </p>
 
-<p class="definition">Definition at line <a class="el" href="logger_8hpp_source.html#l00195">195</a> of file <a class="el" href="logger_8hpp_source.html">logger.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="logger_8hpp_source.html#l00208">208</a> of file <a class="el" href="logger_8hpp_source.html">logger.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a818ac1789d1a862863d793b8797b1165" name="a818ac1789d1a862863d793b8797b1165"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a818ac1789d1a862863d793b8797b1165">&#9670;&#160;</a></span>LogStream()</h2>
@@ -137,7 +140,16 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="logger_8hpp_source.html#l00197">197</a> of file <a class="el" href="logger_8hpp_source.html">logger.hpp</a>.</p>
+<p>Start a message. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">level</td><td>level of the message </td></tr>
+    <tr><td class="paramname">component</td><td>component that logs </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="logger_8hpp_source.html#l00215">215</a> of file <a class="el" href="logger_8hpp_source.html">logger.hpp</a>.</p>
 
 </div>
 </div>
@@ -164,7 +176,9 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="logger_8hpp_source.html#l00200">200</a> of file <a class="el" href="logger_8hpp_source.html">logger.hpp</a>.</p>
+<p>Writes the message, unless nothing was streamed into it. </p>
+
+<p class="definition">Definition at line <a class="el" href="logger_8hpp_source.html#l00219">219</a> of file <a class="el" href="logger_8hpp_source.html">logger.hpp</a>.</p>
 
 </div>
 </div>
@@ -194,7 +208,22 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="logger_8hpp_source.html#l00207">207</a> of file <a class="el" href="logger_8hpp_source.html">logger.hpp</a>.</p>
+<p>Append a value to the message. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">T</td><td>any type that <span class="tt">std::ostream</span> can print </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">value</td><td>value to append </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>this stream, so appends chain </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="logger_8hpp_source.html#l00232">232</a> of file <a class="el" href="logger_8hpp_source.html">logger.hpp</a>.</p>
 
 </div>
 </div>

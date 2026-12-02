@@ -26,7 +26,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">libe3<span id="projectnumber">&#160;0.6.1</span>
+   <div id="projectname">libe3<span id="projectnumber">&#160;0.7.0</span>
    </div>
    <div id="projectbrief">C++ library for E3AP RAN vendor integration</div>
   </td>
@@ -103,6 +103,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:af91f986684fb4873f8888e7e365c56a5" id="r_af91f986684fb4873f8888e7e365c56a5"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af91f986684fb4873f8888e7e365c56a5">MpmcQueue</a> (size_t min_capacity)</td></tr>
 <tr class="memdesc:af91f986684fb4873f8888e7e365c56a5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a queue with at least <code class="param">min_capacity</code> slots.  <br /></td></tr>
 <tr class="memitem:a7985bb0c1eb33e8dca373439a64f3444" id="r_a7985bb0c1eb33e8dca373439a64f3444"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7985bb0c1eb33e8dca373439a64f3444">~MpmcQueue</a> ()</td></tr>
+<tr class="memdesc:a7985bb0c1eb33e8dca373439a64f3444"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destroys the slots and frees the buffer; no thread may use the queue any more.  <br /></td></tr>
 <tr class="memitem:a518e3b6d33d5f65a94797e7d6c95e65e" id="r_a518e3b6d33d5f65a94797e7d6c95e65e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a518e3b6d33d5f65a94797e7d6c95e65e">MpmcQueue</a> (const MpmcQueue &amp;)=delete</td></tr>
 <tr class="memitem:a4d54527fa5d1454289b927b9d3a74da4" id="r_a4d54527fa5d1454289b927b9d3a74da4"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#af91f986684fb4873f8888e7e365c56a5">MpmcQueue</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4d54527fa5d1454289b927b9d3a74da4">operator=</a> (const <a class="el" href="#af91f986684fb4873f8888e7e365c56a5">MpmcQueue</a> &amp;)=delete</td></tr>
 <tr class="memitem:afcbc42780099c1ec8d171ba58a1e2a60" id="r_afcbc42780099c1ec8d171ba58a1e2a60"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afcbc42780099c1ec8d171ba58a1e2a60">MpmcQueue</a> (MpmcQueue &amp;&amp;)=delete</td></tr>
@@ -116,9 +117,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ac22c5c5a5622abd357aa04961abbd3d2" id="r_ac22c5c5a5622abd357aa04961abbd3d2"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac22c5c5a5622abd357aa04961abbd3d2">size_approx</a> () const noexcept</td></tr>
 <tr class="memdesc:ac22c5c5a5622abd357aa04961abbd3d2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Approximate number of items currently in the queue.  <br /></td></tr>
 <tr class="memitem:a3b63323c7b749403e8dfe0b45d69a537" id="r_a3b63323c7b749403e8dfe0b45d69a537"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3b63323c7b749403e8dfe0b45d69a537">empty_approx</a> () const noexcept</td></tr>
-<tr class="memdesc:a3b63323c7b749403e8dfe0b45d69a537"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return true if the queue appears empty (approximate).  <br /></td></tr>
+<tr class="memdesc:a3b63323c7b749403e8dfe0b45d69a537"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tell whether the queue appears empty (approximate).  <br /></td></tr>
 <tr class="memitem:af689ea5a3abe41e8456422d0e0991440" id="r_af689ea5a3abe41e8456422d0e0991440"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af689ea5a3abe41e8456422d0e0991440">capacity</a> () const noexcept</td></tr>
-<tr class="memdesc:af689ea5a3abe41e8456422d0e0991440"><td class="mdescLeft">&#160;</td><td class="mdescRight">Actual slot capacity (always a power of two).  <br /></td></tr>
+<tr class="memdesc:af689ea5a3abe41e8456422d0e0991440"><td class="mdescLeft">&#160;</td><td class="mdescRight">Actual slot capacity.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;typename T&gt;<br />
@@ -201,7 +202,9 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="mpmc__queue_8hpp_source.html#l00077">77</a> of file <a class="el" href="mpmc__queue_8hpp_source.html">mpmc_queue.hpp</a>.</p>
+<p>Destroys the slots and frees the buffer; no thread may use the queue any more. </p>
+
+<p class="definition">Definition at line <a class="el" href="mpmc__queue_8hpp_source.html#l00078">78</a> of file <a class="el" href="mpmc__queue_8hpp_source.html">mpmc_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -285,9 +288,10 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Actual slot capacity (always a power of two). </p>
+<p>Actual slot capacity. </p>
+<dl class="section return"><dt>Returns</dt><dd>the number of slots, always a power of two </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mpmc__queue_8hpp_source.html#l00178">178</a> of file <a class="el" href="mpmc__queue_8hpp_source.html">mpmc_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mpmc__queue_8hpp_source.html#l00190">190</a> of file <a class="el" href="mpmc__queue_8hpp_source.html">mpmc_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -316,9 +320,10 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Return true if the queue appears empty (approximate). </p>
+<p>Tell whether the queue appears empty (approximate). </p>
+<dl class="section return"><dt>Returns</dt><dd>true when no item looks queued </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mpmc__queue_8hpp_source.html#l00175">175</a> of file <a class="el" href="mpmc__queue_8hpp_source.html">mpmc_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mpmc__queue_8hpp_source.html#l00184">184</a> of file <a class="el" href="mpmc__queue_8hpp_source.html">mpmc_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -402,9 +407,10 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 
 <p>Approximate number of items currently in the queue. </p>
-<p>Due to concurrent modifications this value may be slightly stale, but is always in [0, <a class="el" href="#af689ea5a3abe41e8456422d0e0991440" title="Actual slot capacity (always a power of two).">capacity()</a>]. </p>
+<p>Due to concurrent modifications this value may be slightly stale, but is always in [0, <a class="el" href="#af689ea5a3abe41e8456422d0e0991440" title="Actual slot capacity.">capacity()</a>].</p>
+<dl class="section return"><dt>Returns</dt><dd>the number of items that look queued </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mpmc__queue_8hpp_source.html#l00168">168</a> of file <a class="el" href="mpmc__queue_8hpp_source.html">mpmc_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mpmc__queue_8hpp_source.html#l00174">174</a> of file <a class="el" href="mpmc__queue_8hpp_source.html">mpmc_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -442,7 +448,7 @@ template&lt;typename T&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>true on success; false if the queue is empty. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mpmc__queue_8hpp_source.html#l00134">134</a> of file <a class="el" href="mpmc__queue_8hpp_source.html">mpmc_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mpmc__queue_8hpp_source.html#l00138">138</a> of file <a class="el" href="mpmc__queue_8hpp_source.html">mpmc_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -472,8 +478,15 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 
 <p>Try to enqueue an item (copy overload). </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">data</td><td>item to enqueue, copied </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true on success; false if the queue is full. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mpmc__queue_8hpp_source.html#l00124">124</a> of file <a class="el" href="mpmc__queue_8hpp_source.html">mpmc_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mpmc__queue_8hpp_source.html#l00128">128</a> of file <a class="el" href="mpmc__queue_8hpp_source.html">mpmc_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -503,9 +516,15 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 
 <p>Try to enqueue an item (non-blocking, move semantics). </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">data</td><td>item to enqueue, moved from only when the call returns true </td></tr>
+  </table>
+  </dd>
+</dl>
 <dl class="section return"><dt>Returns</dt><dd>true on success; false if the queue is full. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mpmc__queue_8hpp_source.html#l00094">94</a> of file <a class="el" href="mpmc__queue_8hpp_source.html">mpmc_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mpmc__queue_8hpp_source.html#l00096">96</a> of file <a class="el" href="mpmc__queue_8hpp_source.html">mpmc_queue.hpp</a>.</p>
 
 </div>
 </div>
