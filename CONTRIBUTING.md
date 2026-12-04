@@ -110,7 +110,7 @@ pipx install reuse && reuse lint
 
 Contributions developed with the help of AI tools (LLM coding assistants, agents, and similar) are welcome, subject to the following **mandatory** rules, adapted from the Linux kernel and OpenAirInterface contribution guidelines.
 
-- **AI agents must not add `Signed-off-by` or `Co-authored-by` trailers.** Those trailers certify human authorship and origin, which only a human contributor can provide; `Co-authored-by` is reserved for human collaborators.
+- **An AI agent never signs off or co-authors in its own name.** `Signed-off-by` and `Co-authored-by` certify human authorship and origin, so neither may carry the name of an agent or a model. An agent may add `Signed-off-by` with the name and email of the human it works for, once that person has authorized it: the sign-off is theirs, and they answer for it (see the last rule below). `Co-authored-by` stays reserved for human collaborators.
 - When an AI tool materially assisted a commit, disclose it with one `Assisted-by` trailer per tool. The value is free-form (any non-empty descriptor); both the compact `AGENT_NAME:MODEL_VERSION` form and the Linux-kernel `Name <email>` form are accepted, for example:
 
   ```
