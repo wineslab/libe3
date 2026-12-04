@@ -41,7 +41,7 @@ the endpoints.
 | `allowed_peers` | empty | POSIX over TCP and SCTP, E3 Agent. Literal addresses a dApp may connect from; an IPv4 address is written in dotted form. Empty accepts every address. A connection from any other is closed at once |
 | `maximum_associations` | 0 | POSIX, E3 Agent. Most dApps connected at once; a connection beyond it is closed at once. 0 is unlimited |
 | `encoding` | ASN.1 if built, else JSON, else ASN.1 | a build with only Protobuf defaults to ASN.1 and fails to start |
-| `io_thread_affinity`, `io_thread_niceness` | -1, 0 | Linux only. Apply to the inbound, outbound and report threads |
+| `io_thread_affinity`, `io_thread_niceness` | -1, 0 | Linux only. Apply to the inbound, outbound and report threads. Affinity puts them all on one core, so libe3 skips the yield step of its queue waits; unpinned is faster when cores are free, see [docs/tuning.md](../tuning.md) |
 
 `connect_timeout_ms`, `recv_timeout_ms`, `send_timeout_ms`, `receive_buffer_size` and
 `send_buffer_size` are not read by any code in `src/`. The real values are constants

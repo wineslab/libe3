@@ -93,6 +93,23 @@ std::string default_log_path(E3Role role, const std::string& id) {
 }
 
 /**
+ * @brief Tell whether io_thread_affinity puts the I/O threads on one core.
+ *
+ * Pinning is Linux only; elsewhere the setting is ignored and the threads float.
+ *
+ * @param affinity  Logical CPU core from E3Config::io_thread_affinity, -1 when unset.
+ * @return true when every I/O thread is pinned to that one core.
+ */
+constexpr bool pins_io_threads(int affinity) noexcept {
+#ifdef __linux__
+    return affinity >= 0;
+#else
+    (void)affinity;
+    return false;
+#endif
+}
+
+/**
  * @brief Apply CPU-affinity and niceness to the calling thread, then open its
  *        latrec ring.
  *
@@ -275,11 +292,16 @@ ErrorCode E3Interface::init() {
         dapp_state_ = std::make_unique<DAppSubscriptionState>();
     }
 
+    // Pinned I/O threads share one core, which a yielding consumer holds from the
+    // inbound thread. Unpinned, they have cores of their own and the yield saves a wake-up.
+    const size_t yield_count = pins_io_threads(config_.io_thread_affinity)
+                                   ? 0 : LockFreeQueue<Pdu>::DEFAULT_YIELD_COUNT;
+
     // Create response queue
-    response_queue_ = std::make_unique<LockFreeQueue<Pdu>>();
+    response_queue_ = std::make_unique<LockFreeQueue<Pdu>>(128, yield_count);
 
     // Create dApp-report queue (RAN side drains it via the report worker)
-    report_queue_ = std::make_unique<LockFreeQueue<DAppReport>>(1024);
+    report_queue_ = std::make_unique<LockFreeQueue<DAppReport>>(1024, yield_count);
 
     ErrorCode conn_rc = create_connector_from_config();
     if (conn_rc != ErrorCode::SUCCESS) {
