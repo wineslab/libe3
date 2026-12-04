@@ -634,20 +634,26 @@ struct E3Config {
     size_t io_threads{2};  ///< Number of I/O threads (used by ZMQ context)
 
     /**
-     * @brief CPU core to pin the subscriber and publisher I/O threads to.
+     * @brief CPU core to pin the I/O threads to.
      *
-     * When set to a non-negative value the subscriber_loop and publisher_loop
-     * threads will be pinned to this logical CPU core via
+     * When set to a non-negative value the inbound, outbound and report threads
+     * are pinned to this logical CPU core via
      * pthread_setaffinity_np (Linux only; ignored on other platforms).
      * This eliminates cache-migration overhead and reduces scheduling jitter
      * in sub-millisecond control loops.
      *
      * -1 (default) disables core pinning.
+     *
+     * All of the agent's I/O threads share this core and take turns on it, so
+     * libe3 skips the yield step of its queue waits: it would hold the core from
+     * the inbound thread after each send. Unpinned threads run on cores of their
+     * own, keep the yield step, and are faster when cores are free. See
+     * docs/tuning.md.
      */
     int io_thread_affinity{-1};
 
     /**
-     * @brief Nice value applied to the subscriber and publisher I/O threads.
+     * @brief Nice value applied to the inbound, outbound and report threads.
      *
      * Range -20 (highest priority) to 19 (lowest priority), 0 = system
      * default.  A negative value reduces OS scheduling latency at the cost of

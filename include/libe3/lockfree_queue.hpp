@@ -38,9 +38,13 @@ namespace libe3 {
  * Built on an MPMC lock-free ring buffer.  Blocking pop variants use an
  * adaptive wait strategy:
  *  1. Spin with CPU pause hints  (lowest latency, nanoseconds)
- *  2. Thread yield               (cooperative, microseconds)
+ *  2. Thread yield               (cooperative, microseconds; optional, see below)
  *  3. Block on a condition variable, woken by push()/shutdown() (idle wait,
  *     avoids busy-loop when quiet; wake latency instead of a poll period)
+ *
+ * The yield step saves a wake-up per hand-off on separate cores, but on a core
+ * shared with another libe3 thread it keeps that thread from reading what just
+ * arrived. Callers that pin their I/O threads to one core pass a yield count of 0.
  *
  * @tparam T  Element type. Must be default-constructible and movable.
  */
@@ -51,12 +55,15 @@ public:
      * @brief Construct a LockFreeQueue.
      * @param capacity Minimum ring buffer capacity (rounded up to next power
      *                 of two, default 128).
+     * @param yield_count Thread yields a consumer makes between the spin and the
+     *                 condition-variable wait; 0 skips the step (see the class
+     *                 comment for when to).
      */
-    explicit LockFreeQueue(size_t capacity = 128)
-        : ring_(capacity)
+    explicit LockFreeQueue(size_t capacity = 128, size_t yield_count = DEFAULT_YIELD_COUNT)
+        : ring_(capacity), yield_count_(yield_count)
     {
         E3_LOG_DEBUG(LOG_TAG) << "Lock-free queue created, capacity="
-                              << ring_.capacity();
+                              << ring_.capacity() << ", yield count=" << yield_count_;
     }
 
     /**
@@ -121,7 +128,7 @@ public:
         }
 
         // Phase 2: Cooperative yield (microsecond range)
-        for (size_t i = 0; i < YIELD_COUNT; ++i) {
+        for (size_t i = 0; i < yield_count_; ++i) {
             if (ring_.try_pop(item)) return item;
             if (shutdown_.load(std::memory_order_relaxed)) return T{};
             std::this_thread::yield();
@@ -159,7 +166,7 @@ public:
         }
 
         // Phase 2: Cooperative yield
-        for (size_t i = 0; i < YIELD_COUNT; ++i) {
+        for (size_t i = 0; i < yield_count_; ++i) {
             if (ring_.try_pop(item)) return item;
             if (shutdown_.load(std::memory_order_relaxed)) return std::nullopt;
             std::this_thread::yield();
@@ -251,10 +258,14 @@ public:
         E3_LOG_DEBUG(LOG_TAG) << "Queue re-armed";
     }
 
+    /// Thread yields a consumer makes by default before it blocks.
+    static constexpr size_t DEFAULT_YIELD_COUNT = 100;
+
 private:
     static constexpr const char* LOG_TAG = "Queue";
 
     MpmcQueue<T> ring_;
+    const size_t yield_count_;
     std::atomic<bool> shutdown_{false};
 
     // Phase 3 wait/notify primitives (see pop() and push()).
@@ -262,8 +273,7 @@ private:
     std::condition_variable wait_cv_;
 
     // Adaptive spin-wait tuning constants
-    static constexpr size_t SPIN_COUNT  = 40;   ///< CPU-pause iterations
-    static constexpr size_t YIELD_COUNT = 100;  ///< thread-yield iterations
+    static constexpr size_t SPIN_COUNT = 40;  ///< CPU-pause iterations
 };
 
 } // namespace libe3

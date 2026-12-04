@@ -36,7 +36,8 @@ the x86 server, with the Arm virtual machine's in brackets:
   threads shared six virtual CPUs with the rest. What the gain is made of differs too: on the x86
   server it is the connector's own rows (the wire hop and the send call, below); on the Arm virtual
   machine it was mostly that no thread in the loop slept any more (the queuing rows fall from 19 µs to
-  1.4 µs), and that holds only while PDUs come faster than libe3's queue spins (tens of microseconds).
+  1.4 µs), and that holds only while PDUs come faster than libe3's queue spins (tens of microseconds) and the
+  threads are not pinned: with `io_thread_affinity` set, libe3 0.7.1 skips the yield step of that wait.
 - **Lower latency on any machine:** `uring` with `LIBE3_URING_BUSY_POLL_US` alone: 48, 27 and 12% below
   POSIX on IPC, TCP and SCTP [27 to 29%], at 1.1 to 1.6 times the CPU [2.4], and a p99 15 to 49% lower on
   the x86 server.
@@ -144,8 +145,12 @@ neither is free to switch on in a shared machine:
   to finish the receive, and interrupts it to do so (an inter-processor interrupt, a few hundred
   nanoseconds) instead of waking it from sleep (the scheduler, a C-state exit, and in a VM a halted
   virtual CPU: about 20 µs below). It keeps one core busy per receiving thread for the gap between
-  PDUs. A receiving thread that busy-polls must not share its core with the sending thread:
-  `io_thread_affinity` pins both I/O threads of an agent to one core, so do not combine the two.
+  PDUs. `io_thread_affinity` pins both I/O threads of an agent to one core; combined with busy
+  polling that doubled the round trip and put the p99 at the whole budget (38.4 µs and 1043 µs on IPC,
+  libe3 0.7.0), because the sending thread kept the core from the polling one. Since 0.7.1
+  libe3 skips the yield step of its queue waits when the threads are pinned and the same setup takes
+  19.9 µs and 23 µs ([docs/tuning.md](../tuning.md)). Cores of their own are still the faster
+  choice: 17.3 µs.
 - `LIBE3_URING_SQPOLL=1`: a kernel thread takes the submissions and finishes the completions, so
   neither direction makes a system call, and no user thread is interrupted. It spins for a second
   after the last submission (`sq_thread_idle`), on the core of `LIBE3_URING_SQPOLL_CPU` if set.
@@ -278,20 +283,21 @@ dApp). A value out of range is ignored with a warning.
 `--link uring` with no variable set is plain io_uring, and that is the default. It is not the fastest
 setting, and neither fast setting is on by default: both trade CPU for latency (decision 7), and which one
 wins depends on how many cores the machine has. Pick one from the table, and measure on your own
-machine with `tools/bench_matrix.py`: the ranking changes with the core count.
+machine with `tools/bench_matrix.py`: the ranking changes with the core count. The fastest setting
+measured, and what to use when threads are pinned, is on [docs/tuning.md](../tuning.md).
 
 | Setting | Variables | On by default | Where it is fastest | What it costs, and when it hurts |
 |---|---|---|---|---|
 | Plain | none | **yes** | Nowhere: between 4% below and 39% above POSIX on the CI's shared runner (two runs) | Nothing extra. In one CI run it was within the noise of POSIX (71.2 µs against 74.1 on IPC, 75.0 against 75.8 on TCP, 76.0 against 73.1 on SCTP); in another, on a faster runner, it was slower (52.6 against 43.9, 69.3 against 50.0, 78.7 against 74.3) |
-| Busy polling | `LIBE3_URING_BUSY_POLL_US=N` | no | Any machine with a spare core for each receiving thread; the fastest on the CI's shared runner in both runs, 8 to 61% below POSIX (28.6 µs on IPC, 29.6 on TCP, 39.0 on SCTP in one run; 34.2, 46.2 and 66.4 in the other) | A receiving thread polls for up to N µs every time it waits, so when PDUs come closer together than N it never sleeps and keeps a core busy. 1.1 to 1.6 times POSIX's CPU on the x86 server, 1.05 to 1.34 on the CI runner. Set N above the gap between PDUs. Never combine it with `io_thread_affinity` (see below) |
+| Busy polling | `LIBE3_URING_BUSY_POLL_US=N` | no | Any machine with a spare core for each receiving thread; the fastest on the CI's shared runner in both runs, 8 to 61% below POSIX (28.6 µs on IPC, 29.6 on TCP, 39.0 on SCTP in one run; 34.2, 46.2 and 66.4 in the other) | A receiving thread polls for up to N µs every time it waits, so when PDUs come closer together than N it never sleeps and keeps a core busy. 1.1 to 1.6 times POSIX's CPU on the x86 server, 1.05 to 1.34 on the CI runner. Set N above the gap between PDUs. With `io_thread_affinity` it works from 0.7.1 on, a core's share slower than with cores of their own (see below) |
 | Kernel submission thread and busy polling | `LIBE3_URING_SQPOLL=1` and `LIBE3_URING_BUSY_POLL_US=N` | no | A machine with cores of its own for it: the fastest on the 12-vCPU server (20.7 µs on IPC against 50.4 for POSIX) | One spinning kernel thread per connector, two for a RAN and a dApp in one process, on top of the busy polling. On a machine with few vCPUs the threads fight each other: on the CI's shared runner it took about 1 ms per round trip and 4.2 to 4.6 ms of CPU per round trip in both runs, 14 to 23 times POSIX's latency and about 20 to 30 times its CPU |
 | Kernel submission thread alone | `LIBE3_URING_SQPOLL=1` | no | Nowhere in general | The sending thread sleeps until the kernel thread has written. On the x86 server it is the same as POSIX on TCP and 16% above it on SCTP, and 31 to 45% above it on the Arm virtual machine |
 
 Why the fastest setting is not the default:
 
 - Switching it on changes the CPU use of every process that selects the link: a RAN or a dApp would
-  hold up to a core per receiving thread, and a process that sets `io_thread_affinity` would starve its
-  own spinning thread.
+  hold up to a core per receiving thread, and a process that sets `io_thread_affinity` shares that
+  core with its own spinning thread.
 - There is no setting that is fastest everywhere. The one that wins with spare cores (kernel submission
   thread and busy polling) was the slowest of all on the CI's runner, which does not have them.
 - Plain io_uring needs nothing from the machine beyond what the link needs anyway; a fast default that
@@ -312,8 +318,10 @@ moved with it. They are good for comparing settings with each other within a run
   (`isolcpus`, `nohz_full`, `rcu_nocbs`, as `libe3-paper/scripts/run_baseline.sh` does), and set the
   budget above the gap between PDUs (an indication per slot at 30 kHz is 500 µs). A budget shorter
   than the gap still sleeps, only later.
-- Do not pin a busy-polling agent with `io_thread_affinity`: it pins the inbound and the outbound
-  thread to the same core, and the spinning one starves the other.
+- Prefer not to pin a busy-polling agent with `io_thread_affinity`: it pins the inbound and the
+  outbound thread to the same core. From 0.7.1 that works (19.9 µs against 17.3 µs on cores of their
+  own, IPC), where in 0.7.0 the spinning thread kept the core and the round trip was 38.4 µs with a p99
+  of 1043 µs. The measurements and the suggested configuration are in [docs/tuning.md](../tuning.md).
 - With `LIBE3_URING_SQPOLL`, pin the kernel thread (`LIBE3_URING_SQPOLL_CPU`) to an isolated core
   as well; one per connector, so two for a RAN and a dApp in one process.
 - In a container: allow io_uring in the seccomp profile. In Kubernetes and OpenShift that is a
@@ -568,7 +576,8 @@ polling alone, 27 to 29% below POSIX. What each number is made of:
   and busy polling, the next PDU reaches the outbound thread while it is still spinning in libe3's
   queue (40 spins, then 100 yields) and they fall to 1.4 µs, because no thread in the loop sleeps any
   more. That is most of the drop from 78 to 19 µs, and it holds only while PDUs come faster than the
-  queue spins. Per phase, IPC, one run of 3000: POSIX 18.7 / 6.5 / 21.5 µs for queuing / send / wire
+  queue spins, and (0.7.1 on) only without `io_thread_affinity`: pinned, the queue does not yield and the
+  hop is 2 to 3 µs. Per phase, IPC, one run of 3000: POSIX 18.7 / 6.5 / 21.5 µs for queuing / send / wire
   of the indication, busy polling 19.9 / 7.2 / 6.2, submission thread and busy polling 1.3 / 2.4 / 0.6.
 - **What does not matter.** Registered files and registered buffers made no difference beyond the
   spread of the rounds (the `plain` and `fixedbuf` rows); the send call of default io_uring costs about

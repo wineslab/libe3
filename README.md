@@ -362,7 +362,9 @@ returns null and the log says which of these is missing; nothing falls back to a
 With nothing else set it performs like the POSIX link. The faster settings, busy polling and a kernel
 submission thread, are opt-in because they spend CPU for latency and the fastest of them is the slowest
 on a machine with few cores; the page below says which to use when:
-[docs/connectors/uring.md](docs/connectors/uring.md#which-setting-to-use).
+[docs/connectors/uring.md](docs/connectors/uring.md#which-setting-to-use). The fastest configuration
+measured, and what to use when the I/O threads are pinned with `io_thread_affinity`, is on
+[docs/tuning.md](docs/tuning.md).
 
 Red Hat Enterprise Linux 9 and OpenShift's nodes ship with io_uring switched off for everyone
 (`kernel.io_uring_disabled=2`). The least that has to be opened is one group, for the length of the run, as root
