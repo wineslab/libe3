@@ -232,6 +232,50 @@ TEST(LockFreeQueue_wake_latency_after_push) {
     ASSERT_LT(wake_latency.count(), 5);
 }
 
+// A queue built with a yield count of 0 (what E3Interface does when its I/O threads
+// are pinned to one core) goes from the spin straight to the condition variable.
+// It must still hand over items, wake on push, time out and release on shutdown.
+TEST(LockFreeQueue_no_yield_hands_over_and_wakes) {
+    LockFreeQueue<Pdu> queue(100, 0);
+    std::atomic<bool> got_item{false};
+
+    std::thread consumer([&]() {
+        auto pdu = queue.pop();
+        got_item = true;
+        (void)pdu;
+    });
+
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    ASSERT_FALSE(got_item.load());
+
+    Pdu pdu(PduType::INDICATION_MESSAGE);
+    (void)queue.push(pdu);
+    consumer.join();
+    ASSERT_TRUE(got_item.load());
+}
+
+TEST(LockFreeQueue_no_yield_timeout_and_shutdown) {
+    LockFreeQueue<Pdu> queue(100, 0);
+
+    auto start = std::chrono::steady_clock::now();
+    auto result = queue.pop(std::chrono::milliseconds(50));
+    auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now() - start);
+    ASSERT_FALSE(result.has_value());
+    ASSERT_GE(elapsed.count(), 40);
+
+    std::atomic<bool> released{false};
+    std::thread consumer([&]() {
+        (void)queue.pop();
+        released = true;
+    });
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    ASSERT_FALSE(released.load());
+    queue.shutdown();
+    consumer.join();
+    ASSERT_TRUE(released.load());
+}
+
 // The same wrapper is reused for the inbound dApp-report path
 // (LockFreeQueue<DAppReport>); exercise that specialisation too so the
 // template stays generic.
