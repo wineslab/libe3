@@ -127,7 +127,8 @@ public:
      * Must be called before start().
      *
      * @return ErrorCode::SUCCESS on success
-     * @return ErrorCode::ALREADY_INITIALIZED if already initialized
+     * @return ErrorCode::ALREADY_INITIALIZED if already initialized, which includes an
+     *         agent that was stopped
      */
     ErrorCode init();
 
@@ -136,6 +137,7 @@ public:
      *
      * Starts the internal processing threads and begins accepting
      * dApp connections. If not already initialized, calls init() first.
+     * Starts a stopped agent again too: init() is not called twice.
      *
      * @return ErrorCode::SUCCESS on success
      */
@@ -145,7 +147,8 @@ public:
      * @brief Stop the agent
      *
      * Stops all processing threads and closes connections.
-     * The agent can be restarted with start().
+     * state() reads AgentState::STOPPED afterwards, and the agent can be restarted
+     * with start(). Stopping a stopped agent does nothing.
      */
     void stop();
 

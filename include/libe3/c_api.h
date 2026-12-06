@@ -321,7 +321,9 @@ e3_error_t e3_agent_start(e3_agent_handle_t* agent);
 /**
  * @brief Stop the agent and release runtime resources.
  *
- * Safe to call even if the agent is not running.
+ * Safe to call even if the agent is not running, and safe to call twice.
+ * \ref e3_agent_get_state returns 6 (`AgentState::STOPPED`) afterwards, and
+ * \ref e3_agent_start starts the agent again.
  * Returns nothing; errors are ignored.
  */
 void e3_agent_stop(e3_agent_handle_t* agent);
@@ -331,7 +333,8 @@ void e3_agent_stop(e3_agent_handle_t* agent);
  * @brief Get the agent state as an integer matching `libe3::AgentState`.
  *
  * Useful for callers in C to inspect agent status. Returns an `int` with
- * the enum value; `AgentState::ERROR` is returned on invalid handle.
+ * the enum value (1 after init, 4 while running, 6 after stop);
+ * `AgentState::ERROR` is returned on invalid handle.
  */
 int e3_agent_get_state(e3_agent_handle_t* agent);
 

@@ -159,15 +159,20 @@ enum class PduType : uint8_t {
 
 /**
  * @brief Agent state machine states
+ *
+ * init() takes UNINITIALIZED to INITIALIZED, and start() goes through CONNECTING and
+ * CONNECTED to RUNNING. stop() goes through STOPPING to STOPPED, and does nothing in
+ * UNINITIALIZED, STOPPING or STOPPED. start() runs again from STOPPED as it does from
+ * INITIALIZED. A start() that fails part-way leaves ERROR, which only stop() leaves.
  */
 enum class AgentState : uint8_t {
     UNINITIALIZED = 0,  ///< Agent not yet initialized
-    INITIALIZED = 1,    ///< Agent initialized but not connected
+    INITIALIZED = 1,    ///< init() done, start() not yet called
     CONNECTING = 2,     ///< Connection in progress
     CONNECTED = 3,      ///< Connected and ready for operations
     RUNNING = 4,        ///< Main processing loop active
     STOPPING = 5,       ///< Shutdown in progress
-    STOPPED = 6,        ///< Agent fully stopped
+    STOPPED = 6,        ///< stop() finished; start() runs again from here
     ERROR = 7           ///< Error state
 };
 

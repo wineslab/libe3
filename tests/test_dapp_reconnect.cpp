@@ -292,12 +292,14 @@ TEST(DAppReconnect_zmq_stopEndsTheRetryingWithoutWaitingForARan) {
     const auto before = std::chrono::steady_clock::now();
     dapp.stop();
     ASSERT_TRUE(std::chrono::steady_clock::now() - before < 5s);
+    ASSERT_STREQ(agent_state_to_string(dapp.state()), "Stopped");
 
-    // A RAN that comes up afterwards finds no dApp.
+    // A RAN that comes up afterwards finds no dApp, and the dApp stays Stopped.
     ran = start_ran(E3LinkLayer::ZMQ, ep);
     ASSERT_TRUE(ran != nullptr);
     std::this_thread::sleep_for(2000ms);
     ASSERT_EQ(ran->dapp_count(), 0u);
+    ASSERT_STREQ(agent_state_to_string(dapp.state()), "Stopped");
 
     ran->stop();
 }

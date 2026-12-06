@@ -147,6 +147,7 @@ void run_ran_loss(E3LinkLayer link) {
     ASSERT_EQ(static_cast<int>(ran->start()), static_cast<int>(ErrorCode::SUCCESS));
     std::this_thread::sleep_for(100ms);
     dapp.stop();
+    ASSERT_STREQ(agent_state_to_string(dapp.state()), "Stopped");
     ASSERT_EQ(static_cast<int>(dapp.start()), static_cast<int>(ErrorCode::SUCCESS));
     ASSERT_EQ(static_cast<int>(dapp.wait_for_setup(5000ms)),
               static_cast<int>(ErrorCode::SUCCESS));

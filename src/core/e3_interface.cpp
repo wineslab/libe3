@@ -331,19 +331,23 @@ ErrorCode E3Interface::start() {
 }
 
 ErrorCode E3Interface::start_locked() {
-    AgentState expected = AgentState::INITIALIZED;
-    if (!state_.compare_exchange_strong(expected, AgentState::CONNECTING)) {
+    // start() and restart_session() hold lifecycle_mu_, as does every caller of
+    // stop_locked(), so nothing moves the state between this load and the exchange.
+    AgentState expected = state_.load();
+    if ((expected != AgentState::INITIALIZED && expected != AgentState::STOPPED) ||
+        !state_.compare_exchange_strong(expected, AgentState::CONNECTING)) {
         E3_LOG_ERROR(LOG_TAG) << "Cannot start from state: " 
                               << agent_state_to_string(expected);
         return ErrorCode::STATE_ERROR;
     }
+    const bool restart = (expected == AgentState::STOPPED);
     
     E3_LOG_INFO(LOG_TAG) << "Starting E3Interface (role=" << role_to_string(config_.role) << ")";
     should_stop_.store(false);
 
-    // A restart after stop(): the connector was disposed and its shutdown flag
-    // is set, and stop() shut the queues down.
-    if (started_before_) {
+    // A start after stop(), whether or not the interface ever ran: the connector
+    // was disposed and its shutdown flag is set, and stop() shut the queues down.
+    if (restart) {
         ErrorCode conn_rc = create_connector_from_config();
         if (conn_rc != ErrorCode::SUCCESS) {
             state_.store(AgentState::ERROR);
@@ -352,7 +356,6 @@ ErrorCode E3Interface::start_locked() {
         response_queue_->rearm();
         report_queue_->rearm();
     }
-    started_before_ = true;
     if (dapp_state_) {
         dapp_state_->clear_session();
         std::lock_guard<std::mutex> lk(pending_subscriptions_mutex_);
@@ -423,8 +426,12 @@ void E3Interface::stop() {
 }
 
 void E3Interface::stop_locked() {
+    // Nothing to stop. For STOPPED this also keeps the destructor of a stopped
+    // interface from running the shutdown again: it clears the process-wide
+    // Service Model registry, which another agent may have filled since.
     if (state_.load() == AgentState::UNINITIALIZED ||
-        state_.load() == AgentState::STOPPING) {
+        state_.load() == AgentState::STOPPING ||
+        state_.load() == AgentState::STOPPED) {
         return;
     }
     
@@ -495,7 +502,7 @@ void E3Interface::stop_locked() {
         connector_->dispose();
     }
     
-    state_.store(AgentState::INITIALIZED);
+    state_.store(AgentState::STOPPED);
     E3_LOG_INFO(LOG_TAG) << "E3Interface stopped";
 }
 

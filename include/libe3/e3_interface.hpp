@@ -91,6 +91,7 @@ public:
      *
      * Creates connector, encoder, and initializes internal state.
      * @return ErrorCode::SUCCESS on success
+     * @return ErrorCode::ALREADY_INITIALIZED in every state but UNINITIALIZED, STOPPED included
      */
     ErrorCode init();
 
@@ -98,7 +99,10 @@ public:
      * @brief Start the interface processing loops
      *
      * Spawns the setup, inbound, and outbound threads, plus the report worker on the RAN role.
+     * Starts from INITIALIZED, or from STOPPED, which rebuilds the connector and re-arms
+     * the queues that stop() shut down.
      * @return ErrorCode::SUCCESS on success
+     * @return ErrorCode::STATE_ERROR from any other state
      */
     ErrorCode start();
 
@@ -108,6 +112,10 @@ public:
      * Signals all threads to stop and waits for them to finish. It also ends
      * the dApp's reconnecting, so the dApp stays down. Not to be called from
      * the disconnect handler, which runs on a thread stop() joins.
+     *
+     * The state is STOPPED afterwards, and start() restarts from it. A second
+     * stop() does nothing, so the destructor of a stopped interface shuts nothing
+     * down again.
      */
     void stop();
 
@@ -305,7 +313,6 @@ private:
     // State
     std::atomic<AgentState> state_{AgentState::UNINITIALIZED};
     std::atomic<bool> should_stop_{false};
-    bool started_before_{false};
 
     // Monotonic source for E3-MessageID (1..4294967295). A counter gives
     // unique ids, unlike the former random draw which could collide (birthday
