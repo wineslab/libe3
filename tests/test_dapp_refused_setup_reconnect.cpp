@@ -6,6 +6,7 @@
  * a negative SetupResponse. Then it goes away and a real RAN takes the endpoint. A real dApp
  * runs throughout, with reconnect_interval_ms set. Properties verified, for each link and
  * transport:
+ *   (0) wait_for_setup reports the refusal as CONNECTION_FAILED, and SUCCESS once the RAN accepts;
  *   (1) the dApp sends a setup request again after each refusal, with no call from the program,
  *       at least reconnect_interval_ms after the one before;
  *   (2) it never has a dApp id while it is refused;
@@ -160,6 +161,11 @@ public:
                                       static_cast<uint16_t>(where.port + 2), 1, E3Role::RAN);
     }
 
+    // A failed assertion unwinds through here; a joinable thread would terminate and hide it.
+    ~RefusingRan() {
+        if (thread_.joinable()) stop();
+    }
+
     bool start() {
         if (!connector_ || connector_->setup_initial_connection() != ErrorCode::SUCCESS) return false;
         connector_->setup_inbound_connection();
@@ -211,6 +217,11 @@ void run(const Where& where) {
     log.attach(dapp);
     ASSERT_EQ(static_cast<int>(dapp.start()), static_cast<int>(ErrorCode::SUCCESS));
 
+    // (0) A refusal is a failed setup for the caller of wait_for_setup, not a finished one.
+    ASSERT_EQ(static_cast<int>(dapp.wait_for_setup(10000ms)),
+              static_cast<int>(ErrorCode::CONNECTION_FAILED));
+    ASSERT_FALSE(dapp.dapp_id().has_value());
+
     // (1) It asks again by itself, as often as the RAN refuses.
     ASSERT_TRUE(wait_until([&] { return log.count() >= static_cast<size_t>(REFUSALS); }, 30000ms));
     // (2) Refused: no id.
@@ -235,6 +246,7 @@ void run(const Where& where) {
     ASSERT_TRUE(wait_until([&] { return dapp.dapp_id().has_value() && ran.dapp_count() == 1u; }, 30000ms));
     const auto all = log.copy();
     ASSERT_TRUE(all.back().code == ResponseCode::POSITIVE);
+    ASSERT_EQ(static_cast<int>(dapp.wait_for_setup(10000ms)), static_cast<int>(ErrorCode::SUCCESS));
 
     dapp.stop();
     ran.stop();

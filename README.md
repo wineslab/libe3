@@ -423,7 +423,7 @@ The single entry-point class for both roles. Configure `E3Config.role = E3Role::
 | `set_message_ack_handler(handler)` | (dApp) DEPRECATED TO BE REMOVED. Callback for an incoming `MessageAck` that another RAN sends |
 | `set_control_response_handler(handler)` | Callback for incoming `ControlResponse`. (dApp) The RAN's answer to a control. (RAN) A dApp's answer to an xApp control |
 | `set_disconnect_handler(handler)` | (dApp) Callback when the RAN released the dApp or the connection to it was lost. The dApp then registers again by itself unless `reconnect_interval_ms` is 0 |
-| `wait_for_setup(timeout)` | (dApp) Block until setup handshake completes |
+| `wait_for_setup(timeout)` | (dApp) Block until setup handshake completes; `CONNECTION_FAILED` if the RAN refused it |
 | `subscribe(ran_function_id, telemetry, control, ...)` | (dApp) Subscribe to a RAN function |
 | `unsubscribe(ran_function_id)` | (dApp) Tear down a subscription |
 | `send_control(ran_function_id, control_id, data, sequence_id, out_message_id, request_ack)` | (dApp) Send a control action to the RAN. `request_ack` asks for a `ControlResponse` when the control has been dealt with. The RAN answers a control that it refuses itself either way |

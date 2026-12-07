@@ -1665,7 +1665,8 @@ void E3Interface::setup_loop_dapp() {
     // Lazy-pirate REQ: send, wait for reply with timeout, retry on no reply.
     constexpr int MAX_RETRIES = 5;
     int retries = 0;
-    bool got_response = false;
+    bool got_response = false;  // the RAN answered, positively or not: nothing to resend
+    bool accepted = false;      // the answer was positive: only then is the setup done
     while (!should_stop_.load() && retries < MAX_RETRIES) {
         ErrorCode rc = connector_->send_setup_request_client(enc->buffer);
         if (rc != ErrorCode::SUCCESS) {
@@ -1697,6 +1698,7 @@ void E3Interface::setup_loop_dapp() {
                 if (resp) {
                     handle_setup_response(*resp);
                     got_response = true;
+                    accepted = resp->response_code == ResponseCode::POSITIVE;
                 }
                 break;
             }
@@ -1712,12 +1714,12 @@ void E3Interface::setup_loop_dapp() {
     {
         std::lock_guard<std::mutex> lk(setup_complete_mu_);
         setup_complete_ = true;
-        setup_succeeded_ = got_response;
+        setup_succeeded_ = accepted;
     }
     setup_complete_cv_.notify_all();
 
     E3_LOG_INFO(LOG_TAG) << "Setup loop (dApp) finished, success="
-                         << (got_response ? "yes" : "no");
+                         << (accepted ? "yes" : "no");
 
     // Nothing answered, or the RAN refused: try again, as for a RAN that left.
     if (!should_stop_.load() && !dapp_id().has_value()) {
