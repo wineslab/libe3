@@ -510,13 +510,18 @@ void E3Interface::stop_locked() {
     }
     setup_complete_cv_.notify_all();
     
-    // Clean up SM registry — only the RAN role owns SMs. Doing this
-    // unconditionally would wipe a sibling RAN-role E3Interface's registered
-    // SMs in a two-roles-in-one-process scenario (integration tests, the
-    // latency benchmark, multi-peer dApps colocated with a RAN). The dApp
-    // role never registers an SM, so there's nothing to clear.
-    if (config_.role == E3Role::RAN) {
-        SmRegistry::instance().clear();
+    // Remove the SMs this interface registered, and no others. The registry is
+    // process-wide, so clearing it would take the SMs of every sibling RAN-role
+    // interface with it (two agents in one process, integration tests, the
+    // latency benchmark). The SMs hold callbacks that capture this interface,
+    // so they cannot outlive it. The dApp role registers none.
+    std::vector<uint32_t> owned;
+    {
+        std::lock_guard<std::mutex> lk(registered_sms_mu_);
+        owned.swap(registered_sm_ids_);
+    }
+    for (const uint32_t id : owned) {
+        SmRegistry::instance().unregister_sm(id);
     }
     
     // Dispose connector
@@ -593,7 +598,12 @@ ErrorCode E3Interface::register_sm(std::unique_ptr<ServiceModel> sm) {
     sm->set_control_responder([this](uint32_t dapp_id, uint32_t request_id, const ControlResult& result) {
         return respond_to_control(dapp_id, request_id, result);
     });
-    return SmRegistry::instance().register_sm(std::move(sm));
+    const ErrorCode rc = SmRegistry::instance().register_sm(std::move(sm));
+    if (rc == ErrorCode::SUCCESS) {
+        std::lock_guard<std::mutex> lk(registered_sms_mu_);
+        registered_sm_ids_.push_back(ran_function_id);
+    }
+    return rc;
 }
 
 void E3Interface::notify_dapp_status_changed() {

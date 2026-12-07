@@ -364,6 +364,11 @@ private:
     // that from overlapping a start() or stop() of the application;
     // reconnect_mu_ guards the two flags below and is never held across either.
     std::mutex lifecycle_mu_;
+    // RAN function ids this interface registered in the process-wide SmRegistry.
+    // stop() removes these and nothing else. register_sm() may run on any thread,
+    // outside lifecycle_mu_, so the list has its own lock.
+    std::mutex registered_sms_mu_;
+    std::vector<uint32_t> registered_sm_ids_;
     std::mutex reconnect_mu_;
     std::condition_variable reconnect_cv_;
     bool reconnect_pending_{false};  ///< a restart has been asked for
