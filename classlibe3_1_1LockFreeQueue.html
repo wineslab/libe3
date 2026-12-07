@@ -26,7 +26,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">libe3<span id="projectnumber">&#160;0.7.0</span>
+   <div id="projectname">libe3<span id="projectnumber">&#160;0.7.1</span>
    </div>
    <div id="projectbrief">C++ library for E3AP RAN vendor integration</div>
   </td>
@@ -100,14 +100,14 @@ $(function(){initNavTree('classlibe3_1_1LockFreeQueue.html','','classlibe3_1_1Lo
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a83dbc1bb419fbfa7b67b1ae435314eec" id="r_a83dbc1bb419fbfa7b67b1ae435314eec"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a83dbc1bb419fbfa7b67b1ae435314eec">LockFreeQueue</a> (size_t <a class="el" href="#abdf051c110e72b90d9850db33249fb59">capacity</a>=128)</td></tr>
-<tr class="memdesc:a83dbc1bb419fbfa7b67b1ae435314eec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a <a class="el" href="classlibe3_1_1LockFreeQueue.html" title="Lock-free bounded blocking queue.">LockFreeQueue</a>.  <br /></td></tr>
+<tr class="memitem:a8d5da40791e84c599915b317d46d3e05" id="r_a8d5da40791e84c599915b317d46d3e05"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8d5da40791e84c599915b317d46d3e05">LockFreeQueue</a> (size_t <a class="el" href="#abdf051c110e72b90d9850db33249fb59">capacity</a>=128, size_t yield_count=<a class="el" href="#a4b83530ced3c2171a2c4e37c51c3c60d">DEFAULT_YIELD_COUNT</a>)</td></tr>
+<tr class="memdesc:a8d5da40791e84c599915b317d46d3e05"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a <a class="el" href="classlibe3_1_1LockFreeQueue.html" title="Lock-free bounded blocking queue.">LockFreeQueue</a>.  <br /></td></tr>
 <tr class="memitem:ac29617658ee49864ae1f951dfdc0622f" id="r_ac29617658ee49864ae1f951dfdc0622f"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac29617658ee49864ae1f951dfdc0622f">~LockFreeQueue</a> ()</td></tr>
 <tr class="memdesc:ac29617658ee49864ae1f951dfdc0622f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor – signals shutdown so any blocked <a class="el" href="#ae19091d1178d9b1531a8c894fb3456a6" title="Dequeue an item, blocking indefinitely until one is available.">pop()</a> returns.  <br /></td></tr>
 <tr class="memitem:affd50a3c47f12bbbf0ff796aebf857d8" id="r_affd50a3c47f12bbbf0ff796aebf857d8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#affd50a3c47f12bbbf0ff796aebf857d8">LockFreeQueue</a> (const LockFreeQueue &amp;)=delete</td></tr>
-<tr class="memitem:a518f6a918ff93110164cd84176d26d21" id="r_a518f6a918ff93110164cd84176d26d21"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a83dbc1bb419fbfa7b67b1ae435314eec">LockFreeQueue</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a518f6a918ff93110164cd84176d26d21">operator=</a> (const <a class="el" href="#a83dbc1bb419fbfa7b67b1ae435314eec">LockFreeQueue</a> &amp;)=delete</td></tr>
+<tr class="memitem:a518f6a918ff93110164cd84176d26d21" id="r_a518f6a918ff93110164cd84176d26d21"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a8d5da40791e84c599915b317d46d3e05">LockFreeQueue</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a518f6a918ff93110164cd84176d26d21">operator=</a> (const <a class="el" href="#a8d5da40791e84c599915b317d46d3e05">LockFreeQueue</a> &amp;)=delete</td></tr>
 <tr class="memitem:a7dbfc469a3c090a52685735270a79c62" id="r_a7dbfc469a3c090a52685735270a79c62"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7dbfc469a3c090a52685735270a79c62">LockFreeQueue</a> (LockFreeQueue &amp;&amp;)=delete</td></tr>
-<tr class="memitem:af6e3acdd773c4019d90b107f6f7cb3a9" id="r_af6e3acdd773c4019d90b107f6f7cb3a9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a83dbc1bb419fbfa7b67b1ae435314eec">LockFreeQueue</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af6e3acdd773c4019d90b107f6f7cb3a9">operator=</a> (<a class="el" href="#a83dbc1bb419fbfa7b67b1ae435314eec">LockFreeQueue</a> &amp;&amp;)=delete</td></tr>
+<tr class="memitem:af6e3acdd773c4019d90b107f6f7cb3a9" id="r_af6e3acdd773c4019d90b107f6f7cb3a9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a8d5da40791e84c599915b317d46d3e05">LockFreeQueue</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af6e3acdd773c4019d90b107f6f7cb3a9">operator=</a> (<a class="el" href="#a8d5da40791e84c599915b317d46d3e05">LockFreeQueue</a> &amp;&amp;)=delete</td></tr>
 <tr class="memitem:a4f9321c30d18f2a07b65f4af73cd4e88" id="r_a4f9321c30d18f2a07b65f4af73cd4e88"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacelibe3.html#a0f455c3a80f115f8aa8ad664850d6bb3">ErrorCode</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4f9321c30d18f2a07b65f4af73cd4e88">push</a> (T item)</td></tr>
 <tr class="memdesc:a4f9321c30d18f2a07b65f4af73cd4e88"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enqueue an item (non-blocking, lock-free).  <br /></td></tr>
 <tr class="memitem:ae19091d1178d9b1531a8c894fb3456a6" id="r_ae19091d1178d9b1531a8c894fb3456a6"><td class="memItemLeft" align="right" valign="top">T&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae19091d1178d9b1531a8c894fb3456a6">pop</a> ()</td></tr>
@@ -130,15 +130,21 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:af7c39522f8cd6592b17674ad47e592fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tell whether <a class="el" href="#aa23c2c98d162d660fc61a68906946cdd" title="Signal shutdown so that all blocked pop() calls return promptly.">shutdown()</a> has been called.  <br /></td></tr>
 <tr class="memitem:ae31b92de452540fe3bd17e645d68aae9" id="r_ae31b92de452540fe3bd17e645d68aae9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae31b92de452540fe3bd17e645d68aae9">rearm</a> ()</td></tr>
 <tr class="memdesc:ae31b92de452540fe3bd17e645d68aae9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clear shutdown and discard any residual items so the queue is reusable after a <a class="el" href="#aa23c2c98d162d660fc61a68906946cdd" title="Signal shutdown so that all blocked pop() calls return promptly.">shutdown()</a>. The queue object itself is not moved, so any reference/pointer held by a consumer stays valid across a re-arm.  <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:a4b83530ced3c2171a2c4e37c51c3c60d" id="r_a4b83530ced3c2171a2c4e37c51c3c60d"><td class="memItemLeft" align="right" valign="top">static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4b83530ced3c2171a2c4e37c51c3c60d">DEFAULT_YIELD_COUNT</a> = 100</td></tr>
+<tr class="memdesc:a4b83530ced3c2171a2c4e37c51c3c60d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Thread yields a consumer makes by default before it blocks.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;typename T&gt;<br />
 class libe3::LockFreeQueue&lt; T &gt;</div><p>Lock-free bounded blocking queue. </p>
 <p>Built on an MPMC lock-free ring buffer. Blocking pop variants use an adaptive wait strategy:</p><ol type="1">
 <li>Spin with CPU pause hints (lowest latency, nanoseconds)</li>
-<li>Thread yield (cooperative, microseconds)</li>
+<li>Thread yield (cooperative, microseconds; optional, see below)</li>
 <li>Block on a condition variable, woken by <a class="el" href="#a4f9321c30d18f2a07b65f4af73cd4e88" title="Enqueue an item (non-blocking, lock-free).">push()</a>/shutdown() (idle wait, avoids busy-loop when quiet; wake latency instead of a poll period)</li>
 </ol>
+<p>The yield step saves a wake-up per hand-off on separate cores, but on a core shared with another <a class="el" href="namespacelibe3.html">libe3</a> thread it keeps that thread from reading what just arrived. Callers that pin their I/O threads to one core pass a yield count of 0.</p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">T</td><td>Element type. Must be default-constructible and movable. </td></tr>
@@ -146,10 +152,10 @@ class libe3::LockFreeQueue&lt; T &gt;</div><p>Lock-free bounded blocking queue. 
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00048">48</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00052">52</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a83dbc1bb419fbfa7b67b1ae435314eec" name="a83dbc1bb419fbfa7b67b1ae435314eec"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a83dbc1bb419fbfa7b67b1ae435314eec">&#9670;&#160;</a></span>LockFreeQueue() <span class="overload">[1/3]</span></h2>
+<a id="a8d5da40791e84c599915b317d46d3e05" name="a8d5da40791e84c599915b317d46d3e05"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8d5da40791e84c599915b317d46d3e05">&#9670;&#160;</a></span>LockFreeQueue() <span class="overload">[1/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -162,8 +168,12 @@ template&lt;typename T&gt; </div>
         <tr>
           <td class="memname"><a class="el" href="classlibe3_1_1LockFreeQueue.html">libe3::LockFreeQueue</a>&lt; T &gt;::LockFreeQueue </td>
           <td>(</td>
-          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>capacity</em></span><span class="paramdefsep"> = </span><span class="paramdefval">128</span></td><td>)</td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>capacity</em></span><span class="paramdefsep"> = </span><span class="paramdefval">128</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>yield_count</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="#a4b83530ced3c2171a2c4e37c51c3c60d">DEFAULT_YIELD_COUNT</a></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -177,11 +187,12 @@ template&lt;typename T&gt; </div>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">capacity</td><td>Minimum ring buffer capacity (rounded up to next power of two, default 128). </td></tr>
+    <tr><td class="paramname">yield_count</td><td>Thread yields a consumer makes between the spin and the condition-variable wait; 0 skips the step (see the class comment for when to). </td></tr>
   </table>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00055">55</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00062">62</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -197,7 +208,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="classlibe3_1_1LockFreeQueue.html">libe3::LockFreeQueue</a>&lt; T &gt;::~<a class="el" href="#a83dbc1bb419fbfa7b67b1ae435314eec">LockFreeQueue</a> </td>
+          <td class="memname"><a class="el" href="classlibe3_1_1LockFreeQueue.html">libe3::LockFreeQueue</a>&lt; T &gt;::~<a class="el" href="#a8d5da40791e84c599915b317d46d3e05">LockFreeQueue</a> </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -212,7 +223,7 @@ template&lt;typename T&gt; </div>
 
 <p>Destructor – signals shutdown so any blocked <a class="el" href="#ae19091d1178d9b1531a8c894fb3456a6" title="Dequeue an item, blocking indefinitely until one is available.">pop()</a> returns. </p>
 
-<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00065">65</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00072">72</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -299,7 +310,7 @@ template&lt;typename T&gt; </div>
 <p>Get the ring buffer capacity. </p>
 <dl class="section return"><dt>Returns</dt><dd>the capacity, always a power of two </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00212">212</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00219">219</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -330,7 +341,7 @@ template&lt;typename T&gt; </div>
 
 <p>Discard all items currently in the queue. </p>
 
-<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00215">215</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00222">222</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -362,7 +373,7 @@ template&lt;typename T&gt; </div>
 <p>Tell whether the queue appears empty (approximate). </p>
 <dl class="section return"><dt>Returns</dt><dd>true when no item looks queued </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00200">200</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00207">207</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -394,7 +405,7 @@ template&lt;typename T&gt; </div>
 <p>Tell whether <a class="el" href="#aa23c2c98d162d660fc61a68906946cdd" title="Signal shutdown so that all blocked pop() calls return promptly.">shutdown()</a> has been called. </p>
 <dl class="section return"><dt>Returns</dt><dd>true after <a class="el" href="#aa23c2c98d162d660fc61a68906946cdd" title="Signal shutdown so that all blocked pop() calls return promptly.">shutdown()</a>, until <a class="el" href="#ae31b92de452540fe3bd17e645d68aae9" title="Clear shutdown and discard any residual items so the queue is reusable after a shutdown()....">rearm()</a> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00239">239</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00246">246</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -410,9 +421,9 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#a83dbc1bb419fbfa7b67b1ae435314eec">LockFreeQueue</a> &amp; <a class="el" href="classlibe3_1_1LockFreeQueue.html">libe3::LockFreeQueue</a>&lt; T &gt;::operator= </td>
+          <td class="memname"><a class="el" href="#a8d5da40791e84c599915b317d46d3e05">LockFreeQueue</a> &amp; <a class="el" href="classlibe3_1_1LockFreeQueue.html">libe3::LockFreeQueue</a>&lt; T &gt;::operator= </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="#a83dbc1bb419fbfa7b67b1ae435314eec">LockFreeQueue</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="#a8d5da40791e84c599915b317d46d3e05">LockFreeQueue</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -437,9 +448,9 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#a83dbc1bb419fbfa7b67b1ae435314eec">LockFreeQueue</a> &amp; <a class="el" href="classlibe3_1_1LockFreeQueue.html">libe3::LockFreeQueue</a>&lt; T &gt;::operator= </td>
+          <td class="memname"><a class="el" href="#a8d5da40791e84c599915b317d46d3e05">LockFreeQueue</a> &amp; <a class="el" href="classlibe3_1_1LockFreeQueue.html">libe3::LockFreeQueue</a>&lt; T &gt;::operator= </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="#a83dbc1bb419fbfa7b67b1ae435314eec">LockFreeQueue</a>&lt; T &gt; &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="#a8d5da40791e84c599915b317d46d3e05">LockFreeQueue</a>&lt; T &gt; &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -480,7 +491,7 @@ template&lt;typename T&gt; </div>
 <p>Dequeue an item, blocking indefinitely until one is available. </p>
 <dl class="section return"><dt>Returns</dt><dd>the item, or a default-constructed T{} if <a class="el" href="#aa23c2c98d162d660fc61a68906946cdd" title="Signal shutdown so that all blocked pop() calls return promptly.">shutdown()</a> is called while waiting. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00113">113</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00120">120</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -518,7 +529,7 @@ template&lt;typename T&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The item on success; std::nullopt on timeout or shutdown. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00150">150</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00157">157</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -560,7 +571,7 @@ ErrorCode::BUFFER_TOO_SMALL if the ring buffer is full. </dd>
 <dd>
 ErrorCode::NOT_INITIALIZED if <a class="el" href="#aa23c2c98d162d660fc61a68906946cdd" title="Signal shutdown so that all blocked pop() calls return promptly.">shutdown()</a> has been called. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00083">83</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00090">90</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -591,7 +602,7 @@ template&lt;typename T&gt; </div>
 
 <p>Clear shutdown and discard any residual items so the queue is reusable after a <a class="el" href="#aa23c2c98d162d660fc61a68906946cdd" title="Signal shutdown so that all blocked pop() calls return promptly.">shutdown()</a>. The queue object itself is not moved, so any reference/pointer held by a consumer stays valid across a re-arm. </p>
 
-<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00248">248</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00255">255</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -622,7 +633,7 @@ template&lt;typename T&gt; </div>
 
 <p>Signal shutdown so that all blocked <a class="el" href="#ae19091d1178d9b1531a8c894fb3456a6" title="Dequeue an item, blocking indefinitely until one is available.">pop()</a> calls return promptly. </p>
 
-<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00224">224</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00231">231</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -654,7 +665,7 @@ template&lt;typename T&gt; </div>
 <p>Count the queued items (approximate). </p>
 <dl class="section return"><dt>Returns</dt><dd>the number of items that look queued </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00206">206</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00213">213</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
 
 </div>
 </div>
@@ -686,7 +697,36 @@ template&lt;typename T&gt; </div>
 <p>Try to dequeue without blocking. </p>
 <dl class="section return"><dt>Returns</dt><dd>The item if one was available; std::nullopt otherwise. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00190">190</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00197">197</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a4b83530ced3c2171a2c4e37c51c3c60d" name="a4b83530ced3c2171a2c4e37c51c3c60d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4b83530ced3c2171a2c4e37c51c3c60d">&#9670;&#160;</a></span>DEFAULT_YIELD_COUNT</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t <a class="el" href="classlibe3_1_1LockFreeQueue.html">libe3::LockFreeQueue</a>&lt; T &gt;::DEFAULT_YIELD_COUNT = 100</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Thread yields a consumer makes by default before it blocks. </p>
+
+<p class="definition">Definition at line <a class="el" href="lockfree__queue_8hpp_source.html#l00262">262</a> of file <a class="el" href="lockfree__queue_8hpp_source.html">lockfree_queue.hpp</a>.</p>
 
 </div>
 </div>

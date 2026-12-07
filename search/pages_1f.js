@@ -27,13 +27,14 @@ var searchData=
   ['up_24',['up',['../md_docs_2e2sm-dapp_203-procedure-flow.html#autotoc_md92',1,'Indication delivery (report up)'],['../md_docs_2e2sm-dapp_2code-pointers.html#autotoc_md179',1,'Indication delivery (report up)']]],
   ['up_20in_20the_20rings_25',['Where it shows up in the rings',['../md_docs_2control-loops_2path-b-e2-e3-loop.html#autotoc_md42',1,'']]],
   ['up_20leg_20leg_20report_5fup_26',['Report-up leg (&lt;span class=&quot;tt&quot;&gt;leg=report_up&lt;/span&gt;)',['../md_docs_2control-loops_2path-b-e2-e3-loop.html#autotoc_md37',1,'']]],
-  ['up_3a_20tier_20aware_20attribution_27',['Possible follow-up: tier-aware attribution',['../md_docs_2utilities_2latrec.html#autotoc_md713',1,'']]],
+  ['up_3a_20tier_20aware_20attribution_27',['Possible follow-up: tier-aware attribution',['../md_docs_2utilities_2latrec.html#autotoc_md718',1,'']]],
   ['update_28',['Update',['../md_docs_2e2sm-dapp_201-identity-and-registration.html#autotoc_md51',1,'3. Announcement in E2 Setup and RIC Service Update'],['../md_docs_2e2sm-dapp_201-identity-and-registration.html#autotoc_md53',1,'3.2 RIC Service Update'],['../md_docs_2e2sm-dapp_2code-pointers.html#autotoc_md174',1,'Discovery: the RAN function definition (E2 Setup and RIC Service Update)']]],
   ['update_20old_20section_203_202_29',['RIC Service Update (old section 3.2)',['../md_docs_2e2sm-dapp_2code-pointers.html#autotoc_md155',1,'']]],
-  ['usage_30',['Usage',['../index.html#autotoc_md729',1,'']]],
+  ['usage_30',['Usage',['../index.html#autotoc_md734',1,'']]],
   ['use_31',['use',['../md_docs_2e2sm-dapp_2integrator-guide.html#autotoc_md239',1,'The asn1c you must use'],['../md_docs_2connectors_2uring.html#autotoc_md17',1,'Which setting to use']]],
   ['use_20it_20from_20cmake_32',['Use it from CMake',['../md_docs_2e2sm-dapp_2integrator-guide.html#autotoc_md233',1,'']]],
   ['used_33',['used',['../md_docs_2e2sm-dapp_202-ie-mapping.html#autotoc_md58',1,'2.1 Why INSERT, POLICY and QUERY are &quot;not used&quot;'],['../md_docs_2e2sm-dapp_2code-pointers.html#autotoc_md159',1,'Why INSERT, POLICY and QUERY are &quot;not used&quot;']]],
-  ['user_20can_20do_20with_20it_34',['What a user can do with it',['../md_docs_2connectors_2uring.html#autotoc_md11',1,'']]],
-  ['uses_20which_20format_35',['2. Which E2 service uses which format',['../md_docs_2e2sm-dapp_202-ie-mapping.html#autotoc_md57',1,'']]]
+  ['used_20to_20cost_20a_20round_20trip_20and_20what_20changed_34',['Why pinning used to cost a round trip, and what changed',['../md_docs_2tuning.html#autotoc_md706',1,'']]],
+  ['user_20can_20do_20with_20it_35',['What a user can do with it',['../md_docs_2connectors_2uring.html#autotoc_md11',1,'']]],
+  ['uses_20which_20format_36',['2. Which E2 service uses which format',['../md_docs_2e2sm-dapp_202-ie-mapping.html#autotoc_md57',1,'']]]
 ];

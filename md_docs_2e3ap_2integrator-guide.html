@@ -26,7 +26,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">libe3<span id="projectnumber">&#160;0.7.0</span>
+   <div id="projectname">libe3<span id="projectnumber">&#160;0.7.1</span>
    </div>
    <div id="projectbrief">C++ library for E3AP RAN vendor integration</div>
   </td>
@@ -141,7 +141,7 @@ Configuration of the library</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">encoding</span>  </td><td class="markdownTableBodyNone">ASN.1 if built, else JSON, else ASN.1  </td><td class="markdownTableBodyNone">a build with only Protobuf defaults to ASN.1 and fails to start  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><span class="tt">io_thread_affinity</span>, <span class="tt">io_thread_niceness</span>  </td><td class="markdownTableBodyNone">-1, 0  </td><td class="markdownTableBodyNone">Linux only. Apply to the inbound, outbound and report threads  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">io_thread_affinity</span>, <span class="tt">io_thread_niceness</span>  </td><td class="markdownTableBodyNone">-1, 0  </td><td class="markdownTableBodyNone">Linux only. Apply to the inbound, outbound and report threads. Affinity puts them all on one core, so <a class="el" href="namespacelibe3.html">libe3</a> skips the yield step of its queue waits; unpinned is faster when cores are free, see <a class="el" href="md_docs_2tuning.html">docs/tuning.md</a>  </td></tr>
 </table>
 <p><span class="tt">connect_timeout_ms</span>, <span class="tt">recv_timeout_ms</span>, <span class="tt">send_timeout_ms</span>, <span class="tt">receive_buffer_size</span> and <span class="tt">send_buffer_size</span> are not read by any code in <span class="tt">src/</span>. The real values are constants in the connectors.</p>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md383"></a>

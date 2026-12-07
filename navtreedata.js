@@ -776,46 +776,52 @@ var NAVTREE =
       [ "OCUDU: what to change to align", "md_docs_2interop.html#autotoc_md701", null ],
       [ "Change ledger", "md_docs_2interop.html#autotoc_md702", null ]
     ] ],
+    [ "Tuning for latency: the suggested configuration", "md_docs_2tuning.html", [
+      [ "Suggested configuration", "md_docs_2tuning.html#autotoc_md704", null ],
+      [ "What was measured", "md_docs_2tuning.html#autotoc_md705", null ],
+      [ "Why pinning used to cost a round trip, and what changed", "md_docs_2tuning.html#autotoc_md706", null ],
+      [ "Not covered", "md_docs_2tuning.html#autotoc_md707", null ]
+    ] ],
     [ "Latency recording (latrec)", "md_docs_2utilities_2latrec.html", [
-      [ "Why a ring, and why one gate", "md_docs_2utilities_2latrec.html#autotoc_md704", [
-        [ "Matching the flag downstream", "md_docs_2utilities_2latrec.html#autotoc_md705", null ],
-        [ "Python (libe3py)", "md_docs_2utilities_2latrec.html#autotoc_md706", null ],
-        [ "Where the rings go", "md_docs_2utilities_2latrec.html#autotoc_md707", null ]
+      [ "Why a ring, and why one gate", "md_docs_2utilities_2latrec.html#autotoc_md709", [
+        [ "Matching the flag downstream", "md_docs_2utilities_2latrec.html#autotoc_md710", null ],
+        [ "Python (libe3py)", "md_docs_2utilities_2latrec.html#autotoc_md711", null ],
+        [ "Where the rings go", "md_docs_2utilities_2latrec.html#autotoc_md712", null ]
       ] ],
-      [ "Clock model", "md_docs_2utilities_2latrec.html#autotoc_md708", null ],
-      [ "Ring naming and sizing", "md_docs_2utilities_2latrec.html#autotoc_md709", null ],
-      [ "Stage catalog", "md_docs_2utilities_2latrec.html#autotoc_md710", [
-        [ "Joining across components", "md_docs_2utilities_2latrec.html#autotoc_md711", null ],
-        [ "Attribution, and where the ring name stops being enough", "md_docs_2utilities_2latrec.html#autotoc_md712", [
-          [ "Possible follow-up: tier-aware attribution", "md_docs_2utilities_2latrec.html#autotoc_md713", null ]
+      [ "Clock model", "md_docs_2utilities_2latrec.html#autotoc_md713", null ],
+      [ "Ring naming and sizing", "md_docs_2utilities_2latrec.html#autotoc_md714", null ],
+      [ "Stage catalog", "md_docs_2utilities_2latrec.html#autotoc_md715", [
+        [ "Joining across components", "md_docs_2utilities_2latrec.html#autotoc_md716", null ],
+        [ "Attribution, and where the ring name stops being enough", "md_docs_2utilities_2latrec.html#autotoc_md717", [
+          [ "Possible follow-up: tier-aware attribution", "md_docs_2utilities_2latrec.html#autotoc_md718", null ]
         ] ],
-        [ "Granularity, and adding an identifier", "md_docs_2utilities_2latrec.html#autotoc_md714", null ]
+        [ "Granularity, and adding an identifier", "md_docs_2utilities_2latrec.html#autotoc_md719", null ]
       ] ],
-      [ "Capture → CSV workflow", "md_docs_2utilities_2latrec.html#autotoc_md715", null ],
-      [ "CI overhead gate", "md_docs_2utilities_2latrec.html#autotoc_md716", null ]
+      [ "Capture → CSV workflow", "md_docs_2utilities_2latrec.html#autotoc_md720", null ],
+      [ "CI overhead gate", "md_docs_2utilities_2latrec.html#autotoc_md721", null ]
     ] ],
     [ "Contributing", "md_CONTRIBUTING.html", [
-      [ "Pull Request Process", "md_CONTRIBUTING.html#autotoc_md749", null ],
-      [ "Development Workflow", "md_CONTRIBUTING.html#autotoc_md750", [
-        [ "For maintainers and existing collaborators", "md_CONTRIBUTING.html#autotoc_md751", null ],
-        [ "For external contributors", "md_CONTRIBUTING.html#autotoc_md752", null ],
-        [ "Merging (maintainers)", "md_CONTRIBUTING.html#autotoc_md753", null ]
+      [ "Pull Request Process", "md_CONTRIBUTING.html#autotoc_md754", null ],
+      [ "Development Workflow", "md_CONTRIBUTING.html#autotoc_md755", [
+        [ "For maintainers and existing collaborators", "md_CONTRIBUTING.html#autotoc_md756", null ],
+        [ "For external contributors", "md_CONTRIBUTING.html#autotoc_md757", null ],
+        [ "Merging (maintainers)", "md_CONTRIBUTING.html#autotoc_md758", null ]
       ] ],
-      [ "Mandatory checks", "md_CONTRIBUTING.html#autotoc_md754", [
-        [ "Issues", "md_CONTRIBUTING.html#autotoc_md755", null ],
-        [ "Pull requests", "md_CONTRIBUTING.html#autotoc_md756", null ],
-        [ "Licensing headers", "md_CONTRIBUTING.html#autotoc_md757", null ],
-        [ "AI assistants", "md_CONTRIBUTING.html#autotoc_md758", null ],
-        [ "Service Models and twin-repo coordination", "md_CONTRIBUTING.html#autotoc_md759", null ],
-        [ "Specifications and their Word editions", "md_CONTRIBUTING.html#autotoc_md760", null ]
+      [ "Mandatory checks", "md_CONTRIBUTING.html#autotoc_md759", [
+        [ "Issues", "md_CONTRIBUTING.html#autotoc_md760", null ],
+        [ "Pull requests", "md_CONTRIBUTING.html#autotoc_md761", null ],
+        [ "Licensing headers", "md_CONTRIBUTING.html#autotoc_md762", null ],
+        [ "AI assistants", "md_CONTRIBUTING.html#autotoc_md763", null ],
+        [ "Service Models and twin-repo coordination", "md_CONTRIBUTING.html#autotoc_md764", null ],
+        [ "Specifications and their Word editions", "md_CONTRIBUTING.html#autotoc_md765", null ]
       ] ],
-      [ "Code of Conduct", "md_CONTRIBUTING.html#autotoc_md761", [
-        [ "Our Pledge", "md_CONTRIBUTING.html#autotoc_md762", null ],
-        [ "Our Standards", "md_CONTRIBUTING.html#autotoc_md763", null ],
-        [ "Our Responsibilities", "md_CONTRIBUTING.html#autotoc_md764", null ],
-        [ "Scope", "md_CONTRIBUTING.html#autotoc_md765", null ],
-        [ "Enforcement", "md_CONTRIBUTING.html#autotoc_md766", null ],
-        [ "Attribution", "md_CONTRIBUTING.html#autotoc_md767", null ]
+      [ "Code of Conduct", "md_CONTRIBUTING.html#autotoc_md766", [
+        [ "Our Pledge", "md_CONTRIBUTING.html#autotoc_md767", null ],
+        [ "Our Standards", "md_CONTRIBUTING.html#autotoc_md768", null ],
+        [ "Our Responsibilities", "md_CONTRIBUTING.html#autotoc_md769", null ],
+        [ "Scope", "md_CONTRIBUTING.html#autotoc_md770", null ],
+        [ "Enforcement", "md_CONTRIBUTING.html#autotoc_md771", null ],
+        [ "Attribution", "md_CONTRIBUTING.html#autotoc_md772", null ]
       ] ]
     ] ],
     [ "Topics", "topics.html", "topics" ],
@@ -863,19 +869,19 @@ var NAVTREEINDEX =
 [
 "annotated.html",
 "classlibe3_1_1E3Agent.html#ae83e11670746c340122772abda980fd1",
-"classlibe3_1_1LockFreeQueue.html#a965f51d90d401f1b56157a96e08aeaca",
-"classlibe3_1_1SubscriptionManager.html#ab0469f7a71fab35abab9741f53570f3f",
-"dir_68267d1309a1af8e8297ef4c3efbcdba.html",
-"index.html#autotoc_md725",
-"md_docs_2e2sm-dapp_205-semantics-and-constraints.html#autotoc_md139",
-"md_docs_2e3sm_2l1-kpm_202-service-model-description.html#autotoc_md418",
-"md_docs_2interop.html#autotoc_md699",
-"structe3__c__service__model__desc__t.html#af43557598ca456180c497a8875c4c78f",
-"structlibe3_1_1EncodedMessage.html#af1188cc5c63dbcdb54e0ef58957f9b2e",
-"structlibe3_1_1UringE3Connector_1_1Conn.html#a86406f5120c764a167ffe2fd8913146c",
-"structlibe3_1_1e2sm__dapp_1_1e2sm__dapp__ctrl__msg__s_1_1ric__ctrl__msg__formats__c___1_1types__opts.html#a8c9ed307a197cd21c5f7f195b4c55bb5",
-"structlibe3_1_1e2sm__dapp_1_1e2sm__dapp__ind__msg__s_1_1ric__ind__msg__formats__c__.html#a62824e56e4255926ebc4ecfa0eba39e5",
-"structlibe3__e2sm__dapp__ind__hdr__format1__t.html"
+"classlibe3_1_1LockFreeQueue.html#a92b4111b3922838b34bfa6dc63f8095f",
+"classlibe3_1_1SubscriptionManager.html#aaf3bc221436c8b0d776f2279d39b977c",
+"dir_49e7e5549f7788f18d4d36203e214744.html",
+"index.html#autotoc_md728",
+"md_docs_2e2sm-dapp_205-semantics-and-constraints.html#autotoc_md137",
+"md_docs_2e3sm_2l1-kpm_202-service-model-description.html#autotoc_md416",
+"md_docs_2interop.html#autotoc_md697",
+"structe3__c__service__model__desc__t.html#a65ac0655b86ed6108a037262c6503747",
+"structlibe3_1_1EncodedMessage.html#adf927515ff26f0955a6d8e51edb3cfe5",
+"structlibe3_1_1UringE3Connector_1_1Conn.html#a721b2f00931d14cdce2755c56a720561",
+"structlibe3_1_1e2sm__dapp_1_1e2sm__dapp__ctrl__msg__s_1_1ric__ctrl__msg__formats__c___1_1types__opts.html#a05b798ae84428246995f98fe8746edd7",
+"structlibe3_1_1e2sm__dapp_1_1e2sm__dapp__ind__msg__s_1_1ric__ind__msg__formats__c__.html",
+"structlibe3__e2sm__dapp__ctrl__style__t.html#a965ec168bf6d52e2fcbd23c51dd8eb85"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

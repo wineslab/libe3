@@ -1,6 +1,6 @@
 var classlibe3_1_1LockFreeQueue =
 [
-    [ "LockFreeQueue", "classlibe3_1_1LockFreeQueue.html#a83dbc1bb419fbfa7b67b1ae435314eec", null ],
+    [ "LockFreeQueue", "classlibe3_1_1LockFreeQueue.html#a8d5da40791e84c599915b317d46d3e05", null ],
     [ "~LockFreeQueue", "classlibe3_1_1LockFreeQueue.html#ac29617658ee49864ae1f951dfdc0622f", null ],
     [ "LockFreeQueue", "classlibe3_1_1LockFreeQueue.html#affd50a3c47f12bbbf0ff796aebf857d8", null ],
     [ "LockFreeQueue", "classlibe3_1_1LockFreeQueue.html#a7dbfc469a3c090a52685735270a79c62", null ],
@@ -16,5 +16,6 @@ var classlibe3_1_1LockFreeQueue =
     [ "rearm", "classlibe3_1_1LockFreeQueue.html#ae31b92de452540fe3bd17e645d68aae9", null ],
     [ "shutdown", "classlibe3_1_1LockFreeQueue.html#aa23c2c98d162d660fc61a68906946cdd", null ],
     [ "size", "classlibe3_1_1LockFreeQueue.html#a92b4111b3922838b34bfa6dc63f8095f", null ],
-    [ "try_pop", "classlibe3_1_1LockFreeQueue.html#a793126e57a1f9bf6000443985cd52836", null ]
+    [ "try_pop", "classlibe3_1_1LockFreeQueue.html#a793126e57a1f9bf6000443985cd52836", null ],
+    [ "DEFAULT_YIELD_COUNT", "classlibe3_1_1LockFreeQueue.html#a4b83530ced3c2171a2c4e37c51c3c60d", null ]
 ];

@@ -26,7 +26,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">libe3<span id="projectnumber">&#160;0.7.0</span>
+   <div id="projectname">libe3<span id="projectnumber">&#160;0.7.1</span>
    </div>
    <div id="projectbrief">C++ library for E3AP RAN vendor integration</div>
   </td>
@@ -682,7 +682,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Get the agent state as an integer matching <span class="tt"><a class="el" href="namespacelibe3.html#a3a6c3d51b9810b103e12fddf0839e1fe" title="Agent state machine states.">libe3::AgentState</a></span>. </p>
-<p>Useful for callers in C to inspect agent status. Returns an <span class="tt">int</span> with the enum value; <span class="tt">AgentState::ERROR</span> is returned on invalid handle. </p>
+<p>Useful for callers in C to inspect agent status. Returns an <span class="tt">int</span> with the enum value (1 after init, 4 while running, 6 after stop); <span class="tt">AgentState::ERROR</span> is returned on invalid handle. </p>
 
 <p class="definition">Definition at line <a class="el" href="c__api_8cpp_source.html#l00331">331</a> of file <a class="el" href="c__api_8cpp_source.html">c_api.cpp</a>.</p>
 
@@ -1183,7 +1183,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Stop the agent and release runtime resources. </p>
-<p>Safe to call even if the agent is not running. Returns nothing; errors are ignored. </p>
+<p>Safe to call even if the agent is not running, and safe to call twice. <a class="el" href="#a7494d8bf8fe51a1706ca74624fd990a4">e3_agent_get_state</a> returns 6 (<span class="tt">AgentState::STOPPED</span>) afterwards, and <a class="el" href="#a799cc0e6e8653202eefaf7d6055d9ec7">e3_agent_start</a> starts the agent again. Returns nothing; errors are ignored. </p>
 
 <p class="definition">Definition at line <a class="el" href="c__api_8cpp_source.html#l00300">300</a> of file <a class="el" href="c__api_8cpp_source.html">c_api.cpp</a>.</p>
 

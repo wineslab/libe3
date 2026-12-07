@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['gate_0',['gate',['../md_docs_2utilities_2latrec.html#autotoc_md716',1,'CI overhead gate'],['../md_docs_2utilities_2latrec.html#autotoc_md704',1,'Why a ring, and why one gate']]],
+  ['gate_0',['gate',['../md_docs_2utilities_2latrec.html#autotoc_md721',1,'CI overhead gate'],['../md_docs_2utilities_2latrec.html#autotoc_md709',1,'Why a ring, and why one gate']]],
   ['general_1',['General',['../dir_24c5afd111e6aa944685a569bf5db165.html#autotoc_md258',1,'General'],['../dir_af0c76cc165e127d1e03e322192d98eb.html#autotoc_md399',1,'General'],['../md_docs_2e3sm_2l1-kpm_201-services.html#autotoc_md405',1,'General'],['../md_docs_2e3sm_2l1-kpm_203-ran-function-description.html#autotoc_md427',1,'General'],['../md_docs_2e3sm_2l1-kpm_204-elements.html#autotoc_md436',1,'General'],['../md_docs_2e3sm_2l1-kpm_204-elements.html#autotoc_md448',1,'General'],['../md_docs_2e3sm_2l1-kpm_205-abstract-syntax.html#autotoc_md464',1,'General'],['../md_docs_2e3sm_2l1-kpm_206-encoding.html#autotoc_md471',1,'General'],['../md_docs_2e3sm_2l1-kpm_207-error-handling.html#autotoc_md480',1,'General'],['../md_docs_2e3sm_2l1-kpm_2annex-a-shared-memory.html#autotoc_md488',1,'General'],['../md_docs_2e3sm_2l1-kpm_2annex-b-examples.html#autotoc_md501',1,'General'],['../md_docs_2e3sm_2l1-kpm_2annex-c-open-items.html#autotoc_md513',1,'General'],['../dir_75429917a6ddd2daabca8d27e432849a.html#autotoc_md536',1,'General'],['../md_docs_2e3sm_2spectrum_207-examples.html#autotoc_md647',1,'General'],['../dir_bf4e70bd8af5703d8fd0ae314deb09dd.html#autotoc_md682',1,'General']]],
   ['generate_5fmessage_5fid_2',['generate_message_id',['../classlibe3_1_1E3Interface.html#a71828c38211f84941a98e4a9da4028b3',1,'libe3::E3Interface']]],
   ['generation_3',['generation',['../structlibe3_1_1DAppEntry.html#a41ecb00528abae3392754a0b7ee0fd47',1,'libe3::DAppEntry']]],
@@ -21,7 +21,7 @@ var searchData=
   ['gil_20release_20not_20callbacks_18',['Why batched drain + GIL release (not callbacks)',['../dir_921b7fe62329ee5986df8fde73ed97c3.html#autotoc_md4',1,'']]],
   ['glance_19',['glance',['../md_docs_2e2sm-dapp_202-ie-mapping.html#autotoc_md56',1,'1. The elements at a glance'],['../md_docs_2e3ap_202-ie-mapping.html#autotoc_md276',1,'The messages at a glance']]],
   ['global_20procedures_20',['Messages for E3 global procedures',['../md_docs_2e3sm_2l1-kpm_204-elements.html#autotoc_md444',1,'']]],
-  ['go_21',['Where the rings go',['../md_docs_2utilities_2latrec.html#autotoc_md707',1,'']]],
+  ['go_21',['Where the rings go',['../md_docs_2utilities_2latrec.html#autotoc_md712',1,'']]],
   ['goes_20away_22',['When the RAN goes away',['../md_docs_2interop.html#autotoc_md693',1,'']]],
   ['golden_20vectors_23',['golden vectors',['../md_docs_2e2sm-dapp_2integrator-guide.html#autotoc_md246',1,'Reproducing the golden vectors'],['../md_docs_2e2sm-dapp_2integrator-guide.html#autotoc_md244',1,'The contract: the golden vectors']]],
   ['golden_20vectors_20full_20list_24',['Golden vectors (full list)',['../md_docs_2e2sm-dapp_2code-pointers.html#autotoc_md192',1,'']]],
@@ -30,6 +30,6 @@ var searchData=
   ['grammar_20and_20the_20code_20disagree_27',['2. Where the grammar and the code disagree',['../md_docs_2e2sm-dapp_2code-pointers.html#autotoc_md221',1,'']]],
   ['grammar_20types_28',['Native types for the grammar types',['../md_docs_2e2sm-dapp_204-encoding.html#autotoc_md121',1,'']]],
   ['granted_5fperiodicity_29',['granted_periodicity',['../classlibe3_1_1ServiceModel.html#a40a725aa3c7096155b846d7447d48e21',1,'libe3::ServiceModel::granted_periodicity()'],['../structe3__service__model__handle__s.html#af61968c22be7622710a5252d9f000712',1,'e3_service_model_handle_s::granted_periodicity()']]],
-  ['granularity_20and_20adding_20an_20identifier_30',['Granularity, and adding an identifier',['../md_docs_2utilities_2latrec.html#autotoc_md714',1,'']]],
+  ['granularity_20and_20adding_20an_20identifier_30',['Granularity, and adding an identifier',['../md_docs_2utilities_2latrec.html#autotoc_md719',1,'']]],
   ['guide_31',['guide',['../md_docs_2e2sm-dapp_2integrator-guide.html',1,'E2SM-DAPP: integrator guide'],['../md_docs_2e3ap_2integrator-guide.html',1,'E3AP: integrator guide'],['../md_docs_2e3sm_2l1-kpm_2integrator-guide.html',1,'E3SM-L1-KPM: integrator guide'],['../md_docs_2e3sm_2spectrum_2integrator-guide.html',1,'E3SM-SPEC: integrator guide']]]
 ];

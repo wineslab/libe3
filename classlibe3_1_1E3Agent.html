@@ -26,7 +26,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">libe3<span id="projectnumber">&#160;0.7.0</span>
+   <div id="projectname">libe3<span id="projectnumber">&#160;0.7.1</span>
    </div>
    <div id="projectbrief">C++ library for E3AP RAN vendor integration</div>
   </td>
@@ -244,7 +244,7 @@ Public Member Functions</h2></td></tr>
 <div class="ttc" id="anamespacelibe3_html_a24bf966c6225dc47ac47d7a8a1986c40ac8660c6d72e7323867ec800d6bb953df"><div class="ttname"><a href="namespacelibe3.html#a24bf966c6225dc47ac47d7a8a1986c40ac8660c6d72e7323867ec800d6bb953df">libe3::E3TransportLayer::IPC</a></div><div class="ttdeci">@ IPC</div><div class="ttdoc">Unix Domain Sockets / IPC.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00089">types.hpp:89</a></div></div>
 <div class="ttc" id="anamespacelibe3_html_a6cf81048dab516aa29417bb0dc741d0ea38cf8f016825407fb4e79e319d87bd5e"><div class="ttname"><a href="namespacelibe3.html#a6cf81048dab516aa29417bb0dc741d0ea38cf8f016825407fb4e79e319d87bd5e">libe3::E3LinkLayer::ZMQ</a></div><div class="ttdeci">@ ZMQ</div><div class="ttdoc">ZeroMQ-based transport.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00063">types.hpp:63</a></div></div>
 <div class="ttc" id="anamespacelibe3_html_a7f13391272eb5ca90bf9d7f86b841444a0ecd11c1d7a287401d148a23bbd7a2f8"><div class="ttname"><a href="namespacelibe3.html#a7f13391272eb5ca90bf9d7f86b841444a0ecd11c1d7a287401d148a23bbd7a2f8">libe3::EncodingFormat::JSON</a></div><div class="ttdeci">@ JSON</div><div class="ttdoc">JSON encoding (for development/debugging).</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00055">types.hpp:55</a></div></div>
-<div class="ttc" id="astructlibe3_1_1E3Config_html"><div class="ttname"><a href="structlibe3_1_1E3Config.html">libe3::E3Config</a></div><div class="ttdoc">Configuration for E3Agent.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00507">types.hpp:507</a></div></div>
+<div class="ttc" id="astructlibe3_1_1E3Config_html"><div class="ttname"><a href="structlibe3_1_1E3Config.html">libe3::E3Config</a></div><div class="ttdoc">Configuration for E3Agent.</div><div class="ttdef"><b>Definition</b> <a href="types_8hpp_source.html#l00512">types.hpp:512</a></div></div>
 </div><!-- fragment --><p><b>Thread Safety:</b> All public methods are thread-safe. The agent manages its own internal threads for protocol handling. </p>
 
 <p class="definition">Definition at line <a class="el" href="e3__agent_8hpp_source.html#l00094">94</a> of file <a class="el" href="e3__agent_8hpp_source.html">e3_agent.hpp</a>.</p>
@@ -806,7 +806,7 @@ Public Member Functions</h2></td></tr>
 <p>Initializes internal components but does not start processing. Must be called before <a class="el" href="#af5f062ab236a0693446a98fad7512dd9" title="Start the agent.">start()</a>.</p>
 <dl class="section return"><dt>Returns</dt><dd>ErrorCode::SUCCESS on success </dd>
 <dd>
-ErrorCode::ALREADY_INITIALIZED if already initialized </dd></dl>
+ErrorCode::ALREADY_INITIALIZED if already initialized, which includes an agent that was stopped </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="e3__agent_8cpp_source.html#l00065">65</a> of file <a class="el" href="e3__agent_8cpp_source.html">e3_agent.cpp</a>.</p>
 
@@ -1676,7 +1676,7 @@ ErrorCode::STATE_ERROR if agent is already running </dd></dl>
 </div><div class="memdoc">
 
 <p>Start the agent. </p>
-<p>Starts the internal processing threads and begins accepting dApp connections. If not already initialized, calls <a class="el" href="#ae83e11670746c340122772abda980fd1" title="Initialize the agent.">init()</a> first.</p>
+<p>Starts the internal processing threads and begins accepting dApp connections. If not already initialized, calls <a class="el" href="#ae83e11670746c340122772abda980fd1" title="Initialize the agent.">init()</a> first. Starts a stopped agent again too: <a class="el" href="#ae83e11670746c340122772abda980fd1" title="Initialize the agent.">init()</a> is not called twice.</p>
 <dl class="section return"><dt>Returns</dt><dd>ErrorCode::SUCCESS on success </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="e3__agent_8cpp_source.html#l00117">117</a> of file <a class="el" href="e3__agent_8cpp_source.html">e3_agent.cpp</a>.</p>
@@ -1775,7 +1775,7 @@ ErrorCode::STATE_ERROR if agent is already running </dd></dl>
 </div><div class="memdoc">
 
 <p>Stop the agent. </p>
-<p>Stops all processing threads and closes connections. The agent can be restarted with <a class="el" href="#af5f062ab236a0693446a98fad7512dd9" title="Start the agent.">start()</a>. </p>
+<p>Stops all processing threads and closes connections. <a class="el" href="#ae0d4686c221bc67452d24fae780d7862" title="Get current agent state.">state()</a> reads <a class="el" href="namespacelibe3.html#a3a6c3d51b9810b103e12fddf0839e1fea09d4d696b4e935115b9313e3c412509a" title="stop() finished; start() runs again from here">AgentState::STOPPED</a> afterwards, and the agent can be restarted with <a class="el" href="#af5f062ab236a0693446a98fad7512dd9" title="Start the agent.">start()</a>. Stopping a stopped agent does nothing. </p>
 
 <p class="definition">Definition at line <a class="el" href="e3__agent_8cpp_source.html#l00139">139</a> of file <a class="el" href="e3__agent_8cpp_source.html">e3_agent.cpp</a>.</p>
 
