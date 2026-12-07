@@ -314,7 +314,10 @@ e3_error_t e3_agent_init(e3_agent_handle_t* agent);
 /**
  * @brief Start the agent processing threads and accept dApp connections.
  *
- * Returns a \ref e3_error_t (see \ref libe3::ErrorCode; 0 == SUCCESS).
+ * Returns a \ref e3_error_t (see \ref libe3::ErrorCode; 0 == SUCCESS). A start that fails
+ * part-way leaves the agent in the error state (7), and a second start then returns
+ * STATE_ERROR: call \ref e3_agent_stop first. It also removes the Service Models the agent
+ * registered, so register them again before the next start.
  */
 e3_error_t e3_agent_start(e3_agent_handle_t* agent);
 

@@ -173,7 +173,7 @@ enum class AgentState : uint8_t {
     RUNNING = 4,        ///< Main processing loop active
     STOPPING = 5,       ///< Shutdown in progress
     STOPPED = 6,        ///< stop() finished; start() runs again from here
-    ERROR = 7           ///< Error state
+    ERROR = 7           ///< start() failed part-way; only stop() leaves it
 };
 
 /**

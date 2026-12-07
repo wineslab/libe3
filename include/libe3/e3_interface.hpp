@@ -102,7 +102,10 @@ public:
      * Starts from INITIALIZED, or from STOPPED, which rebuilds the connector and re-arms
      * the queues that stop() shut down.
      * @return ErrorCode::SUCCESS on success
-     * @return ErrorCode::STATE_ERROR from any other state
+     * @return ErrorCode::STATE_ERROR from any other state. A start() that fails part-way
+     *         leaves ERROR, and only stop() leaves it: call stop() before trying again.
+     *         stop() also removes the Service Models this interface registered, so register
+     *         them again before the next start().
      */
     ErrorCode start();
 

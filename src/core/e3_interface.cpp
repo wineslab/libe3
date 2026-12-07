@@ -358,8 +358,11 @@ ErrorCode E3Interface::start_locked() {
     AgentState expected = state_.load();
     if ((expected != AgentState::INITIALIZED && expected != AgentState::STOPPED) ||
         !state_.compare_exchange_strong(expected, AgentState::CONNECTING)) {
-        E3_LOG_ERROR(LOG_TAG) << "Cannot start from state: " 
-                              << agent_state_to_string(expected);
+        E3_LOG_ERROR(LOG_TAG) << "Cannot start from state: "
+                              << agent_state_to_string(expected)
+                              << (expected == AgentState::ERROR
+                                      ? "; a start() failed earlier, call stop() first"
+                                      : "");
         return ErrorCode::STATE_ERROR;
     }
     const bool restart = (expected == AgentState::STOPPED);

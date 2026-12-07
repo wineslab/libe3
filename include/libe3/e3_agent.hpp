@@ -140,6 +140,10 @@ public:
      * Starts a stopped agent again too: init() is not called twice.
      *
      * @return ErrorCode::SUCCESS on success
+     * @return ErrorCode::STATE_ERROR from any state but initialized and stopped. A start()
+     *         that fails part-way leaves the state at Error, and only stop() leaves it: call
+     *         stop() before trying again. stop() also removes the Service Models this agent
+     *         registered, so register them again before the next start().
      */
     ErrorCode start();
 

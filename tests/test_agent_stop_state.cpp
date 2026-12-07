@@ -11,7 +11,9 @@
  *       works: a dApp sets up against it and gets the answer to its subscription;
  *   (3) the destructor of a stopped agent does not run the shutdown again, so it
  *       leaves the Service Models of another agent in the process alone;
- *   (4) e3_agent_get_state() returns 6 after e3_agent_stop().
+ *   (4) e3_agent_get_state() returns 6 after e3_agent_stop();
+ *   (5) a start() that failed leaves Error, a second start() is refused, and stop() then
+ *       start() works, which is the way out the start() documentation names.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2026 Northeastern University
  * SPDX-License-Identifier: Apache-2.0
@@ -83,6 +85,10 @@ E3Config make_config(E3Role role, E3LinkLayer link, const Endpoints& ep) {
 }
 
 int code(ErrorCode e) { return static_cast<int>(e); }
+
+const char* link_tag(E3LinkLayer link) {
+    return link == E3LinkLayer::ZMQ ? "zmq" : "posix";
+}
 
 /// A Service Model that only has to be registered.
 class ListedSM : public ServiceModel {
@@ -192,6 +198,31 @@ void run_destructor_leaves_other_sms(E3LinkLayer link) {
     ASSERT_EQ(b.get_available_ran_functions().size(), 1u);
 }
 
+void run_failed_start_way_out(E3LinkLayer link) {
+    ensure_ipc_dir();
+    // The setup endpoint sits in a directory that does not exist yet, so start() cannot bind it.
+    std::ostringstream dir;
+    dir << "/tmp/dapps/stopstate_missing_" << getpid() << "_" << link_tag(link);
+    Endpoints ep;
+    ep.setup = "ipc://" + dir.str() + "/setup";
+    E3Agent ran(make_config(E3Role::RAN, link, ep));
+    ASSERT_EQ(code(ran.init()), code(ErrorCode::SUCCESS));
+    ASSERT_TRUE(code(ran.start()) != code(ErrorCode::SUCCESS));
+    ASSERT_STREQ(agent_state_to_string(ran.state()), "Error");
+
+    // The user fixes the endpoint. A plain retry is refused: only stop() leaves Error.
+    ASSERT_EQ(mkdir(dir.str().c_str(), 0777), 0);
+    ASSERT_EQ(code(ran.start()), code(ErrorCode::STATE_ERROR));
+    ASSERT_STREQ(agent_state_to_string(ran.state()), "Error");
+
+    ran.stop();
+    ASSERT_STREQ(agent_state_to_string(ran.state()), "Stopped");
+    ASSERT_EQ(code(ran.start()), code(ErrorCode::SUCCESS));
+    ASSERT_STREQ(agent_state_to_string(ran.state()), "Running");
+    ran.stop();
+    rmdir(dir.str().c_str());
+}
+
 void run_c_api_state(int c_link) {
     ensure_ipc_dir();
     const Endpoints ep;
@@ -234,6 +265,10 @@ TEST(AgentStopState_zmq_initStopStartWorks) {
 TEST(AgentStopState_zmq_destructorLeavesOtherSms) {
     run_destructor_leaves_other_sms(E3LinkLayer::ZMQ);
 }
+
+TEST(AgentStopState_zmq_stopIsTheWayOutOfAFailedStart) {
+    run_failed_start_way_out(E3LinkLayer::ZMQ);
+}
 #endif
 
 TEST(AgentStopState_posix_readsStoppedAndRestarts) {
@@ -246,6 +281,10 @@ TEST(AgentStopState_posix_initStopStartWorks) {
 
 TEST(AgentStopState_posix_destructorLeavesOtherSms) {
     run_destructor_leaves_other_sms(E3LinkLayer::POSIX);
+}
+
+TEST(AgentStopState_posix_stopIsTheWayOutOfAFailedStart) {
+    run_failed_start_way_out(E3LinkLayer::POSIX);
 }
 
 TEST(AgentStopState_posix_capiReturnsSix) {
