@@ -364,7 +364,7 @@ install_dependencies() {
         echo "  - C++17 compiler (gcc >= 7, clang >= 5)"
         echo "  - pkg-config"
         echo "  - libzmq (optional, for ZMQ transport)"
-        echo "  - liburing >= 2.0 (optional, Linux, for the io_uring link)"
+        echo "  - liburing >= 2.3 (optional, Linux, for the io_uring link)"
         echo "  - ninja (optional, for faster builds)"
         exit 1
     fi

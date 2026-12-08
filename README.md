@@ -83,7 +83,7 @@
 - `protobuf-compiler` + `libprotobuf-dev` — `protoc` and the Protocol Buffers runtime (only when `LIBE3_ENABLE_PROTOBUF=ON`)
 - `libzmq3-dev` for ZMQ transport
 - `libsctp-dev` — SCTP headers for the POSIX/SCTP transport (only when `LIBE3_ENABLE_SCTP=ON`; **not installed by `./build_libe3 -I`**)
-- `liburing-dev` (2.0 or later, Linux) for the io_uring link; without it the build goes on without the link
+- `liburing-dev` (2.3 or later, Linux) for the io_uring link; without it the build goes on without the link
 
 ### Install Dependencies
 

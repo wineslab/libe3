@@ -204,7 +204,7 @@ which keeps the two links the same; `test_socket_link` reads the values back fro
 | Requirement | Why | What happens otherwise |
 |---|---|---|
 | Linux 5.11 or later | `IORING_FEAT_EXT_ARG` (waits with a timeout without a ring entry) and `IORING_FEAT_FAST_POLL` | `create_connector` returns null and logs "Linux 5.11 or later is needed" |
-| liburing 2.0 or later at build time (`liburing-dev`, `liburing-devel`) | the ring API | the link is not built; `--link uring` fails with "built without it" |
+| liburing 2.3 or later at build time (`liburing-dev`, `liburing-devel`) | the ring API | the link is not built; `--link uring` fails with "built without it" |
 | io_uring allowed for the process | Docker's default seccomp profile refuses `io_uring_setup`, and `kernel.io_uring_disabled` set to 1 (allowed for one group) or 2 (nobody) refuses it on the host; Red Hat Enterprise Linux 9 and so OpenShift's nodes ship 2, which is why the x86 measurements below were taken in a virtual machine on such a cluster | `create_connector` returns null and logs which of the two to change: `--security-opt seccomp=unconfined` or a profile that allows `io_uring_setup`, `io_uring_enter` and `io_uring_register`; or the sysctl |
 | `RLIMIT_MEMLOCK` | only for registered buffers | the buffer falls back to a plain one, with a warning |
 
