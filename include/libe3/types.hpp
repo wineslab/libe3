@@ -211,6 +211,7 @@ constexpr size_t MAX_PENDING_CONTROLS = 1024;        ///< Most dApp controls a R
 constexpr size_t MAX_CONTROL_OUTCOME_SIZE = 32768;  ///< Largest `controlOutcome` of a control response, in bytes
 constexpr size_t MAX_RAN_FUNCTIONS = 64;           ///< ranFunctionList SIZE (0..64)
 constexpr size_t MAX_IDENTIFIER_LIST_SIZE = 256;   ///< telemetry and control lists SIZE (0..256)
+constexpr size_t MAX_E3_PDU_SIZE = 256 * 1024;     ///< Largest encoded E3AP PDU, in bytes, on every encoding and link
 constexpr size_t DEFAULT_BUFFER_SIZE = 60000;      ///< Default encode and receive buffer size, in bytes
 constexpr size_t MAX_DETAIL_SIZE = 512;            ///< Largest `detail` text of a negative response, in bytes (E3-Text)
 

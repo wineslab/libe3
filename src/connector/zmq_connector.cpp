@@ -41,6 +41,31 @@ void set_linger0(void* socket) {
     zmq_setsockopt(socket, ZMQ_LINGER, &linger, sizeof(linger));
 }
 
+/// libzmq drops a message longer than the PDU limit before it is buffered, so a peer cannot make
+/// this side hold more.
+void limit_message_size(void* socket) {
+    const int64_t limit = static_cast<int64_t>(MAX_E3_PDU_SIZE);
+    zmq_setsockopt(socket, ZMQ_MAXMSGSIZE, &limit, sizeof(limit));
+}
+
+/// Receive one message into @p buffer at its own size: no fixed buffer, nothing zeroed, nothing cut.
+/// Returns the size, or -1 with errno from zmq_msg_recv.
+int receive_message(void* socket, std::vector<uint8_t>& buffer) {
+    zmq_msg_t msg;
+    zmq_msg_init(&msg);
+    const int n = zmq_msg_recv(&msg, socket, 0);
+    if (n < 0) {
+        const int error = errno;
+        zmq_msg_close(&msg);
+        errno = error;
+        return -1;
+    }
+    const auto* data = static_cast<const uint8_t*>(zmq_msg_data(&msg));
+    buffer.assign(data, data + zmq_msg_size(&msg));
+    zmq_msg_close(&msg);
+    return n;
+}
+
 /// A token for a routing id: its bytes when they fit, a hash of them otherwise. Never 0.
 uint64_t token_of_routing_id(const std::vector<uint8_t>& id) {
     uint64_t token = 0;
@@ -171,6 +196,7 @@ ErrorCode ZmqE3Connector::setup_initial_connection() {
     int recv_timeout = RECV_TIMEOUT_MS;
     zmq_setsockopt(setup_socket_, ZMQ_RCVTIMEO, &recv_timeout, sizeof(recv_timeout));
     set_linger0(setup_socket_);
+    limit_message_size(setup_socket_);
 
     int ret = zmq_bind(setup_socket_, setup_endpoint_.c_str());
     if (ret != 0) {
@@ -274,6 +300,7 @@ ErrorCode ZmqE3Connector::setup_inbound_connection() {
     int recv_timeout = RECV_TIMEOUT_MS;
     zmq_setsockopt(inbound_socket_, ZMQ_RCVTIMEO, &recv_timeout, sizeof(recv_timeout));
     set_linger0(inbound_socket_);
+    limit_message_size(inbound_socket_);
 
     int ret = zmq_bind(inbound_socket_, inbound_endpoint_.c_str());
     if (ret != 0) {
@@ -294,8 +321,7 @@ int ZmqE3Connector::receive(std::vector<uint8_t>& buffer) {
         return static_cast<int>(ErrorCode::NOT_CONNECTED);
     }
     
-    buffer.resize(DEFAULT_BUFFER_SIZE);
-    int ret = zmq_recv(inbound_socket_, buffer.data(), buffer.size(), 0);
+    int ret = receive_message(inbound_socket_, buffer);
     if (ret < 0) {
         if (errno == EAGAIN) {
             // ZMQ reconnects silently, so a RAN that went away is only seen here.
@@ -312,7 +338,6 @@ int ZmqE3Connector::receive(std::vector<uint8_t>& buffer) {
         return static_cast<int>(ErrorCode::TRANSPORT_ERROR);
     }
     
-    buffer.resize(static_cast<size_t>(ret));
     E3_LOG_TRACE(LOG_TAG) << "Received: " << ret << " bytes";
     return ret;
 }
@@ -422,6 +447,7 @@ ErrorCode ZmqE3Connector::open_setup_req_socket() {
     int recv_timeout = RECV_TIMEOUT_MS;
     zmq_setsockopt(setup_socket_, ZMQ_RCVTIMEO, &recv_timeout, sizeof(recv_timeout));
     set_linger0(setup_socket_);  // Don't block on close if RAN never replied
+    limit_message_size(setup_socket_);
 
     const std::string setup_cep = to_connect_endpoint(setup_endpoint_);
     int ret = zmq_connect(setup_socket_, setup_cep.c_str());
@@ -449,14 +475,12 @@ ErrorCode ZmqE3Connector::send_setup_request_client(const std::vector<uint8_t>& 
 
 int ZmqE3Connector::recv_setup_response_client(std::vector<uint8_t>& buffer) {
     if (!setup_socket_) return static_cast<int>(ErrorCode::NOT_CONNECTED);
-    buffer.resize(DEFAULT_BUFFER_SIZE);
-    int ret = zmq_recv(setup_socket_, buffer.data(), buffer.size(), 0);
+    int ret = receive_message(setup_socket_, buffer);
     if (ret < 0) {
         if (errno == EAGAIN) return 0;
         E3_LOG_ERROR(LOG_TAG) << "Failed to receive setup response: " << zmq_strerror(errno);
         return static_cast<int>(ErrorCode::TRANSPORT_ERROR);
     }
-    buffer.resize(static_cast<size_t>(ret));
     E3_LOG_DEBUG(LOG_TAG) << "Received SetupResponse: " << ret << " bytes";
     return ret;
 }
@@ -517,6 +541,7 @@ ErrorCode ZmqE3Connector::setup_inbound_connection_client() {
     int recv_timeout = RECV_TIMEOUT_MS;
     zmq_setsockopt(inbound_socket_, ZMQ_RCVTIMEO, &recv_timeout, sizeof(recv_timeout));
     set_linger0(inbound_socket_);
+    limit_message_size(inbound_socket_);
 #ifdef ZMQ_HEARTBEAT_IVL
     // A RAN that dies without closing the connection still drops the link.
     int hb_ivl = HEARTBEAT_IVL_MS;
@@ -674,6 +699,7 @@ bool ZmqE3Connector::reset_setup_socket() {
     int recv_timeout = RECV_TIMEOUT_MS;
     zmq_setsockopt(setup_socket_, ZMQ_RCVTIMEO, &recv_timeout, sizeof(recv_timeout));
     set_linger0(setup_socket_);
+    limit_message_size(setup_socket_);
 
     int ret = zmq_bind(setup_socket_, setup_endpoint_.c_str());
     if (ret != 0) {

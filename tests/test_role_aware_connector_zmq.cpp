@@ -161,6 +161,74 @@ TEST(zmq_role_aware_connector_dapp_inbound_outbound_setup_succeeds) {
     ran->dispose();
 }
 
+// Setup and the two data sockets carry a PDU up to the limit whole. The receive is by message,
+// at the message's own size, so nothing is cut at 60000 bytes as a fixed buffer would.
+TEST(zmq_role_aware_connector_carries_a_pdu_up_to_the_limit) {
+    const std::string dir = make_tmpdir();
+    const Endpoints ep = make_endpoints(dir);
+
+    auto ran = create_connector(E3LinkLayer::ZMQ, E3TransportLayer::IPC,
+                                ep.setup, ep.inbound, ep.outbound, 0, 0, 0, 1, E3Role::RAN);
+    ASSERT_TRUE(ran != nullptr);
+    ASSERT_TRUE(ran->setup_initial_connection() == ErrorCode::SUCCESS);
+    ASSERT_TRUE(ran->setup_inbound_connection() == ErrorCode::SUCCESS);
+    ASSERT_TRUE(ran->setup_outbound_connection() == ErrorCode::SUCCESS);
+    auto dapp = create_connector(E3LinkLayer::ZMQ, E3TransportLayer::IPC,
+                                 ep.setup, ep.inbound, ep.outbound, 0, 0, 0, 1, E3Role::DAPP);
+    ASSERT_TRUE(dapp != nullptr);
+    ASSERT_TRUE(dapp->setup_initial_connection_client() == ErrorCode::SUCCESS);
+    ASSERT_TRUE(dapp->setup_inbound_connection_client() == ErrorCode::SUCCESS);
+    ASSERT_TRUE(dapp->setup_outbound_connection_client() == ErrorCode::SUCCESS);
+
+    auto pdu_of = [](size_t size) {
+        std::vector<uint8_t> pdu(size);
+        for (size_t i = 0; i < size; ++i) pdu[i] = static_cast<uint8_t>((i * 31 + size) & 0xff);
+        return pdu;
+    };
+
+    // Setup: the request reaches the RAN's ROUTER socket, the response the dApp's REQ socket.
+    const auto request = pdu_of(100000);
+    const auto response = pdu_of(MAX_E3_PDU_SIZE);
+    std::vector<uint8_t> rx;
+    std::thread ran_thread([&] {
+        for (int tries = 0; tries < 20; ++tries) {
+            if (ran->recv_setup_request(rx) > 0) {
+                ran->send_response(response);
+                return;
+            }
+        }
+    });
+    ASSERT_TRUE(dapp->send_setup_request_client(request) == ErrorCode::SUCCESS);
+    std::vector<uint8_t> got;
+    int n = 0;
+    for (int tries = 0; tries < 20 && n == 0; ++tries) n = dapp->recv_setup_response_client(got);
+    ran_thread.join();
+    ASSERT_EQ(rx.size(), request.size());
+    ASSERT_TRUE(rx == request);
+    ASSERT_EQ(static_cast<size_t>(n), response.size());
+    ASSERT_TRUE(got == response);
+
+    // After setup. A PUB/SUB pair can lose what it sends before the subscription arrives, so a
+    // PDU is sent again until it is seen; an earlier copy of another size is skipped.
+    auto crosses = [&](E3Connector& from, E3Connector& to, const std::vector<uint8_t>& pdu) {
+        for (int attempt = 0; attempt < 30; ++attempt) {
+            if (from.send(pdu) != ErrorCode::SUCCESS) return false;
+            for (int i = 0; i < 3; ++i) {
+                std::vector<uint8_t> buffer;
+                if (to.receive(buffer) > 0 && buffer == pdu) return true;
+            }
+        }
+        return false;
+    };
+    for (size_t size : {size_t{70000}, size_t{200000}, MAX_E3_PDU_SIZE}) {
+        ASSERT_TRUE(crosses(*dapp, *ran, pdu_of(size)));
+        ASSERT_TRUE(crosses(*ran, *dapp, pdu_of(size)));
+    }
+
+    dapp->dispose();
+    ran->dispose();
+}
+
 int main() {
     return RUN_ALL_TESTS();
 }

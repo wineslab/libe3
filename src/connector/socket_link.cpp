@@ -132,6 +132,14 @@ int make_socket(const SocketSpec& spec, int family) {
 void tune_socket(const SocketSpec& spec, int fd, SocketKind kind) {
     const char* tag = spec.log_tag;
     if (spec.transport == E3TransportLayer::IPC) {
+        if (kind != SocketKind::LISTENER) {
+            // A sequenced-packet message must fit the send buffer, whose default of 208 KiB is
+            // below MAX_PDU. This is a limit, not a reservation: nothing is allocated up front.
+            const int size = static_cast<int>(2 * MAX_PDU);
+            if (setsockopt(fd, SOL_SOCKET, SO_SNDBUF, &size, sizeof(size)) != 0) {
+                E3_LOG_WARN(tag) << "Failed to raise SO_SNDBUF: " << strerror(errno);
+            }
+        }
         if (kind == SocketKind::ACCEPTED) {
             set_timeout(fd, SO_SNDTIMEO, SEND_TIMEOUT_MS, "SO_SNDTIMEO", tag);
         }

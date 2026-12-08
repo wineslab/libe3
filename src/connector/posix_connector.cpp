@@ -23,6 +23,7 @@
 #include <cerrno>
 #include <chrono>
 #include <cstring>
+#include <memory>
 #include <thread>
 
 namespace libe3 {
@@ -48,6 +49,18 @@ int wait_readable(int fd, int timeout_ms) {
 // ---------------------------------------------------------------------------
 // One PDU per message
 // ---------------------------------------------------------------------------
+
+/**
+ * @brief Where one message is received before it is copied out at its own length.
+ *
+ * One per thread, MAX_PDU bytes, made with a plain `new[]`: that does not write to the memory, so
+ * the pages a message does not reach are never resident and a small message touches one. A
+ * `std::vector(MAX_PDU)` or `std::make_unique<uint8_t[]>(MAX_PDU)` would zero all of it on every use.
+ */
+uint8_t* receive_scratch() {
+    static thread_local std::unique_ptr<uint8_t[]> scratch(new uint8_t[MAX_PDU]);
+    return scratch.get();
+}
 
 /** @brief The outcome of looking for the next PDU on a connection. */
 enum class Read { PDU, NONE, CLOSED, ERROR };
@@ -93,7 +106,7 @@ Read read_one(int fd, E3TransportLayer transport, std::vector<uint8_t>& rx, std:
         if (Read buffered = pop_stream_frame(rx, out); buffered != Read::NONE) {
             return buffered;
         }
-        std::array<uint8_t, 16384> chunk;
+        std::array<uint8_t, 65536> chunk;   // not initialized: costs nothing until recv fills it
         ssize_t n = ::recv(fd, chunk.data(), chunk.size(), 0);
         if (n > 0) {
             rx.insert(rx.end(), chunk.begin(), chunk.begin() + n);
@@ -106,8 +119,8 @@ Read read_one(int fd, E3TransportLayer transport, std::vector<uint8_t>& rx, std:
     }
 
     if (transport == E3TransportLayer::IPC) {
-        out.resize(MAX_PDU);
-        struct iovec iov{out.data(), out.size()};
+        uint8_t* const scratch = receive_scratch();
+        struct iovec iov{scratch, MAX_PDU};
         struct msghdr msg{};
         msg.msg_iov = &iov;
         msg.msg_iovlen = 1;
@@ -122,14 +135,14 @@ Read read_one(int fd, E3TransportLayer transport, std::vector<uint8_t>& rx, std:
             E3_LOG_ERROR(LOG_TAG) << "PDU longer than " << MAX_PDU << " bytes";
             return Read::ERROR;
         }
-        out.resize(static_cast<size_t>(n));
+        out.assign(scratch, scratch + n);
         return Read::PDU;
     }
 
 #ifdef LIBE3_ENABLE_SCTP
-    static thread_local std::array<uint8_t, MAX_PDU> chunk;
+    uint8_t* const chunk = receive_scratch();
     alignas(struct cmsghdr) char control[CMSG_SPACE(sizeof(struct sctp_rcvinfo))];
-    struct iovec iov{chunk.data(), chunk.size()};
+    struct iovec iov{chunk, MAX_PDU};
     struct msghdr msg{};
     msg.msg_iov = &iov;
     msg.msg_iovlen = 1;
@@ -148,7 +161,7 @@ Read read_one(int fd, E3TransportLayer transport, std::vector<uint8_t>& rx, std:
     if (rx.empty() && !sctp_ppid_acceptable(msg, LOG_TAG)) {
         return Read::ERROR;
     }
-    rx.insert(rx.end(), chunk.begin(), chunk.begin() + n);
+    rx.insert(rx.end(), chunk, chunk + n);
     if (rx.size() > MAX_PDU) {
         E3_LOG_ERROR(LOG_TAG) << "PDU longer than " << MAX_PDU << " bytes";
         return Read::ERROR;

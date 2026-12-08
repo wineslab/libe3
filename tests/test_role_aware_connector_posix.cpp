@@ -335,6 +335,9 @@ TEST(posix_ipc_keeps_the_boundary_of_each_pdu_and_refuses_one_that_does_not_fit)
 
     int cli = raw_ipc(dir + "/e3");
     ASSERT_TRUE(cli >= 0);
+    // A raw socket has the default send buffer, below the limit; the link raises its own.
+    const int sndbuf = 1 << 20;
+    ASSERT_EQ(setsockopt(cli, SOL_SOCKET, SO_SNDBUF, &sndbuf, sizeof(sndbuf)), 0);
     ASSERT_TRUE(send_raw(cli, bytes("SETUP")));
     ASSERT_EQ(text(setup_request(*ran)), std::string("SETUP"));
 
@@ -345,7 +348,7 @@ TEST(posix_ipc_keeps_the_boundary_of_each_pdu_and_refuses_one_that_does_not_fit)
     ASSERT_EQ(text(receive_pdu(*ran)), std::string("BB"));
 
     // One byte more than the limit is an error, not a silently cut message: the peer is dropped.
-    ASSERT_TRUE(send_raw(cli, std::vector<uint8_t>(MAX_PROTOCOL_DATA_SIZE * 2 + 1, 'x')));
+    ASSERT_TRUE(send_raw(cli, std::vector<uint8_t>(MAX_E3_PDU_SIZE + 1, 'x')));
     std::vector<uint64_t> closed;
     for (int i = 0; i < 10 && closed.empty(); ++i) {
         std::vector<uint8_t> buf;
@@ -506,6 +509,60 @@ TEST(posix_tcp_over_ipv6) {
     ASSERT_TRUE(v4 != nullptr);
     v4->dispose();
     ran->dispose();
+}
+
+// One receive call reads one piece of a TCP frame, so a large PDU takes several calls.
+static std::vector<uint8_t> receive_whole(E3Connector& side) {
+    std::vector<uint8_t> buf;
+    for (const auto end = std::chrono::steady_clock::now() + 10s; std::chrono::steady_clock::now() < end;) {
+        const int n = side.receive(buf);
+        if (n > 0) return buf;
+        if (n < 0) break;
+    }
+    return {};
+}
+
+// A PDU of any size up to the limit crosses the link whole, in both directions. 200000 bytes is
+// above what an IPC socket takes by default (the send buffer of 208 KiB), so it needs the
+// buffer the link raises; the limit itself is the largest PDU a peer may send.
+static void large_pdus_cross(E3TransportLayer transport, const std::string& endpoint, uint16_t port) {
+    auto ran = make(transport, endpoint, port, E3Role::RAN);
+    ASSERT_TRUE(ran->setup_initial_connection() == ErrorCode::SUCCESS);
+    uint64_t token = 0;
+    auto dapp = registered_dapp(*ran, transport, endpoint, port, &token);
+    ASSERT_TRUE(dapp != nullptr);
+
+    for (size_t size : {size_t{1}, size_t{70000}, size_t{200000}, MAX_E3_PDU_SIZE}) {
+        std::vector<uint8_t> pdu(size);
+        for (size_t i = 0; i < size; ++i) pdu[i] = static_cast<uint8_t>((i * 31 + size) & 0xff);
+
+        ASSERT_TRUE(dapp->send(pdu) == ErrorCode::SUCCESS);
+        ASSERT_TRUE(receive_whole(*ran) == pdu);
+
+        // The dApp reads while the RAN sends, as its receive thread does: a TCP send larger than the
+        // socket buffers waits for the reader, and gives up after SEND_TIMEOUT_MS.
+        std::vector<uint8_t> got;
+        std::thread reader([&] { got = receive_whole(*dapp); });
+        const ErrorCode sent = ran->send_to(token, pdu, PduClass::PROCEDURE);
+        reader.join();
+        ASSERT_TRUE(sent == ErrorCode::SUCCESS);
+        ASSERT_TRUE(got == pdu);
+    }
+
+    // One byte more is refused where it is sent.
+    ASSERT_TRUE(dapp->send(std::vector<uint8_t>(MAX_E3_PDU_SIZE + 1, 1)) != ErrorCode::SUCCESS);
+
+    dapp->dispose();
+    ran->dispose();
+}
+
+TEST(posix_ipc_carries_a_pdu_up_to_the_limit_in_both_directions) {
+    const std::string dir = make_tmpdir();
+    large_pdus_cross(E3TransportLayer::IPC, "ipc://" + dir + "/e3", 0);
+}
+
+TEST(posix_tcp_carries_a_pdu_up_to_the_limit_in_both_directions) {
+    large_pdus_cross(E3TransportLayer::TCP, "", unique_port());
 }
 
 int main(int argc, char** argv) {

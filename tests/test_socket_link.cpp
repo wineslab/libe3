@@ -87,7 +87,7 @@ TEST(a_length_of_zero_or_above_the_limit_is_refused_and_the_limit_is_taken) {
     const auto at_limit = frame(MAX_PDU, 9);
     ASSERT_TRUE(parse_stream_frame(at_limit.data(), at_limit.size(), size) == StreamFrame::PDU);
     ASSERT_EQ(size, MAX_PDU);
-    ASSERT_EQ(MAX_PDU, size_t{65536});
+    ASSERT_EQ(MAX_PDU, size_t{262144});
 }
 
 TEST(the_endpoint_names_host_and_port_the_same_way_for_both_links) {

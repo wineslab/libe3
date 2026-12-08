@@ -570,9 +570,9 @@ TEST(Asn1Size_ranFunctionDefinition_listsAndDataBounds) {
     ASSERT_TRUE(encode_functions({function_def(1, 4, 256)}).has_value());
     ASSERT_FALSE(encode_functions({function_def(1, 4, 257)}).has_value());
 
-    // Above the old 32768 bound. Only the grammar allows 262144: the encoder's
-    // 64 KiB buffer, not the grammar, is what stops a larger value here. At this
-    // range APER no longer enforces the 1-byte minimum, so libe3 checks it itself.
+    // Above the old 32768 bound. Only the grammar allows 262144; libe3 stops a PDU at
+    // MAX_E3_PDU_SIZE. At this range APER no longer enforces the 1-byte minimum, so
+    // libe3 checks it itself.
     auto enc = make_encoder();
     auto large = encode_functions({function_def(1, 40000, 1)});
     ASSERT_TRUE(large.has_value());
@@ -583,6 +583,49 @@ TEST(Asn1Size_ranFunctionDefinition_listsAndDataBounds) {
     ASSERT_EQ(resp->ran_function_list.size(), 1u);
     ASSERT_EQ(resp->ran_function_list[0].ran_function_data.size(), 40000u);
 
+}
+
+// A setup response of 64 functions with full identifier lists is about 65 KB: more than the
+// 64 KiB buffer the encoder had before, so it failed with ENCODE_FAILED (issue #138).
+TEST(Asn1Size_setupResponse_of64FunctionsWithFullListsRoundTrips) {
+    std::vector<RanFunctionDef> functions;
+    for (uint32_t id = 1; id <= 64; ++id) functions.push_back(function_def(id, 4, 256));
+    auto encoded = encode_functions(functions);
+    ASSERT_TRUE(encoded.has_value());
+    ASSERT_TRUE(encoded->buffer.size() > size_t{65536});
+
+    auto decoded = make_encoder()->decode(encoded->buffer.data(), encoded->buffer.size());
+    ASSERT_TRUE(decoded.has_value());
+    auto* resp = std::get_if<SetupResponse>(&decoded->choice);
+    ASSERT_TRUE(resp != nullptr);
+    ASSERT_EQ(resp->ran_function_list.size(), size_t{64});
+    for (const auto& def : resp->ran_function_list) {
+        ASSERT_EQ(def.telemetry_identifier_list.size(), size_t{256});
+        ASSERT_EQ(def.control_identifier_list.size(), size_t{256});
+    }
+}
+
+// The limit is the PDU, whatever it is made of: seven functions of 32768 bytes fit, eight do not.
+TEST(Asn1Size_pduIsRefusedAboveTheLimitAndAcceptedBelow) {
+    std::vector<RanFunctionDef> functions;
+    for (uint32_t id = 1; id <= 7; ++id) functions.push_back(function_def(id, MAX_PROTOCOL_DATA_SIZE, 1));
+    auto fits = encode_functions(functions);
+    ASSERT_TRUE(fits.has_value());
+    ASSERT_TRUE(fits->buffer.size() <= MAX_E3_PDU_SIZE);
+    ASSERT_TRUE(make_encoder()->decode(fits->buffer.data(), fits->buffer.size()).has_value());
+
+    functions.push_back(function_def(8, MAX_PROTOCOL_DATA_SIZE, 1));
+    auto too_long = encode_functions(functions);
+    ASSERT_FALSE(too_long.has_value());
+    ASSERT_EQ(static_cast<int>(too_long.error()), static_cast<int>(ErrorCode::ENCODE_FAILED));
+}
+
+// What a message holds is what it costs: no fixed buffer stands behind a small PDU.
+TEST(Asn1Size_smallPduDoesNotCarryAFixedBuffer) {
+    auto encoded = encode_functions({function_def(1, 4, 1)});
+    ASSERT_TRUE(encoded.has_value());
+    ASSERT_TRUE(encoded->buffer.size() < size_t{256});
+    ASSERT_TRUE(encoded->buffer.capacity() < size_t{4096});
 }
 
 int main() {

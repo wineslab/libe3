@@ -164,7 +164,7 @@ connection takes a slot in both rings' file tables (`IORING_REGISTER_FILES`, spa
 lookup and its reference count; the first 256 connections get a slot and later ones use the plain
 descriptor. Registered buffers (`READ_FIXED` into a buffer registered per connection) are offered
 for the measurement but left off: a socket receive copies the bytes either way, so all they save is
-the user-pointer checks, and they pin 64 to 128 KiB per connection against `RLIMIT_MEMLOCK`. SCTP
+the user-pointer checks, and they pin 256 to 512 KiB per connection against `RLIMIT_MEMLOCK` (64 to 128 KiB before the PDU limit went from 64 KiB to 256 KiB). SCTP
 never uses them, as it needs `recvmsg` for the payload protocol id. Each falls back to the plain
 way when the kernel refuses it, and `UringE3Connector::settings()` says what is in effect. Measured,
 neither registered files nor registered buffers moved the round trip beyond the spread of the
@@ -355,7 +355,7 @@ two processes on every pair of links and transport (14 of 14), and a real gNB (b
   buffers, submission thread, busy polling, all together) carries a setup and both directions on
   IPC, TCP and SCTP and is the variant in effect; a broadcast to more connections than ring entries;
   a stalled peer does not delay the others, which have their PDU long before the send gives up on
-  it; a reset peer is dropped alone; 2000 PDUs of every size up to 65536 octets, both ways, on
+  it; a reset peer is dropped alone; 2000 PDUs of every size up to 262144 octets, both ways, on
   every transport; the size limit; the receive timeout; `shutdown()` waking a waiting `receive()`.
 - **The agent over it**: `test_dapp_ran_loss`, `test_dapp_reconnect`,
   `test_dapp_refused_setup_reconnect`, `test_multi_peer_dispatch` (including the slow-peer case) and

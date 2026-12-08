@@ -132,6 +132,27 @@ void get_reason(const Resp* in, std::optional<Cause>& cause, std::optional<std::
         detail = std::string(reinterpret_cast<const char*>(in->detail->buf), in->detail->size);
     }
 }
+
+/// Room taken up front for the output; a message that needs more grows from here.
+constexpr size_t INITIAL_ENCODE_CAPACITY = 1024;
+
+/// What the encoder has produced, and whether it stopped at the limit.
+struct EncodeSink {
+    std::vector<uint8_t> bytes;
+    bool over_limit{false};
+};
+
+/// The asn1c consumer: appends, and refuses a PDU that would pass MAX_E3_PDU_SIZE.
+int collect_encoded_bytes(const void* data, size_t size, void* key) {
+    auto* sink = static_cast<EncodeSink*>(key);
+    if (size > MAX_E3_PDU_SIZE - sink->bytes.size()) {
+        sink->over_limit = true;
+        return -1;
+    }
+    const auto* first = static_cast<const uint8_t*>(data);
+    sink->bytes.insert(sink->bytes.end(), first, first + size);
+    return 0;
+}
 } // anonymous namespace
 
 // ============================================================================
@@ -145,28 +166,29 @@ EncodeResult<EncodedMessage> Asn1E3Encoder::encode(const Pdu& pdu) {
         return tl::unexpected(ErrorCode::ENCODE_FAILED);
     }
 
-    // Allocate buffer for encoding
-    std::vector<uint8_t> buffer(BUFFER_SIZE);
-    
-    // Encode using ASN.1 APER
-    asn_enc_rval_t enc_rval = aper_encode_to_buffer(
-        &asn_DEF_E3_PDU,
-        nullptr,
-        asn1_pdu,
-        buffer.data(),
-        buffer.size()
-    );
-    
+    // The output grows with the PDU: no fixed buffer, so nothing is zeroed or allocated
+    // beyond what the message needs. asn1c hands the bytes over in small pieces.
+    EncodeSink sink;
+    sink.bytes.reserve(INITIAL_ENCODE_CAPACITY);
+    asn_enc_rval_t enc_rval = aper_encode(&asn_DEF_E3_PDU, nullptr, asn1_pdu, collect_encoded_bytes, &sink);
+
     if (enc_rval.encoded == -1) {
-        E3_LOG_ERROR(LOG_TAG) << "APER encoding failed for type: " 
-                              << (enc_rval.failed_type ? enc_rval.failed_type->name : "Unknown");
+        if (sink.over_limit) {
+            E3_LOG_ERROR(LOG_TAG) << "PDU of type " << (enc_rval.failed_type ? enc_rval.failed_type->name : "E3-PDU")
+                                  << " is longer than the limit of " << MAX_E3_PDU_SIZE << " bytes";
+        } else {
+            E3_LOG_ERROR(LOG_TAG) << "APER encoding failed for type: "
+                                  << (enc_rval.failed_type ? enc_rval.failed_type->name : "Unknown");
+        }
         ASN_STRUCT_FREE(asn_DEF_E3_PDU, asn1_pdu);
         return tl::unexpected(ErrorCode::ENCODE_FAILED);
     }
-    
-    // Resize buffer to actual encoded size
+
+    std::vector<uint8_t> buffer = std::move(sink.bytes);
     const size_t encoded_bytes = (static_cast<size_t>(enc_rval.encoded) + 7) / 8;
-    buffer.resize(encoded_bytes);
+    if (buffer.size() > encoded_bytes) {
+        buffer.resize(encoded_bytes);
+    }
     
     ASN_STRUCT_FREE(asn_DEF_E3_PDU, asn1_pdu);
     

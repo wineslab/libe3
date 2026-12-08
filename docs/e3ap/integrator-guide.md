@@ -103,15 +103,15 @@ in the connectors.
 
 | Claim | Code pointer |
 |---|---|
-| POSIX over TCP: 4 octets of length in network order, then the E3-PDU, in both directions. A receiver refuses 0 and more than 65536 | `parse_stream_frame`, `write_stream_prefix` in `socket_link.cpp`, shared by both socket links; `write_pdu`, `pop_stream_frame` in `posix_connector.cpp`; `consume_into`, `prepare_send` in `uring_connector.cpp` |
-| POSIX over IPC (a sequenced-packet socket) and over SCTP: one E3-PDU is one message, with no prefix. A message longer than 65536 octets is an error on IPC and on SCTP | `write_pdu`, `read_one`; `consume_into`; `set_sctp_send_info`, `sctp_ppid_acceptable` in `socket_link.cpp` |
+| POSIX over TCP: 4 octets of length in network order, then the E3-PDU, in both directions. A receiver refuses 0 and more than 262144 | `parse_stream_frame`, `write_stream_prefix` in `socket_link.cpp`, shared by both socket links; `write_pdu`, `pop_stream_frame` in `posix_connector.cpp`; `consume_into`, `prepare_send` in `uring_connector.cpp` |
+| POSIX over IPC (a sequenced-packet socket) and over SCTP: one E3-PDU is one message, with no prefix. A message longer than 262144 octets is an error on IPC and on SCTP | `write_pdu`, `read_one`; `consume_into`; `set_sctp_send_info`, `sctp_ppid_acceptable` in `socket_link.cpp` |
 | The first E3-PDU of a POSIX connection goes to the setup path, every later one to `receive` | `PosixE3Connector::pump`, `UringE3Connector::deliver` |
 | Per-peer send timeout 500 ms | `tune_socket` in `socket_link.cpp`; `UringE3Connector::transmit` cancels a write still waiting then |
 | A POSIX E3 Agent removes a dApp whose connection closed, with or without a message after its setup request. ZeroMQ cannot tell its peers apart, so there the idle time removes the dApp | `PosixE3Connector::drop_peer`, `UringE3Connector::drop`, `take_closed_peers`; `E3Interface::remove_dapps_of_closed_peers` |
 | A POSIX E3 Agent binds a dApp identifier to the connection of the setup request it answered, and drops a later message that names it on another connection | `E3Interface::bind_dapp_to_connection`, `admit_dapp_message`, `last_setup_peer_token` |
 | A POSIX E3 Agent sends each PDU on the connection of the dApp it names, and a PDU for a dApp it cannot tie to a connection to every connection | `E3Interface::outbound_loop_ran` (`target_dapp_of`), `PosixE3Connector::send_to`, `UringE3Connector::send_to` |
 | A dApp that lost the E3 Agent registers again every `reconnect_interval_ms` (default 1000, 0 is off), with a new identifier and no subscriptions. `release()` and `stop()` end it | `e3_interface.cpp:1489-1538` |
-| ASN.1 encoder buffer of 65536 octets | `src/encoder/asn1_encoder.hpp:39` |
+| An E3-PDU is at most 262144 octets (`MAX_E3_PDU_SIZE`); the ASN.1 encoder grows its output to the size of the PDU and refuses one above it | `include/libe3/types.hpp`, `collect_encoded_bytes` in `src/encoder/asn1_encoder.cpp` |
 | An empty RAN function list is omitted | `src/encoder/asn1_encoder.cpp:316` |
 | A zero timestamp is left out in APER and Protobuf | `asn1_encoder.cpp:234-244` |
 | JSON: flat object, payloads nested, `data` wrapper refused | `src/encoder/json_encoder.cpp:171-184`, `624-734`, `781` |

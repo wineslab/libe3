@@ -36,8 +36,6 @@ public:
     EncodingFormat format() const noexcept override { return EncodingFormat::ASN1; }
 
 private:
-    static constexpr size_t BUFFER_SIZE = 65536;
-
     // Encoding helpers
     E3_PDU* pdu_to_asn1(const Pdu& pdu) const;
     Pdu asn1_to_pdu(const E3_PDU* asn1_pdu) const;

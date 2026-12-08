@@ -300,14 +300,16 @@ holds. Neither is a part of E3AP.
 #### IPC
 
 The socket is a sequenced-packet Unix domain socket. One send is one E3-PDU and one
-receive is one E3-PDU. A receiver shall refuse an E3-PDU that does not fit in 65536
-octets, and shall treat an empty message as the end of the connection.
+receive is one E3-PDU. A receiver shall refuse an E3-PDU that does not fit in 262144
+octets, and shall treat an empty message as the end of the connection. A sender raises
+the send buffer of the socket to at least that size, because the default of a
+sequenced-packet socket on Linux, 208 KiB, is below it.
 
 #### TCP
 
 Every E3-PDU is the length of the E3-PDU in 4 octets, in network byte order, then the
 E3-PDU. This holds in both directions and for the SETUP REQUEST and the SETUP
-RESPONSE. A receiver shall refuse a length of 0 and a length above 65536. TCP does not
+RESPONSE. A receiver shall refuse a length of 0 and a length above 262144. TCP does not
 keep message boundaries, so a sender may write the prefix and the E3-PDU together, and
 a receiver shall expect two E3-PDUs in one read and one E3-PDU in two.
 
@@ -343,8 +345,9 @@ Table: Size limits
 | Version | 1 to 32 octets | APER |
 | Telemetry list, control list | 0 to 256 entries | APER |
 | RAN function list | 0 to 64 entries | APER |
-| Encoded E3-PDU | at most 65536 octets for an encoder buffer | implementation |
-| E3-PDU on POSIX | 1 to 65536 octets, on every transport and in both directions | the receiver |
+| Encoded E3-PDU | at most 262144 octets, on every encoding | the encoder |
+| E3-PDU on POSIX | 1 to 262144 octets, on every transport and in both directions | the receiver |
+| E3-PDU on ZeroMQ | at most 262144 octets; a longer message is dropped by the socket | the receiver |
 
 ## Abstract syntax
 

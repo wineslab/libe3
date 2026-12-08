@@ -57,7 +57,7 @@ using clk = std::chrono::steady_clock;
 
 namespace {
 
-constexpr size_t LIMIT = MAX_PROTOCOL_DATA_SIZE * 2;
+constexpr size_t LIMIT = MAX_E3_PDU_SIZE;
 
 std::string make_tmpdir() {
     char tmpl[] = "/tmp/libe3_uring_XXXXXX";

@@ -1156,21 +1156,35 @@ void E3Interface::handle_setup_request(const SetupRequest& request, uint32_t req
                                << ", ran_function_data_len=" << rf.ran_function_data.size();
     }
     
-        auto encode_result = encoder_->encode_setup_response(
-        generate_message_id(),
-        request_message_id,
-        response_code,
-        config_.e3ap_version,
-        // A failed registration assigns no id; engaging the optional with 0
-        // would violate E3-DAppID (1..65535) at encode.
-        response_code == ResponseCode::POSITIVE
-            ? std::optional<uint32_t>(assigned_dapp_id)
-            : std::nullopt,
-        name_or_unknown(config_.ran_identifier),
-        ran_function_list,
-        refusal_cause,
-        refusal_detail
-    );
+    // Every function passes the per-entry checks above, yet together they can still exceed
+    // MAX_E3_PDU_SIZE (64 entries of up to 32 KiB each). A response that cannot be encoded
+    // would end the RAN, so the last entries are left out until it fits, as an entry that
+    // fails its own check is.
+    auto encode_response = [&] {
+        return encoder_->encode_setup_response(
+            generate_message_id(),
+            request_message_id,
+            response_code,
+            config_.e3ap_version,
+            // A failed registration assigns no id; engaging the optional with 0
+            // would violate E3-DAppID (1..65535) at encode.
+            response_code == ResponseCode::POSITIVE
+                ? std::optional<uint32_t>(assigned_dapp_id)
+                : std::nullopt,
+            name_or_unknown(config_.ran_identifier),
+            ran_function_list,
+            refusal_cause,
+            refusal_detail
+        );
+    };
+    auto encode_result = encode_response();
+    while (!encode_result && !ran_function_list.empty()) {
+        E3_LOG_ERROR(LOG_TAG) << "Omitting RAN function " << ran_function_list.back().ran_function_identifier
+                              << " from the setup response: the response could not be encoded within "
+                              << MAX_E3_PDU_SIZE << " bytes";
+        ran_function_list.pop_back();
+        encode_result = encode_response();
+    }
 
     if (!encode_result) {
         // The peer-controlled inputs are sanitized above, so a failure here
