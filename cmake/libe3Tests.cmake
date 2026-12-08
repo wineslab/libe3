@@ -64,6 +64,7 @@ set(LIBE3_LINK_MATRIX_TESTS
     dapp_link_closed_posix
     role_aware_connector_posix
     subscription_delete_requires_setup_posix
+    ipc_socket_mode_posix
 )
 set(LIBE3_LINK_MATRIX_INTEGRATION_TESTS
     role_pair_posix

@@ -218,6 +218,13 @@ int listen_on(const SocketSpec& spec, bool nonblocking) {
         std::memcpy(addr.sun_path, spec.path.c_str(), spec.path.size());
         unlink(spec.path.c_str());
         result = bind(fd, reinterpret_cast<struct sockaddr*>(&addr), sizeof(addr));
+        // bind() gives the file the mode of the RAN's umask, and connecting to a Unix socket needs
+        // write permission on it: a dApp of another user (a gNB under sudo, a dApp as the user)
+        // could not connect. The directory is open to every user already, and so are the sockets
+        // of the ZeroMQ link.
+        if (result == 0 && chmod(spec.path.c_str(), 0666) != 0) {
+            result = -1;
+        }
     } else if (where.host.empty()) {
         // Any address, both families: a dual-stack socket, or IPv4 alone where there is no IPv6.
         fd = make_socket(spec, AF_INET6);
