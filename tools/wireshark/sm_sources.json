@@ -1,0 +1,45 @@
+{
+  "_comment": "Where each service model's grammar lives and which E3AP field carries which of its types. The grammars stay in their own repositories; gen_schema.py sm reads them through --root NAME=DIR.",
+  "sms": {
+    "simple": {
+      "root": "libe3", "dir": "examples/sm_simple",
+      "asn": "e3sm_simple.asn", "proto": "e3sm_simple.proto",
+      "carriers": {
+        "ranFunctionData": "Simple-RanFunctionData",
+        "protocolData": "Simple-Indication",
+        "actionData": "Simple-Control",
+        "reportData": "Simple-DAppReport"
+      },
+      "carriers_pb": {
+        "ranFunctionData": "SimpleRanFunctionData",
+        "protocolData": "SimpleIndication",
+        "actionData": "SimpleControl",
+        "reportData": "SimpleDAppReport"
+      }
+    },
+    "spectrum": {
+      "root": "oai", "dir": "openair2/E3AP/service_models/spectrum_sm/MESSAGES/ASN1/V1",
+      "asn": "e3sm_spectrum.asn",
+      "carriers": {
+        "ranFunctionData": "Spectrum-RanFunctionData",
+        "protocolData": "Spectrum-SensingIndication",
+        "actionData": "Spectrum-DAppControlData",
+        "reportData": "Spectrum-DAppReportData",
+        "xAppControlData": "Spectrum-XAppControlData",
+        "controlOutcome": "Spectrum-ApplyOutcomeData"
+      }
+    },
+    "l1_kpm": {
+      "root": "oai", "dir": "openair2/E3AP/service_models/l1_kpm_sm/MESSAGES",
+      "asn": "ASN1/V1/e3sm_l1_kpm.asn", "proto": "PROTO/V1/e3sm_l1_kpm.proto",
+      "carriers": {
+        "ranFunctionData": "L1KPM-RanFunctionData",
+        "protocolData": "L1KPM-Indication"
+      },
+      "carriers_pb": {
+        "ranFunctionData": "L1KPMRanFunctionData",
+        "protocolData": "L1KPMIndication"
+      }
+    }
+  }
+}

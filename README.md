@@ -514,6 +514,7 @@ libe3/
 │       ├── e2sm_dapp*.h*    # E2SM-DAPP codec (C++ and C APIs)
 │       └── ...
 ├── docs/e2sm-dapp/          # E2SM-DAPP specification
+├── tools/wireshark/         # Wireshark dissector for E3 traffic (see tools/wireshark/README.md)
 ├── messages/
 │   ├── asn1/                # ASN.1 definitions
 │   │   └── e2sm_dapp/       # E2SM-DAPP grammar

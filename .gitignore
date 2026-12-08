@@ -86,3 +86,9 @@ __pycache__/
 *.tmp
 *.temp
 *.log
+
+# Wireshark dissector: tables generated from the OAI service-model grammars. Generate them
+# locally; see tools/wireshark/README.md.
+tools/wireshark/schema/sm_spectrum.lua
+tools/wireshark/schema/sm_l1_kpm.lua
+__pycache__/

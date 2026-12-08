@@ -1,0 +1,102 @@
+[
+ {
+  "name": "SetupRequest",
+  "type": "setupRequest",
+  "hex": "082a10959a8fe6ac89dab0181a250a05312e302e30120b766563746f722d646170701a05302e312e33220877696e65736c6162"
+ },
+ {
+  "name": "SetupResponse",
+  "type": "setupResponse",
+  "hex": "082a10959a8fe6ac89dab0182226082a1a05312e302e3020072a0a766563746f722d72616e320d0801120201021a01012202dead"
+ },
+ {
+  "name": "SubscriptionRequest",
+  "type": "subscriptionRequest",
+  "hex": "082a10959a8fe6ac89dab0182a0c080710011a020102283c3064"
+ },
+ {
+  "name": "SubscriptionDelete",
+  "type": "subscriptionDelete",
+  "hex": "082a10959a8fe6ac89dab018320408071001"
+ },
+ {
+  "name": "SubscriptionResponse",
+  "type": "subscriptionResponse",
+  "hex": "082a10959a8fe6ac89dab0183a06082a10072001"
+ },
+ {
+  "name": "IndicationMessage",
+  "type": "indicationMessage",
+  "hex": "082a10959a8fe6ac89dab0184216080710011a100102030405060708090a0b0c0d0e0f10"
+ },
+ {
+  "name": "DAppControlAction",
+  "type": "dAppControlAction",
+  "hex": "082a10959a8fe6ac89dab0184a0a0807100118012202aabb"
+ },
+ {
+  "name": "DAppReport",
+  "type": "dAppReport",
+  "hex": "082a10959a8fe6ac89dab0185209080710011a01cc2009"
+ },
+ {
+  "name": "XAppControlAction",
+  "type": "xAppControlAction",
+  "hex": "082a10959a8fe6ac89dab0185a0a080710011a02eeff2009"
+ },
+ {
+  "name": "ReleaseMessage",
+  "type": "releaseMessage",
+  "hex": "082a10959a8fe6ac89dab01862020807"
+ },
+ {
+  "name": "MessageAck",
+  "type": "messageAck",
+  "hex": "082a10959a8fe6ac89dab0186a04082a1001"
+ },
+ {
+  "name": "ControlResponse",
+  "type": "controlResponse",
+  "hex": "082a10959a8fe6ac89dab0187208082a100718012001"
+ },
+ {
+  "name": "ControlResponseWithOutcome",
+  "type": "controlResponse",
+  "hex": "082a10959a8fe6ac89dab018720c082a1007180120014202cafe"
+ },
+ {
+  "name": "DAppControlActionRequestAck",
+  "type": "dAppControlAction",
+  "hex": "082a10959a8fe6ac89dab0184a0c0807100118012202aabb3001"
+ },
+ {
+  "name": "XAppControlActionRequestAck",
+  "type": "xAppControlAction",
+  "hex": "082a10959a8fe6ac89dab0185a0c080710011a02eeff20092801"
+ },
+ {
+  "name": "SetupResponseRefused",
+  "type": "setupResponse",
+  "hex": "082a10959a8fe6ac89dab0182227082a10012a0a766563746f722d72616e38044213756e737570706f727465642076657273696f6e"
+ },
+ {
+  "name": "SubscriptionResponseRefused",
+  "type": "subscriptionResponse",
+  "hex": "082a10959a8fe6ac89dab0183a28082a100718014806521e756e6b6e6f776e2074656c656d65747279206964656e7469666965722037"
+ },
+ {
+  "name": "SubscriptionResponseGranted",
+  "type": "subscriptionResponse",
+  "hex": "082a10959a8fe6ac89dab0183a12082a100720012a040a020102320038014064"
+ },
+ {
+  "name": "MessageAckRefused",
+  "type": "messageAck",
+  "hex": "082a10959a8fe6ac89dab0186a2c082a1001180822246e6f20737562736372697074696f6e20746f20746869732052414e2066756e6374696f6e"
+ },
+ {
+  "name": "ControlResponseRefused",
+  "type": "controlResponse",
+  "hex": "082a10959a8fe6ac89dab0187232082a100718012001280130083a246e6f20737562736372697074696f6e20746f20746869732052414e2066756e6374696f6e"
+ }
+]

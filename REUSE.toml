@@ -41,3 +41,14 @@ SPDX-License-Identifier = "Apache-2.0"
 path = "messages/asn1/e2sm_dapp/V1/e2sm_dapp-1.0.0.asn"
 SPDX-FileCopyrightText = "Copyright (c) 2026 Northeastern University"
 SPDX-License-Identifier = "Apache-2.0"
+
+# Wireshark dissector: test vectors, reference captures and the service-model manifest are data
+# files, which cannot carry a header. The scripts and the generated Lua tables carry their own.
+[[annotations]]
+path = [
+    "tools/wireshark/vectors/*.json",
+    "tools/wireshark/captures/*.pcap",
+    "tools/wireshark/sm_sources.json",
+]
+SPDX-FileCopyrightText = "Copyright (c) 2026 Northeastern University"
+SPDX-License-Identifier = "Apache-2.0"

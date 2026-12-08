@@ -295,6 +295,10 @@ responses differ: the length of the outcome is sent in 15 bits in libe3 and 16 i
 and `sequenceId` ([#116](https://github.com/wineslab/libe3/issues/116)) and the asn1c versions
 ([#109](https://github.com/wineslab/libe3/issues/109)) are still open.
 
+The Wireshark dissector in `tools/wireshark/` reads libe3's grammar, so it decodes an OCUDU PDU up to the
+fields OCUDU added after an extension marker and skips them, and it does not decode OCUDU's
+`ControlResponse`, for the reasons above.
+
 **An older libe3 refuses the response.** Measured in a Linux container, with libe3 0.4.3 and 0.5.0
 built from this repository: 0.4.3 has no alternative 11, so it refuses 0.5.0's `E3-ControlResponse`
 with `DECODE_FAILED` and reads a control that carries `requestAck` as a control that does not (it

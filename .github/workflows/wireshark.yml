@@ -1,0 +1,60 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Northeastern University
+# SPDX-License-Identifier: Apache-2.0
+
+name: Wireshark dissector
+
+# tools/wireshark/e3ap.lua is checked against independent decoders (asn1tools, the protobuf
+# library) on every link, and its generated schema tables must match the grammars.
+# Runs on macOS: the dissector needs Wireshark built with Lua 5.3 or later, which Homebrew's
+# is and Ubuntu's apt package (Lua 5.2) is not.
+#
+# It starts only for a pull request that changes something the dissector reads, so it is not a
+# required check (a required check that never runs blocks the merge; see docs.yml).
+
+on:
+  pull_request:
+    paths:
+      - "tools/wireshark/**"
+      - "messages/asn1/V1/**"
+      - "messages/proto/V1/**"
+      - "examples/sm_simple/**"
+      - "tests/test_asn1_golden.cpp"
+      - "tests/fixtures/aerial/**"
+      - ".github/workflows/wireshark.yml"
+
+concurrency:
+  group: wireshark-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dissector:
+    name: Wireshark dissector
+    runs-on: macos-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Install Wireshark and protoc
+        run: |
+          brew install wireshark protobuf
+          tshark -v | head -3
+          tshark -v | grep -E "Lua 5\.[3-9]" || { echo "tshark has no Lua 5.3+"; exit 1; }
+
+      - name: Install the Python dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install asn1tools protobuf pyzmq
+
+      - name: Generated tables are up to date
+        env:
+          PYTHON: ${{ runner.temp }}/venv/bin/python
+        run: sh tools/wireshark/tests/check_schema_fresh.sh
+
+      - name: Dissector tests
+        env:
+          PYTHON: ${{ runner.temp }}/venv/bin/python
+        run: sh tools/wireshark/tests/run_tshark_tests.sh
