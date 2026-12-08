@@ -13,7 +13,9 @@
  *       leaves the Service Models of another agent in the process alone;
  *   (4) e3_agent_get_state() returns 6 after e3_agent_stop();
  *   (5) a start() that failed leaves Error, a second start() is refused, and stop() then
- *       start() works, which is the way out the start() documentation names.
+ *       start() works, which is the way out the start() documentation names;
+ *   (6) stop() leaves a RAN with no dApp registrations and no subscriptions: after a
+ *       restart a new dApp gets id 1 and, as the first subscriber, starts the Service Model.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2026 Northeastern University
  * SPDX-License-Identifier: Apache-2.0
@@ -112,6 +114,13 @@ private:
     bool running_ = false;
 };
 
+class CountingSM : public ListedSM {
+public:
+    ErrorCode start() override { ++starts; return ListedSM::start(); }
+    std::atomic<int>* counter() { return &starts; }
+    std::atomic<int> starts{0};
+};
+
 void run_state_sequence(E3LinkLayer link) {
     ensure_ipc_dir();
     const Endpoints ep;
@@ -198,6 +207,52 @@ void run_destructor_leaves_other_sms(E3LinkLayer link) {
     ASSERT_EQ(b.get_available_ran_functions().size(), 1u);
 }
 
+void run_restart_forgets_dapps(E3LinkLayer link) {
+    ensure_ipc_dir();
+    const Endpoints ep;
+    E3Agent ran(make_config(E3Role::RAN, link, ep));
+    ASSERT_EQ(code(ran.register_sm(std::make_unique<ListedSM>())), code(ErrorCode::SUCCESS));
+    ASSERT_EQ(code(ran.start()), code(ErrorCode::SUCCESS));
+    std::this_thread::sleep_for(100ms);
+
+    E3Agent dapp1(make_config(E3Role::DAPP, link, ep));
+    std::atomic<int> answers1{0};
+    dapp1.set_subscription_response_handler([&](const SubscriptionResponse&) { ++answers1; });
+    ASSERT_EQ(code(dapp1.start()), code(ErrorCode::SUCCESS));
+    ASSERT_EQ(code(dapp1.wait_for_setup(5000ms)), code(ErrorCode::SUCCESS));
+    ASSERT_EQ(code(dapp1.subscribe(RF, {1}, {10})), code(ErrorCode::SUCCESS));
+    for (int i = 0; i < 100 && answers1.load() == 0; ++i) std::this_thread::sleep_for(50ms);
+    ASSERT_EQ(answers1.load(), 1);
+    ASSERT_EQ(ran.get_registered_dapps().size(), 1u);
+
+    ran.stop();
+    ASSERT_EQ(ran.get_registered_dapps().size(), 0u);
+
+    auto sm = std::make_unique<CountingSM>();
+    std::atomic<int>* starts = sm->counter();
+    ASSERT_EQ(code(ran.register_sm(std::move(sm))), code(ErrorCode::SUCCESS));
+    ASSERT_EQ(code(ran.start()), code(ErrorCode::SUCCESS));
+    std::this_thread::sleep_for(100ms);
+
+    E3Agent dapp2(make_config(E3Role::DAPP, link, ep));
+    std::atomic<int> answers2{0};
+    dapp2.set_subscription_response_handler([&](const SubscriptionResponse&) { ++answers2; });
+    ASSERT_EQ(code(dapp2.start()), code(ErrorCode::SUCCESS));
+    ASSERT_EQ(code(dapp2.wait_for_setup(5000ms)), code(ErrorCode::SUCCESS));
+    ASSERT_TRUE(dapp2.dapp_id().has_value());
+    ASSERT_EQ(*dapp2.dapp_id(), 1u);
+    ASSERT_EQ(code(dapp2.subscribe(RF, {1}, {10})), code(ErrorCode::SUCCESS));
+    for (int i = 0; i < 100 && answers2.load() == 0; ++i) std::this_thread::sleep_for(50ms);
+    ASSERT_EQ(answers2.load(), 1);
+    for (int i = 0; i < 100 && starts->load() == 0; ++i) std::this_thread::sleep_for(50ms);
+    ASSERT_EQ(starts->load(), 1);
+    ASSERT_EQ(ran.get_registered_dapps().size(), 1u);
+
+    dapp2.stop();
+    dapp1.stop();
+    ran.stop();
+}
+
 void run_failed_start_way_out(E3LinkLayer link) {
     ensure_ipc_dir();
     // The setup endpoint sits in a directory that does not exist yet, so start() cannot bind it.
@@ -266,6 +321,10 @@ TEST(AgentStopState_zmq_destructorLeavesOtherSms) {
     run_destructor_leaves_other_sms(E3LinkLayer::ZMQ);
 }
 
+TEST(AgentStopState_zmq_restartForgetsDapps) {
+    run_restart_forgets_dapps(E3LinkLayer::ZMQ);
+}
+
 TEST(AgentStopState_zmq_stopIsTheWayOutOfAFailedStart) {
     run_failed_start_way_out(E3LinkLayer::ZMQ);
 }
@@ -281,6 +340,10 @@ TEST(AgentStopState_posix_initStopStartWorks) {
 
 TEST(AgentStopState_posix_destructorLeavesOtherSms) {
     run_destructor_leaves_other_sms(E3LinkLayer::POSIX);
+}
+
+TEST(AgentStopState_posix_restartForgetsDapps) {
+    run_restart_forgets_dapps(E3LinkLayer::POSIX);
 }
 
 TEST(AgentStopState_posix_stopIsTheWayOutOfAFailedStart) {

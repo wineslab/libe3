@@ -526,7 +526,13 @@ void E3Interface::stop_locked() {
     for (const uint32_t id : owned) {
         SmRegistry::instance().unregister_sm(id);
     }
-    
+
+    // Registrations and subscriptions must not outlive the Service Models. clear()
+    // calls no Service Model callback; they are already removed.
+    if (subscription_manager_) {
+        subscription_manager_->clear();
+    }
+
     // Dispose connector
     if (connector_) {
         connector_->dispose();
