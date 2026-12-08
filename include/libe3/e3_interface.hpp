@@ -553,6 +553,17 @@ private:
     uint64_t connection_of(uint32_t dapp_id);
 
     /**
+     * @brief Whether a connection already carries a registered dApp
+     *
+     * Used by the setup handler: a second SetupRequest on one connection is refused
+     * with SETUP_ALREADY_COMPLETE. A dApp that was released or removed no longer counts.
+     *
+     * @param peer Token of the connection, 0 if the connector cannot tell its peers apart (then false)
+     * @return true if a dApp registered from this connection is still registered
+     */
+    bool connection_has_registered_dapp(uint64_t peer);
+
+    /**
      * @brief Decide whether a message that names a dApp may be acted on
      *
      * A dApp is bound to the connection of its setup request. A message that names it
@@ -593,6 +604,18 @@ private:
      *                   not correlate setup replies by ID).
      */
     void send_negative_setup_reply(uint32_t request_id);
+
+    /**
+     * @brief Answer a SetupRequest that came on a connection that already holds a registered dApp
+     *
+     * On a socket link only the first PDU of a connection is read as the setup request,
+     * so a later one reaches the inbound loop. The negative SetupResponse, with the cause
+     * SETUP_ALREADY_COMPLETE, goes back on that connection and to no other.
+     *
+     * @param request_id Message ID of the request, echoed unless it is out of range
+     * @param peer Token of the connection the request came on
+     */
+    void refuse_repeated_setup(uint32_t request_id, uint64_t peer);
 
     // dApp-role handlers
     void handle_setup_response(const SetupResponse& response);

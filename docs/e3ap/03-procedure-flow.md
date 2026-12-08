@@ -87,12 +87,20 @@ resourceExhausted when it has no free dApp identifier, protocolError when the me
 is not a SETUP REQUEST message, and unsupportedProtocolVersion when it refuses the
 version string.
 
+The E3 Agent shall refuse a SETUP REQUEST message that arrives on an association that
+already holds a registered dApp. It answers "negative" with the cause setupAlreadyComplete
+and registers no second dApp. The dApp that is registered keeps its identifier. An E3 Agent
+can make this check only where its connector tells associations apart. A connection of the
+POSIX and the io_uring link is an association, and so is the connection of a ZeroMQ REQ
+socket to the setup socket.
+
 A dApp that receives a negative response has no session. It shall not send other
-messages.
+messages. A dApp that gets setupAlreadyComplete already has a session from its first
+request.
 
 ### Abnormal conditions
 
-* The dApp gets no response. It shall send the request again. The E3 Agent has no memory of the first attempt, so each attempt that reaches it registers a new dApp. A late response to an earlier attempt leaves one identifier registered with no owner. The E3 Agent frees it only when a RELEASE message names it.
+* The dApp gets no response. It shall send the request again. On a new association the E3 Agent has no memory of the first attempt, so each attempt that reaches it registers a new dApp. A late response to an earlier attempt leaves one identifier registered with no owner. The E3 Agent frees it only when a RELEASE message names it. A request that is sent again on the same association is refused with setupAlreadyComplete, where the E3 Agent can tell the association.
 * The E3 Agent receives a version string that it does not support. It may answer with "negative". An implementation that does not check the version answers "positive".
 * The message identifier of the request is 0. The E3 Agent shall put a new message identifier in `requestId`, because 0 is not a valid value.
 

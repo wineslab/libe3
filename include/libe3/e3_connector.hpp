@@ -236,7 +236,8 @@ public:
      * same peer's later bytes, so a RAN can tie a dApp to its connection at setup.
      *
      * @return The peer's token, or 0 for a connector that cannot tell its peers
-     *         apart (the default, and ZeroMQ)
+     *         apart (the default). ZeroMQ names the connection of a setup request,
+     *         not the peer of later bytes: last_peer_token() stays 0 there.
      */
     virtual uint64_t last_setup_peer_token() const { return 0; }
 

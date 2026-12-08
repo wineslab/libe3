@@ -40,6 +40,39 @@ void set_linger0(void* socket) {
     int linger = 0;
     zmq_setsockopt(socket, ZMQ_LINGER, &linger, sizeof(linger));
 }
+
+/// A token for a routing id: its bytes when they fit, a hash of them otherwise. Never 0.
+uint64_t token_of_routing_id(const std::vector<uint8_t>& id) {
+    uint64_t token = 0;
+    if (id.size() <= sizeof(token)) {
+        for (uint8_t byte : id) {
+            token = (token << 8) | byte;
+        }
+    } else {
+        token = 1469598103934665603ULL;  // FNV-1a
+        for (uint8_t byte : id) {
+            token = (token ^ byte) * 1099511628211ULL;
+        }
+    }
+    return token == 0 ? 1 : token;
+}
+
+/// Read one frame of a multipart message; false on timeout or error (errno says which).
+bool recv_frame(void* socket, std::vector<uint8_t>& frame, bool& more) {
+    zmq_msg_t msg;
+    zmq_msg_init(&msg);
+    if (zmq_msg_recv(&msg, socket, 0) < 0) {
+        const int saved = errno;
+        zmq_msg_close(&msg);
+        errno = saved;
+        return false;
+    }
+    const auto* data = static_cast<const uint8_t*>(zmq_msg_data(&msg));
+    frame.assign(data, data + zmq_msg_size(&msg));
+    more = zmq_msg_more(&msg) != 0;
+    zmq_msg_close(&msg);
+    return true;
+}
 }
 
 ZmqE3Connector::ZmqE3Connector(
@@ -126,8 +159,9 @@ ErrorCode ZmqE3Connector::setup_initial_connection() {
         }
     }
     
-    // Create REP socket for setup
-    setup_socket_ = zmq_socket(context_, ZMQ_REP);
+    // Create the setup socket: a ROUTER, which a REQ peer talks to as it would to a REP and which
+    // names the connection of each request
+    setup_socket_ = zmq_socket(context_, ZMQ_ROUTER);
     if (!setup_socket_) {
         E3_LOG_ERROR(LOG_TAG) << "Failed to create setup socket: " << zmq_strerror(errno);
         return ErrorCode::CONNECTION_FAILED;
@@ -159,22 +193,34 @@ int ZmqE3Connector::recv_setup_request(std::vector<uint8_t>& buffer) {
     if (!setup_socket_) {
         return static_cast<int>(ErrorCode::NOT_CONNECTED);
     }
-    
-    buffer.resize(DEFAULT_BUFFER_SIZE);
-    int ret = zmq_recv(setup_socket_, buffer.data(), buffer.size(), 0);
-    if (ret < 0) {
-        if (errno == EAGAIN) {
-            // Timeout - return 0 to indicate no data (allows shutdown check)
-            return 0;
+
+    // [routing id][delimiter, from a REQ peer][payload]: the payload is the last frame.
+    std::vector<std::vector<uint8_t>> frames;
+    bool more = true;
+    while (more) {
+        std::vector<uint8_t> frame;
+        if (!recv_frame(setup_socket_, frame, more)) {
+            if (errno == EAGAIN && frames.empty()) {
+                // Timeout - return 0 to indicate no data (allows shutdown check)
+                return 0;
+            }
+            E3_LOG_ERROR(LOG_TAG) << "Failed to receive setup request: " << zmq_strerror(errno);
+            reset_setup_socket();
+            return static_cast<int>(ErrorCode::TRANSPORT_ERROR);
         }
-        E3_LOG_ERROR(LOG_TAG) << "Failed to receive setup request: " << zmq_strerror(errno);
-        reset_setup_socket();
-        return static_cast<int>(ErrorCode::TRANSPORT_ERROR);
+        frames.push_back(std::move(frame));
     }
-    
-    buffer.resize(static_cast<size_t>(ret));
-    E3_LOG_DEBUG(LOG_TAG) << "Received setup request: " << ret << " bytes";
-    return ret;
+    if (frames.size() < 2) {
+        E3_LOG_WARN(LOG_TAG) << "Dropping a setup message that has no payload frame";
+        return 0;
+    }
+
+    buffer = std::move(frames.back());
+    frames.pop_back();
+    setup_peer_token_.store(token_of_routing_id(frames.front()));
+    setup_route_ = std::move(frames);
+    E3_LOG_DEBUG(LOG_TAG) << "Received setup request: " << buffer.size() << " bytes";
+    return static_cast<int>(buffer.size());
 }
 
 ErrorCode ZmqE3Connector::send_response(const std::vector<uint8_t>& data) {
@@ -182,7 +228,21 @@ ErrorCode ZmqE3Connector::send_response(const std::vector<uint8_t>& data) {
         return ErrorCode::NOT_CONNECTED;
     }
     
-    int ret = zmq_send(setup_socket_, data.data(), data.size(), 0);
+    if (setup_route_.empty()) {
+        E3_LOG_ERROR(LOG_TAG) << "No setup request to answer";
+        return ErrorCode::NOT_CONNECTED;
+    }
+
+    // The reply goes back with the frames the request came with, so it reaches that connection.
+    int ret = 0;
+    for (const auto& frame : setup_route_) {
+        ret = zmq_send(setup_socket_, frame.data(), frame.size(), ZMQ_SNDMORE);
+        if (ret < 0) break;
+    }
+    setup_route_.clear();
+    if (ret >= 0) {
+        ret = zmq_send(setup_socket_, data.data(), data.size(), 0);
+    }
     if (ret < 0) {
         E3_LOG_ERROR(LOG_TAG) << "Failed to send response: " << zmq_strerror(errno);
         reset_setup_socket();
@@ -593,6 +653,7 @@ void ZmqE3Connector::setup_ipc_permissions(const std::string& endpoint) {
 
 bool ZmqE3Connector::reset_setup_socket() {
     E3_LOG_WARN(LOG_TAG) << "Resetting setup socket after error";
+    setup_route_.clear();
 
     if (setup_socket_) {
         zmq_close(setup_socket_);
@@ -604,7 +665,7 @@ bool ZmqE3Connector::reset_setup_socket() {
         return false;
     }
 
-    setup_socket_ = zmq_socket(context_, ZMQ_REP);
+    setup_socket_ = zmq_socket(context_, ZMQ_ROUTER);
     if (!setup_socket_) {
         E3_LOG_ERROR(LOG_TAG) << "Failed to recreate setup socket: " << zmq_strerror(errno);
         return false;

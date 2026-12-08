@@ -20,6 +20,7 @@
 #include <cstring>
 #include <signal.h>
 #include <string>
+#include <tuple>
 
 #ifdef __linux__
 #include <pthread.h>
@@ -798,6 +799,19 @@ void E3Interface::inbound_loop_ran() {
                 break;
             }
 
+            case PduType::SETUP_REQUEST: {
+                // A socket link reads only the first PDU of a connection as the setup request.
+                const uint64_t peer = connector_->last_peer_token();
+                if (connection_has_registered_dapp(peer)) {
+                    refuse_repeated_setup(pdu.message_id, peer);
+                    break;
+                }
+                E3_LOG_WARN(LOG_TAG) << "Received unexpected PDU type: "
+                                     << pdu_type_to_string(pdu.type);
+                latrec_tstamp(seq, LATREC_DROP, 0, LATREC_DROP_NO_HANDLER);
+                break;
+            }
+
             default:
                 E3_LOG_WARN(LOG_TAG) << "Received unexpected PDU type: "
                                      << pdu_type_to_string(pdu.type);
@@ -1060,14 +1074,28 @@ void E3Interface::handle_setup_request(const SetupRequest& request, uint32_t req
     std::optional<Cause> refusal_cause;
     std::optional<std::string> refusal_detail;
     
+    // A second setup on one association is refused and registers no second dApp. A connector that
+    // cannot tell its peers apart (token 0) has no association to compare with.
+    const uint64_t setup_peer = connector_->last_setup_peer_token();
+    const bool already_set_up = connection_has_registered_dapp(setup_peer);
+
     // Register the dApp
-    auto [result, dapp_id] = subscription_manager_->register_dapp();
+    ErrorCode result = ErrorCode::SUCCESS;
+    uint32_t dapp_id = 0;
+    if (!already_set_up) {
+        std::tie(result, dapp_id) = subscription_manager_->register_dapp();
+    }
     assigned_dapp_id = dapp_id;
     
-    if (result == ErrorCode::SUCCESS) {
+    if (already_set_up) {
+        E3_LOG_WARN(LOG_TAG) << "Refusing a second setup request from dApp '" << request.dapp_name
+                             << "' on a connection that has a registered dApp";
+        refusal_cause = Cause::SETUP_ALREADY_COMPLETE;
+        refusal_detail = "setup is already complete on this connection";
+    } else if (result == ErrorCode::SUCCESS) {
         response_code = ResponseCode::POSITIVE;
         // The connection that sent the request is the dApp's, from now on.
-        bind_dapp_to_connection(assigned_dapp_id, connector_->last_setup_peer_token());
+        bind_dapp_to_connection(assigned_dapp_id, setup_peer);
         E3_LOG_INFO(LOG_TAG) << "dApp '" << request.dapp_name << "' registered with assigned ID " << assigned_dapp_id;
         notify_dapp_status_changed();
     } else {
@@ -1197,6 +1225,31 @@ void E3Interface::send_negative_setup_reply(uint32_t request_id) {
                              << request_id << "; error=" << error_code_to_string(send_result);
     }
     latrec_tstamp(request_id, LATREC_SETUP_DONE, 0, 0 /* rejected */);
+}
+
+void E3Interface::refuse_repeated_setup(uint32_t request_id, uint64_t peer) {
+    request_id = sanitize_request_message_id(request_id);
+    E3_LOG_WARN(LOG_TAG) << "Refusing a second setup request on a connection that has a registered dApp";
+    auto encode_result = encoder_->encode_setup_response(
+        generate_message_id(),
+        request_id,
+        ResponseCode::NEGATIVE,
+        config_.e3ap_version,
+        std::nullopt,  // no dApp identifier assigned
+        name_or_unknown(config_.ran_identifier),
+        std::nullopt,  // no RAN functions advertised
+        Cause::SETUP_ALREADY_COMPLETE,
+        std::string("setup is already complete on this connection")
+    );
+    if (!encode_result) {
+        E3_LOG_ERROR(LOG_TAG) << "Failed to encode the refusal of a second setup request";
+        return;
+    }
+    const ErrorCode sent = connector_->send_to(peer, encode_result->buffer, PduClass::PROCEDURE);
+    if (sent != ErrorCode::SUCCESS) {
+        E3_LOG_WARN(LOG_TAG) << "Failed to send the refusal of a second setup request: "
+                             << error_code_to_string(sent);
+    }
 }
 
 void E3Interface::handle_subscription_request(const SubscriptionRequest& request, uint32_t request_message_id) {
@@ -1531,6 +1584,29 @@ void E3Interface::bind_dapp_to_connection(uint32_t dapp_id, uint64_t peer) {
     }
     peer_bindings_.owner[dapp_id] = {peer, *generation};
     peer_bindings_.by_peer[peer][dapp_id] = *generation;
+}
+
+bool E3Interface::connection_has_registered_dapp(uint64_t peer) {
+    if (peer == 0) {
+        return false;  // a connector that cannot tell its peers apart
+    }
+    std::vector<std::pair<uint32_t, uint64_t>> bound;  // dApp id, generation
+    {
+        std::lock_guard<std::mutex> lock(bindings_mu_);
+        const auto dapps = peer_bindings_.by_peer.find(peer);
+        if (dapps == peer_bindings_.by_peer.end()) {
+            return false;
+        }
+        bound.assign(dapps->second.begin(), dapps->second.end());
+    }
+    // Outside bindings_mu_, as admit_dapp_message() does: the subscription manager has its own lock.
+    for (const auto& [dapp_id, generation] : bound) {
+        const auto current = subscription_manager_->dapp_generation(dapp_id);
+        if (current && *current == generation) {
+            return true;
+        }
+    }
+    return false;
 }
 
 uint64_t E3Interface::connection_of(uint32_t dapp_id) {

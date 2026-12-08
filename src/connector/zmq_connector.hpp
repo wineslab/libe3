@@ -11,6 +11,7 @@
 
 #include "libe3/e3_connector.hpp"
 #include <atomic>
+#include <vector>
 #include <memory>
 
 namespace libe3 {
@@ -51,6 +52,7 @@ public:
     ErrorCode setup_initial_connection() override;
     int recv_setup_request(std::vector<uint8_t>& buffer) override;
     ErrorCode send_response(const std::vector<uint8_t>& data) override;
+    uint64_t last_setup_peer_token() const override { return setup_peer_token_.load(); }
     ErrorCode setup_inbound_connection() override;
     int receive(std::vector<uint8_t>& buffer) override;
     ErrorCode setup_outbound_connection() override;
@@ -87,6 +89,11 @@ private:
     
     void* context_{nullptr};
     void* setup_socket_{nullptr};
+    // RAN role: the setup socket is a ROUTER, so every request arrives with the routing id of its
+    // connection. The frames that came before the payload (that id and the delimiter a REQ peer
+    // sends) are kept for the reply, and the id is the token of the connection.
+    std::vector<std::vector<uint8_t>> setup_route_;
+    std::atomic<uint64_t> setup_peer_token_{0};
     void* inbound_socket_{nullptr};
     void* outbound_socket_{nullptr};
     // dApp role: PAIR socket fed by zmq_socket_monitor on inbound_socket_.

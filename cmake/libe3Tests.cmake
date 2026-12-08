@@ -45,6 +45,7 @@ set(LIBE3_ZMQ_ONLY_TESTS
     dapp_setup_retry_zmq
     e2e_report_path
     role_aware_connector_zmq
+    setup_already_complete_zmq
     setup_bad_request
 )
 
@@ -65,6 +66,7 @@ set(LIBE3_LINK_MATRIX_TESTS
     role_aware_connector_posix
     subscription_delete_requires_setup_posix
     ipc_socket_mode_posix
+    setup_already_complete
 )
 set(LIBE3_LINK_MATRIX_INTEGRATION_TESTS
     role_pair_posix
