@@ -1301,10 +1301,15 @@ void E3Interface::handle_subscription_delete(const SubscriptionDelete& del, uint
     ResponseCode response_code = ResponseCode::NEGATIVE;
     std::optional<Cause> refusal_cause;
     
-    ErrorCode result = subscription_manager_->remove_subscription_by_id(
-        del.dapp_identifier,
-        del.subscription_id
-    );
+    // A dApp that has not completed setup is refused as the subscription and control handlers do;
+    // remove_subscription_by_id() only says whether the subscription exists.
+    ErrorCode result = ErrorCode::DAPP_NOT_REGISTERED;
+    if (subscription_manager_->is_dapp_registered(del.dapp_identifier)) {
+        result = subscription_manager_->remove_subscription_by_id(
+            del.dapp_identifier,
+            del.subscription_id
+        );
+    }
     
     if (result == ErrorCode::SUCCESS) {
         response_code = ResponseCode::POSITIVE;
