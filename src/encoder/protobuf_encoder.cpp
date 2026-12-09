@@ -9,6 +9,8 @@
 #include "protobuf_encoder.hpp"
 
 #include "e3ap-1.0.0.pb.h"
+#include "libe3/logger.hpp"
+#include "pdu_limit.hpp"
 
 #include <string>
 #include <vector>
@@ -388,6 +390,9 @@ EncodeResult<EncodedMessage> ProtobufE3Encoder::encode(const Pdu& pdu) {
     if (!proto.SerializeToString(&serialized)) {
         return tl::unexpected(ErrorCode::ENCODE_FAILED);
     }
+    if (!within_pdu_limit(serialized.size(), "ProtobufEnc", "encode")) {
+        return tl::unexpected(ErrorCode::ENCODE_FAILED);
+    }
     return EncodedMessage{std::vector<uint8_t>(serialized.begin(), serialized.end()),
                           EncodingFormat::PROTOBUF};
 }
@@ -398,6 +403,9 @@ EncodeResult<Pdu> ProtobufE3Encoder::decode(const EncodedMessage& encoded) {
 
 EncodeResult<Pdu> ProtobufE3Encoder::decode(const uint8_t* data, size_t size) {
     if (data == nullptr && size != 0) {
+        return tl::unexpected(ErrorCode::DECODE_FAILED);
+    }
+    if (!within_pdu_limit(size, "ProtobufEnc", "decode")) {
         return tl::unexpected(ErrorCode::DECODE_FAILED);
     }
     pb::E3Pdu proto;

@@ -111,7 +111,8 @@ in the connectors.
 | A POSIX E3 Agent binds a dApp identifier to the connection of the setup request it answered, and drops a later message that names it on another connection | `E3Interface::bind_dapp_to_connection`, `admit_dapp_message`, `last_setup_peer_token` |
 | A POSIX E3 Agent sends each PDU on the connection of the dApp it names, and a PDU for a dApp it cannot tie to a connection to every connection | `E3Interface::outbound_loop_ran` (`target_dapp_of`), `PosixE3Connector::send_to`, `UringE3Connector::send_to` |
 | A dApp that lost the E3 Agent registers again every `reconnect_interval_ms` (default 1000, 0 is off), with a new identifier and no subscriptions. `release()` and `stop()` end it | `e3_interface.cpp:1489-1538` |
-| An E3-PDU is at most 262144 octets (`MAX_E3_PDU_SIZE`); the ASN.1 encoder grows its output to the size of the PDU and refuses one above it | `include/libe3/types.hpp`, `collect_encoded_bytes` in `src/encoder/asn1_encoder.cpp` |
+| An E3-PDU is at most 262144 octets (`MAX_E3_PDU_SIZE`) in ASN.1, JSON and Protobuf. The ASN.1 encoder grows its output to the size of the PDU; each encoder refuses a longer PDU on encode and on decode, with a log line that names the limit | `include/libe3/types.hpp`, `collect_encoded_bytes` in `src/encoder/asn1_encoder.cpp`, `within_pdu_limit` in `src/encoder/pdu_limit.hpp` |
+| A ZeroMQ message above 262144 octets reaches the encoder and is refused there, the connection stays; libzmq cuts the connection of a peer that sends more than 1 MiB. A ZeroMQ send above the limit fails with `INVALID_PARAM` | `MESSAGE_GUARD`, `fits_pdu_limit` in `src/connector/zmq_connector.cpp` |
 | An empty RAN function list is omitted | `src/encoder/asn1_encoder.cpp:316` |
 | A zero timestamp is left out in APER and Protobuf | `asn1_encoder.cpp:234-244` |
 | JSON: flat object, payloads nested, `data` wrapper refused | `src/encoder/json_encoder.cpp:171-184`, `624-734`, `781` |

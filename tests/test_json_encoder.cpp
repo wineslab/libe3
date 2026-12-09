@@ -941,6 +941,55 @@ TEST(JsonEncoder_reject_pascal_case_pdu_type) {
     ASSERT_FALSE(result.has_value());
 }
 
+static std::unique_ptr<E3Encoder> make_encoder() { return create_encoder(EncodingFormat::JSON); }
+
+// The limit of an encoded PDU is MAX_E3_PDU_SIZE for every encoding, as it is for ASN.1: a PDU above
+// it is refused on encode, and bytes above it are refused on decode before they are parsed.
+static EncodeResult<EncodedMessage> setup_response_with_functions(size_t count) {
+    std::vector<RanFunctionDef> functions;
+    for (uint32_t id = 1; id <= count; ++id) {
+        RanFunctionDef def;
+        def.ran_function_identifier = id;
+        def.telemetry_identifier_list = {1};
+        def.control_identifier_list = {1};
+        // A JSON object of MAX_PROTOCOL_DATA_SIZE octets: the JSON encoding carries the data as JSON.
+        const std::string text = "{\"p\":\"" + std::string(MAX_PROTOCOL_DATA_SIZE - 8, 'a') + "\"}";
+        def.ran_function_data.assign(text.begin(), text.end());
+        functions.push_back(def);
+    }
+    return make_encoder()->encode_setup_response(9, 7, ResponseCode::POSITIVE, std::string("1.0.0"), 3u, "ran",
+                                                 functions);
+}
+
+TEST(JsonEncoder_encode_refuses_a_pdu_above_the_limit) {
+    ASSERT_TRUE(setup_response_with_functions(1).has_value());
+    auto too_long = setup_response_with_functions(8);
+    ASSERT_FALSE(too_long.has_value());
+    ASSERT_EQ(static_cast<int>(too_long.error()), static_cast<int>(ErrorCode::ENCODE_FAILED));
+}
+
+TEST(JsonEncoder_decode_refuses_bytes_above_the_limit_without_parsing_them) {
+    std::vector<uint8_t> bytes(MAX_E3_PDU_SIZE + 1, ' ');
+    auto result = make_encoder()->decode(bytes.data(), bytes.size());
+    ASSERT_FALSE(result.has_value());
+    ASSERT_EQ(static_cast<int>(result.error()), static_cast<int>(ErrorCode::DECODE_FAILED));
+}
+
+// A JSON message longer than 60000 octets was cut by the ZeroMQ link (issue #175). White space after
+// the value is valid JSON, so padding a small message makes one of any size that decodes.
+TEST(JsonEncoder_decode_takes_a_message_longer_than_60000_octets_up_to_the_limit) {
+    auto small = setup_response_with_functions(1);
+    ASSERT_TRUE(small.has_value());
+    for (size_t size : {size_t{100000}, MAX_E3_PDU_SIZE}) {
+        std::vector<uint8_t> padded = small->buffer;
+        ASSERT_TRUE(padded.size() < size);
+        padded.resize(size, ' ');
+        auto decoded = make_encoder()->decode(padded.data(), padded.size());
+        ASSERT_TRUE(decoded.has_value());
+        ASSERT_TRUE(decoded->type == PduType::SETUP_RESPONSE);
+    }
+}
+
 int main() {
     return RUN_ALL_TESTS();
 }

@@ -41,10 +41,13 @@ void set_linger0(void* socket) {
     zmq_setsockopt(socket, ZMQ_LINGER, &linger, sizeof(linger));
 }
 
-/// libzmq drops a message longer than the PDU limit before it is buffered, so a peer cannot make
-/// this side hold more.
+/// A message longer than MAX_E3_PDU_SIZE reaches the encoder, which refuses it and names the
+/// limit in the log. libzmq cuts the connection of a peer that sends more than this guard,
+/// which is the one case with no log line, and keeps a peer from making this side buffer more.
+constexpr int64_t MESSAGE_GUARD = 4 * static_cast<int64_t>(MAX_E3_PDU_SIZE);
+
 void limit_message_size(void* socket) {
-    const int64_t limit = static_cast<int64_t>(MAX_E3_PDU_SIZE);
+    const int64_t limit = MESSAGE_GUARD;
     zmq_setsockopt(socket, ZMQ_MAXMSGSIZE, &limit, sizeof(limit));
 }
 
@@ -64,6 +67,14 @@ int receive_message(void* socket, std::vector<uint8_t>& buffer) {
     buffer.assign(data, data + zmq_msg_size(&msg));
     zmq_msg_close(&msg);
     return n;
+}
+
+/// Whether a PDU of @p size may be sent; a log line says why not.
+bool fits_pdu_limit(size_t size) {
+    if (size <= MAX_E3_PDU_SIZE) return true;
+    E3_LOG_ERROR(LOG_TAG) << "PDU of " << size << " bytes cannot be sent: the limit is " << MAX_E3_PDU_SIZE
+                          << " bytes";
+    return false;
 }
 
 /// A token for a routing id: its bytes when they fit, a hash of them otherwise. Never 0.
@@ -258,6 +269,9 @@ ErrorCode ZmqE3Connector::send_response(const std::vector<uint8_t>& data) {
         E3_LOG_ERROR(LOG_TAG) << "No setup request to answer";
         return ErrorCode::NOT_CONNECTED;
     }
+    if (!fits_pdu_limit(data.size())) {
+        return ErrorCode::INVALID_PARAM;
+    }
 
     // The reply goes back with the frames the request came with, so it reaches that connection.
     int ret = 0;
@@ -377,6 +391,9 @@ ErrorCode ZmqE3Connector::send(const std::vector<uint8_t>& data) {
     if (!outbound_socket_) {
         return ErrorCode::NOT_CONNECTED;
     }
+    if (!fits_pdu_limit(data.size())) {
+        return ErrorCode::INVALID_PARAM;
+    }
     
     int ret = zmq_send(outbound_socket_, data.data(), data.size(), 0);
     if (ret < 0) {
@@ -461,6 +478,7 @@ ErrorCode ZmqE3Connector::open_setup_req_socket() {
 
 ErrorCode ZmqE3Connector::send_setup_request_client(const std::vector<uint8_t>& data) {
     if (!setup_socket_) return ErrorCode::NOT_CONNECTED;
+    if (!fits_pdu_limit(data.size())) return ErrorCode::INVALID_PARAM;
     // A REQ socket still awaiting a reply refuses a second send, so every attempt gets a fresh one.
     ErrorCode rc = open_setup_req_socket();
     if (rc != ErrorCode::SUCCESS) return rc;

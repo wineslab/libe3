@@ -345,9 +345,9 @@ Table: Size limits
 | Version | 1 to 32 octets | APER |
 | Telemetry list, control list | 0 to 256 entries | APER |
 | RAN function list | 0 to 64 entries | APER |
-| Encoded E3-PDU | at most 262144 octets, on every encoding | the encoder |
+| Encoded E3-PDU | at most 262144 octets, in ASN.1, JSON and Protobuf; an encoder refuses a longer PDU on encode and on decode | the encoder |
 | E3-PDU on POSIX | 1 to 262144 octets, on every transport and in both directions | the receiver |
-| E3-PDU on ZeroMQ | at most 262144 octets; a longer message is dropped by the socket | the receiver |
+| E3-PDU on ZeroMQ | at most 262144 octets; a longer message is refused by the encoder, and a message of more than 1 MiB makes the socket close the connection | the receiver |
 
 ## Abstract syntax
 

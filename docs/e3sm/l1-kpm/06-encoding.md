@@ -209,7 +209,7 @@ Table: Size limits of the service model IEs
 | INDICATION DATA IE in APER | 1 to 32768 octets | `protocolData`, clause 8.6 of [1] |
 | CONTROL DATA IE in APER | 1 to 32768 octets | `actionData`, clause 8.6 of [1] |
 | RAN FUNCTION DATA IE in APER | 1 to 262144 octets | `ranFunctionData`, clause 8.6 of [1] |
-| E3AP message in JSON, with the nested IE | 60000 octets on reception | clause 8.6 of [1] |
+| E3AP message in JSON, with the nested IE | 262144 octets, the limit of every E3AP encoding in libe3 | libe3 `MAX_E3_PDU_SIZE` |
 | Entries of `cells` | 16 | `maxL1KPMCells` |
 | Entries of `ues` of a cell | 64 | `maxL1KPMUesPerCell` |
 | Stream descriptors | 128 | `maxL1KPMStreams` |

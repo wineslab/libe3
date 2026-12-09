@@ -8,6 +8,7 @@
 
 #include "json_encoder.hpp"
 #include "libe3/logger.hpp"
+#include "pdu_limit.hpp"
 #include <iomanip>
 #include <optional>
 #include <sstream>
@@ -733,6 +734,10 @@ EncodeResult<EncodedMessage> JsonE3Encoder::encode(const Pdu& pdu) {
             json_str += "\":" + raw + "}";
         }
 
+        if (!within_pdu_limit(json_str.size(), LOG_TAG, "encode")) {
+            return tl::unexpected(ErrorCode::ENCODE_FAILED);
+        }
+
         EncodedMessage msg;
         msg.buffer.assign(json_str.begin(), json_str.end());
         msg.format = EncodingFormat::JSON;
@@ -755,6 +760,9 @@ EncodeResult<Pdu> JsonE3Encoder::decode(const EncodedMessage& encoded) {
 EncodeResult<Pdu> JsonE3Encoder::decode(const uint8_t* data, size_t size) {
     if (data == nullptr || size == 0) {
         E3_LOG_ERROR(LOG_TAG) << "Cannot decode empty data";
+        return tl::unexpected(ErrorCode::DECODE_FAILED);
+    }
+    if (!within_pdu_limit(size, LOG_TAG, "decode")) {
         return tl::unexpected(ErrorCode::DECODE_FAILED);
     }
     

@@ -628,6 +628,14 @@ TEST(Asn1Size_smallPduDoesNotCarryAFixedBuffer) {
     ASSERT_TRUE(encoded->buffer.capacity() < size_t{4096});
 }
 
+// Bytes above the limit are refused before they are parsed, as in the other encodings.
+TEST(Asn1Size_decodeRefusesBytesAboveTheLimit) {
+    std::vector<uint8_t> bytes(MAX_E3_PDU_SIZE + 1, 0);
+    auto result = make_encoder()->decode(bytes.data(), bytes.size());
+    ASSERT_FALSE(result.has_value());
+    ASSERT_EQ(static_cast<int>(result.error()), static_cast<int>(ErrorCode::DECODE_FAILED));
+}
+
 int main() {
     return RUN_ALL_TESTS();
 }

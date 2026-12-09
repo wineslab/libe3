@@ -10,6 +10,7 @@
 
 #include "asn1_encoder.hpp"
 #include "libe3/logger.hpp"
+#include "pdu_limit.hpp"
 
 // ASN.1 generated headers
 extern "C" {
@@ -211,6 +212,9 @@ EncodeResult<Pdu> Asn1E3Encoder::decode(const EncodedMessage& encoded) {
 EncodeResult<Pdu> Asn1E3Encoder::decode(const uint8_t* data, size_t size) {
     if (!data || size == 0) {
         return tl::unexpected(ErrorCode::INVALID_PARAM);
+    }
+    if (!within_pdu_limit(size, LOG_TAG, "decode")) {
+        return tl::unexpected(ErrorCode::DECODE_FAILED);
     }
     
     // Decode ASN.1 buffer
