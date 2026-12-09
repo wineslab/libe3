@@ -1,0 +1,276 @@
+/**
+ * @file test_message_dropped.cpp
+ * @brief The application is told when a message is dropped for being too long.
+ *
+ * Before, a message above MAX_E3_PDU_SIZE (262144 octets) was dropped with a log line, or on
+ * POSIX and io_uring with the connection of the peer that sent it, and the program that
+ * embeds libe3 had nothing to react to. E3Agent::set_message_dropped_handler reports each one.
+ *
+ * Verified against a raw peer, so that the message is one libe3 itself would never send:
+ *   - ZeroMQ: a raw REP + PUB pair stands in for the RAN and publishes 300000 octets. The dApp is
+ *     told once per message, with the size and the limit, and the next ordinary message still
+ *     arrives, so the link is not cut.
+ *   - POSIX and io_uring over TCP: a raw client announces a 300000-octet PDU in the length prefix
+ *     to a RAN. The RAN is told, with the announced size, and closes the connection.
+ *
+ * SPDX-FileCopyrightText: Copyright (c) 2026 Northeastern University
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include "test_framework.hpp"
+#include "link_under_test.hpp"
+#include "libe3/libe3.hpp"
+#include "libe3/e3_agent.hpp"
+#include "libe3/e3_encoder.hpp"
+#include "libe3/types.hpp"
+
+#if LIBE3_HAS_ZMQ
+#include <zmq.h>
+#endif
+
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <unistd.h>
+
+#include <atomic>
+#include <chrono>
+#include <condition_variable>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
+#include <memory>
+#include <mutex>
+#include <sstream>
+#include <string>
+#include <thread>
+#include <vector>
+
+using namespace libe3;
+using namespace std::chrono_literals;
+
+namespace {
+
+constexpr size_t TOO_LONG = 300000;   // above MAX_E3_PDU_SIZE, below the ZeroMQ guard
+
+std::atomic<int> g_seq{0};
+
+EncodingFormat pick_encoding() {
+#if defined(LIBE3_ENABLE_ASN1)
+    return EncodingFormat::ASN1;
+#else
+    return EncodingFormat::JSON;
+#endif
+}
+
+/// Records dropped-message callbacks and lets the test wait for them.
+struct DroppedLog {
+    std::mutex mu;
+    std::condition_variable cv;
+    std::vector<DroppedMessage> entries;
+
+    void record(const DroppedMessage& dropped) {
+        std::lock_guard<std::mutex> lk(mu);
+        entries.push_back(dropped);
+        cv.notify_all();
+    }
+    bool wait_for(size_t n, std::chrono::milliseconds timeout) {
+        std::unique_lock<std::mutex> lk(mu);
+        return cv.wait_for(lk, timeout, [&] { return entries.size() >= n; });
+    }
+};
+
+#if LIBE3_HAS_ZMQ
+std::string unique_ipc(const char* tag) {
+    std::ostringstream oss;
+    oss << "ipc:///tmp/dapps/dropped_test_" << getpid() << "_" << g_seq.fetch_add(1) << "_" << tag;
+    return oss.str();
+}
+
+/// A raw ZMQ REP + PUB pair standing in for the RAN: answers one setup request with `assigned_id`,
+/// and publishes whatever bytes the test gives it.
+struct RawRan {
+    void* ctx = nullptr;
+    void* rep = nullptr;
+    void* pub = nullptr;
+    std::thread setup_thread;
+    std::unique_ptr<E3Encoder> encoder;
+
+    RawRan(const std::string& setup, const std::string& publisher, EncodingFormat enc, uint32_t assigned_id)
+        : encoder(create_encoder(enc)) {
+        (void)system("mkdir -p /tmp/dapps");
+        ctx = zmq_ctx_new();
+        rep = zmq_socket(ctx, ZMQ_REP);
+        pub = zmq_socket(ctx, ZMQ_PUB);
+        int zero = 0, rcv_timeout = 10000;
+        zmq_setsockopt(rep, ZMQ_LINGER, &zero, sizeof(zero));
+        zmq_setsockopt(pub, ZMQ_LINGER, &zero, sizeof(zero));
+        zmq_setsockopt(rep, ZMQ_RCVTIMEO, &rcv_timeout, sizeof(rcv_timeout));
+        zmq_bind(rep, setup.c_str());
+        zmq_bind(pub, publisher.c_str());
+        setup_thread = std::thread([this, assigned_id]() {
+            uint8_t buf[4096];
+            int n = zmq_recv(rep, buf, sizeof(buf), 0);
+            if (n <= 0) return;
+            auto req = encoder->decode(buf, static_cast<size_t>(n));
+            auto resp = encoder->encode_setup_response(1, req ? req->message_id : 1, ResponseCode::POSITIVE,
+                                                       std::string("1.0.0"), assigned_id, "raw-ran");
+            if (resp) zmq_send(rep, resp->buffer.data(), resp->buffer.size(), 0);
+        });
+    }
+    ~RawRan() {
+        if (setup_thread.joinable()) setup_thread.join();
+        zmq_close(rep);
+        zmq_close(pub);
+        zmq_ctx_destroy(ctx);
+    }
+    void publish_bytes(const std::vector<uint8_t>& bytes) {
+        zmq_send(pub, bytes.data(), bytes.size(), 0);
+    }
+    void publish_ack() {
+        Pdu pdu(PduType::MESSAGE_ACK);
+        MessageAck ack;
+        ack.request_id = 9;
+        ack.response_code = ResponseCode::POSITIVE;
+        pdu.choice = ack;
+        pdu.message_id = 6;
+        auto enc = encoder->encode(pdu);
+        if (enc) zmq_send(pub, enc->buffer.data(), enc->buffer.size(), 0);
+    }
+};
+
+void run_zmq() {
+    const std::string setup = unique_ipc("setup");
+    const std::string sub = unique_ipc("sub");
+    const std::string pub = unique_ipc("pub");
+    constexpr uint32_t kOurId = 5;
+    const EncodingFormat enc = pick_encoding();
+    RawRan ran(setup, pub, enc, kOurId);
+
+    E3Config cfg;
+    cfg.role = E3Role::DAPP;
+    cfg.link_layer = E3LinkLayer::ZMQ;
+    cfg.transport_layer = E3TransportLayer::IPC;
+    cfg.setup_endpoint = setup;
+    cfg.subscriber_endpoint = sub;
+    cfg.publisher_endpoint = pub;
+    cfg.encoding = enc;
+    cfg.log_level = 0;
+    cfg.ran_identifier = "dropped-test";
+    cfg.dapp_name = "DroppedDApp";
+    cfg.dapp_version = "1.0.0";
+    cfg.reconnect_interval_ms = 0;
+
+    DroppedLog log;
+    std::atomic<int> acks{0};
+    E3Agent dapp(std::move(cfg));
+    dapp.set_message_dropped_handler([&](const DroppedMessage& d) { log.record(d); });
+    dapp.set_message_ack_handler([&](const MessageAck&) { ++acks; });
+    ASSERT_EQ(static_cast<int>(dapp.start()), static_cast<int>(ErrorCode::SUCCESS));
+    ASSERT_EQ(static_cast<int>(dapp.wait_for_setup(5000ms)), static_cast<int>(ErrorCode::SUCCESS));
+
+    // Publish until the dApp has seen one: a PUB drops what it sends before the SUB joined.
+    const std::vector<uint8_t> big(TOO_LONG, 0x5a);
+    for (int i = 0; i < 50; ++i) {
+        ran.publish_bytes(big);
+        if (log.wait_for(1, 100ms)) break;
+    }
+    ASSERT_TRUE(log.wait_for(1, 0ms));
+    {
+        std::lock_guard<std::mutex> lk(log.mu);
+        for (const DroppedMessage& d : log.entries) {
+            ASSERT_EQ(static_cast<int>(d.reason), static_cast<int>(DropReason::TOO_LONG));
+            ASSERT_EQ(d.size, TOO_LONG);
+            ASSERT_EQ(d.limit, MAX_E3_PDU_SIZE);
+        }
+    }
+
+    // The link is not cut: an ordinary message after the long one arrives.
+    for (int i = 0; i < 50 && acks.load() == 0; ++i) {
+        ran.publish_ack();
+        std::this_thread::sleep_for(100ms);
+    }
+    ASSERT_TRUE(acks.load() > 0);
+    ASSERT_TRUE(dapp.dapp_id().has_value());
+    dapp.stop();
+}
+#endif  // LIBE3_HAS_ZMQ
+
+/// A raw TCP client that announces a PDU of `TOO_LONG` octets to a RAN.
+void run_tcp(E3LinkLayer link) {
+    const uint16_t port = libe3_test::free_port();
+    E3Config cfg;
+    cfg.role = E3Role::RAN;
+    cfg.link_layer = link;
+    cfg.transport_layer = E3TransportLayer::TCP;
+    cfg.setup_port = port;
+    cfg.subscriber_port = static_cast<uint16_t>(port + 1);
+    cfg.publisher_port = static_cast<uint16_t>(port + 2);
+    cfg.encoding = pick_encoding();
+    cfg.log_level = 0;
+    cfg.ran_identifier = "dropped-test";
+
+    DroppedLog log;
+    E3Agent ran(std::move(cfg));
+    ran.set_message_dropped_handler([&](const DroppedMessage& d) { log.record(d); });
+    ASSERT_EQ(static_cast<int>(ran.start()), static_cast<int>(ErrorCode::SUCCESS));
+
+    int fd = -1;
+    for (int i = 0; i < 100 && fd < 0; ++i) {
+        int candidate = ::socket(AF_INET, SOCK_STREAM, 0);
+        ASSERT_TRUE(candidate >= 0);
+        sockaddr_in addr{};
+        addr.sin_family = AF_INET;
+        addr.sin_port = htons(port);
+        ::inet_pton(AF_INET, "127.0.0.1", &addr.sin_addr);
+        if (::connect(candidate, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == 0) {
+            fd = candidate;
+        } else {
+            ::close(candidate);
+            std::this_thread::sleep_for(50ms);
+        }
+    }
+    ASSERT_TRUE(fd >= 0);
+
+    const uint32_t prefix = htonl(static_cast<uint32_t>(TOO_LONG));
+    ASSERT_EQ(::send(fd, &prefix, sizeof(prefix), 0), static_cast<ssize_t>(sizeof(prefix)));
+
+    ASSERT_TRUE(log.wait_for(1, 5000ms));
+    {
+        std::lock_guard<std::mutex> lk(log.mu);
+        ASSERT_EQ(log.entries.size(), static_cast<size_t>(1));
+        ASSERT_EQ(static_cast<int>(log.entries[0].reason), static_cast<int>(DropReason::TOO_LONG));
+        ASSERT_EQ(log.entries[0].size, TOO_LONG);
+        ASSERT_EQ(log.entries[0].limit, MAX_E3_PDU_SIZE);
+    }
+
+    // The RAN closes the connection of a peer that sent it.
+    timeval wait{5, 0};
+    ::setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &wait, sizeof(wait));
+    char byte;
+    ASSERT_EQ(::recv(fd, &byte, 1, 0), static_cast<ssize_t>(0));
+    ::close(fd);
+    ran.stop();
+}
+
+}  // namespace
+
+#if LIBE3_HAS_ZMQ
+TEST(MessageDropped_zmq_longMessageIsReportedAndLinkStays) {
+    run_zmq();
+}
+#endif
+
+TEST(MessageDropped_posix_tcp_announcedLengthIsReported) {
+    run_tcp(E3LinkLayer::POSIX);
+}
+
+TEST(MessageDropped_uring_tcp_announcedLengthIsReported) {
+    if (!libe3_test::uring_runs_here()) return;
+    run_tcp(E3LinkLayer::URING);
+}
+
+int main() {
+    return RUN_ALL_TESTS();
+}

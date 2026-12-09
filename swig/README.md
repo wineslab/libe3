@@ -98,6 +98,10 @@ from there. `release()` and `stop()` end it for good. A RAN also releases a dApp
 sent nothing for `dapp_idle_timeout_s` (default 1800), so a dApp that only listens comes
 back about that often.
 
+A message longer than 262144 octets (`MAX_E3_PDU_SIZE`) is dropped. `poll_events` then returns
+an `E3_EVENT_MESSAGE_DROPPED` event with `dropped_size` (0 where the link cannot say) and
+`dropped_limit`; the log says the same.
+
 ## Minimal Python example
 
 ```python

@@ -150,6 +150,14 @@ DAppSession::DAppSession(libe3::E3Config config, std::size_t queue_capacity) {
         impl->enqueue(std::move(ev));
     });
 
+    agent.set_message_dropped_handler([impl](const libe3::DroppedMessage& dropped) {
+        E3Event ev;
+        ev.kind = E3_EVENT_MESSAGE_DROPPED;
+        ev.dropped_size = dropped.size;
+        ev.dropped_limit = dropped.limit;
+        impl->enqueue(std::move(ev));
+    });
+
     agent.set_message_ack_handler([impl](const libe3::MessageAck& ack) {  // DEPRECATED TO BE REMOVED
         E3Event ev;
         ev.kind = E3_EVENT_MESSAGE_ACK;

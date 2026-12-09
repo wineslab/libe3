@@ -54,6 +54,8 @@ using MessageAckHandler = std::function<void(const MessageAck&)>;
 /// Called for a ControlResponse: on a dApp, the RAN's answer to its control; on a RAN, the dApp's answer to an xApp control.
 using ControlResponseHandler = std::function<void(const ControlResponse&)>;
 using DisconnectHandler = std::function<void(DisconnectReason)>;
+/// Called when a message is dropped before it reaches the application (see E3Agent::set_message_dropped_handler).
+using DroppedMessageHandler = std::function<void(const DroppedMessage&)>;
 
 /**
  * @brief E3Interface - Internal protocol coordination
@@ -215,6 +217,11 @@ public:
     /// @param handler Callback to call
     void set_disconnect_handler(DisconnectHandler handler) {
         disconnect_handler_ = std::move(handler);
+    }
+    /// Called for each message dropped for being too long (see E3Agent::set_message_dropped_handler).
+    /// @param handler Callback to call
+    void set_message_dropped_handler(DroppedMessageHandler handler) {
+        message_dropped_handler_ = std::move(handler);
     }
 
     // dApp-side accessors
@@ -396,6 +403,7 @@ private:
     MessageAckHandler message_ack_handler_;  // DEPRECATED TO BE REMOVED
     ControlResponseHandler control_response_handler_;
     DisconnectHandler disconnect_handler_;
+    DroppedMessageHandler message_dropped_handler_;
 
     /// A dApp control that asked for an answer and has none yet: where the RAN function and the
     /// control are found when a Service Model answers. At most MAX_PENDING_CONTROLS; an entry
@@ -584,6 +592,10 @@ private:
      * removed and handed out again since it was bound is left alone.
      */
     void remove_dapps_of_closed_peers();
+    /// Tell the application about each PDU the connector refused for being too long since the last call.
+    void report_refused_pdus();
+    /// Tell the application about a message of @p size octets, when it is above MAX_E3_PDU_SIZE.
+    void report_if_too_long(size_t size);
 
     /**
      * @brief Reply to a setup request that cannot be answered positively.

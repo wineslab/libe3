@@ -139,6 +139,24 @@ enum class DisconnectReason : uint8_t {
     CONNECTION_LOST = 1   ///< The peer closed the connection or the link failed
 };
 
+constexpr size_t MAX_E3_PDU_SIZE = 256 * 1024;   ///< Largest encoded E3AP PDU, in bytes, on every encoding and link
+
+/**
+ * @brief Why a message was dropped (see DroppedMessageHandler)
+ */
+enum class DropReason : uint8_t {
+    TOO_LONG = 0   ///< The message was longer than MAX_E3_PDU_SIZE
+};
+
+/**
+ * @brief A message that was dropped before it reached the application
+ */
+struct DroppedMessage {
+    DropReason reason{DropReason::TOO_LONG};   ///< Why
+    size_t size{0};                            ///< Its length in octets, or 0 where the link cannot say
+    size_t limit{MAX_E3_PDU_SIZE};             ///< The limit it was measured against
+};
+
 /**
  * @brief E3AP PDU types
  */
@@ -211,7 +229,6 @@ constexpr size_t MAX_PENDING_CONTROLS = 1024;        ///< Most dApp controls a R
 constexpr size_t MAX_CONTROL_OUTCOME_SIZE = 32768;  ///< Largest `controlOutcome` of a control response, in bytes
 constexpr size_t MAX_RAN_FUNCTIONS = 64;           ///< ranFunctionList SIZE (0..64)
 constexpr size_t MAX_IDENTIFIER_LIST_SIZE = 256;   ///< telemetry and control lists SIZE (0..256)
-constexpr size_t MAX_E3_PDU_SIZE = 256 * 1024;     ///< Largest encoded E3AP PDU, in bytes, on every encoding and link
 constexpr size_t DEFAULT_BUFFER_SIZE = 60000;      ///< Default encode and receive buffer size, in bytes
 constexpr size_t MAX_DETAIL_SIZE = 512;            ///< Largest `detail` text of a negative response, in bytes (E3-Text)
 

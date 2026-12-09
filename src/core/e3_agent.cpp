@@ -36,6 +36,7 @@ struct E3Agent::Impl {
     MessageAckHandler message_ack_handler;                      ///< Called with each message ack (DEPRECATED TO BE REMOVED)
     ControlResponseHandler control_response_handler;            ///< Called with each control response
     DisconnectHandler disconnect_handler;                       ///< Called when the session with the RAN ends
+    DroppedMessageHandler message_dropped_handler;              ///< Called when a message is dropped for its length
 
     /**
      * @brief Keep the configuration
@@ -108,6 +109,9 @@ ErrorCode E3Agent::init() {
     }
     if (impl_->disconnect_handler) {
         impl_->interface->set_disconnect_handler(impl_->disconnect_handler);
+    }
+    if (impl_->message_dropped_handler) {
+        impl_->interface->set_message_dropped_handler(impl_->message_dropped_handler);
     }
 
     E3_LOG_INFO(LOG_TAG) << "E3Agent initialized successfully";
@@ -418,6 +422,13 @@ void E3Agent::set_disconnect_handler(DisconnectHandler handler) {
     impl_->disconnect_handler = std::move(handler);
     if (impl_->interface && impl_->disconnect_handler) {
         impl_->interface->set_disconnect_handler(impl_->disconnect_handler);
+    }
+}
+
+void E3Agent::set_message_dropped_handler(DroppedMessageHandler handler) {
+    impl_->message_dropped_handler = std::move(handler);
+    if (impl_->interface && impl_->message_dropped_handler) {
+        impl_->interface->set_message_dropped_handler(impl_->message_dropped_handler);
     }
 }
 

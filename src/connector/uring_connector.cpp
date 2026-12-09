@@ -416,10 +416,12 @@ void UringE3Connector::arm() {
  * @param first Nothing has been read from this connection yet
  * @param result The completion's result: bytes, 0 for a close, or -errno
  * @param pdus Whole PDUs are appended here
+ * @param refused Set to the length of a PDU refused for being above MAX_PDU (a receive that fills the
+ *        buffer of an IPC or SCTP link shows only that it was longer), or left alone
  * @return MORE to go on receiving, CLOSED or FAILED to drop the connection
  */
 static Got consume_into(E3TransportLayer transport, uint8_t* rx, size_t& held, const struct msghdr& msg,
-                        bool first, int result, std::vector<std::vector<uint8_t>>& pdus) {
+                        bool first, int result, std::vector<std::vector<uint8_t>>& pdus, size_t& refused) {
     if (result == 0) {
         return Got::CLOSED;
     }
@@ -442,6 +444,7 @@ static Got consume_into(E3TransportLayer transport, uint8_t* rx, size_t& held, c
             }
             if (frame == StreamFrame::INVALID) {
                 E3_LOG_ERROR(LOG_TAG) << "Invalid PDU length " << size;
+                if (size > MAX_PDU) refused = size;
                 if (first && pdus.empty()) {
                     E3_LOG_INFO(LOG_TAG) << "The first message is not a length-prefixed PDU. A dApp built before "
                                             "libe3 0.6 sends its setup request without a prefix.";
@@ -461,6 +464,7 @@ static Got consume_into(E3TransportLayer transport, uint8_t* rx, size_t& held, c
     if (transport == E3TransportLayer::IPC) {
         if (n > MAX_PDU) {
             E3_LOG_ERROR(LOG_TAG) << "PDU longer than " << MAX_PDU << " bytes";
+            refused = n;
             return Got::FAILED;
         }
         pdus.emplace_back(rx, rx + n);
@@ -475,6 +479,7 @@ static Got consume_into(E3TransportLayer transport, uint8_t* rx, size_t& held, c
     held += n;
     if (held > MAX_PDU) {
         E3_LOG_ERROR(LOG_TAG) << "PDU longer than " << MAX_PDU << " bytes";
+        refused = held;
         return Got::FAILED;
     }
     if (msg.msg_flags & MSG_EOR) {
@@ -502,8 +507,10 @@ void UringE3Connector::handle(const RingCompletion& completion) {
                 }
                 conn->recv_in_flight = false;
                 std::vector<std::vector<uint8_t>> pdus;
+                size_t refused = 0;
                 const Got got = consume_into(transport_layer_, conn->rx.get(), conn->held, conn->msg,
-                                             !conn->seen_first, completion.res, pdus);
+                                             !conn->seen_first, completion.res, pdus, refused);
+                note_refused(refused);
                 for (auto& pdu : pdus) {
                     conn->seen_first = true;
                     client_ready_.push_back(std::move(pdu));
@@ -561,8 +568,10 @@ void UringE3Connector::on_accept(int result) {
 
 void UringE3Connector::on_recv(const std::shared_ptr<Conn>& conn, int result) {
     std::vector<std::vector<uint8_t>> pdus;
+    size_t refused = 0;
     const Got got = consume_into(transport_layer_, conn->rx.get(), conn->held, conn->msg, !conn->seen_first,
-                                 result, pdus);
+                                 result, pdus, refused);
+    note_refused(refused);
     for (auto& pdu : pdus) {
         deliver(conn, std::move(pdu));
     }
@@ -1015,6 +1024,19 @@ uint64_t UringE3Connector::last_setup_peer_token() const {
     return last_setup_token_;
 }
 
+void UringE3Connector::note_refused(size_t size) {
+    if (size == 0) return;
+    std::lock_guard<std::mutex> lock(refused_mutex_);
+    refused_sizes_.push_back(size);
+}
+
+std::vector<size_t> UringE3Connector::take_refused_sizes() {
+    std::lock_guard<std::mutex> lock(refused_mutex_);
+    std::vector<size_t> refused;
+    refused.swap(refused_sizes_);
+    return refused;
+}
+
 std::vector<uint64_t> UringE3Connector::take_closed_peers() {
     std::lock_guard<std::mutex> lock(closed_mutex_);
     std::vector<uint64_t> closed;
@@ -1256,6 +1278,10 @@ void UringE3Connector::dispose() {
     {
         std::lock_guard<std::mutex> lock(closed_mutex_);
         closed_peers_.clear();
+    }
+    {
+        std::lock_guard<std::mutex> lock(refused_mutex_);
+        refused_sizes_.clear();
     }
     {
         std::lock_guard<std::mutex> lock(tx_mutex_);

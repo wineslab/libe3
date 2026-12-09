@@ -84,6 +84,7 @@ public:
     uint64_t last_peer_token() const override;
     uint64_t last_setup_peer_token() const override;
     std::vector<uint64_t> take_closed_peers() override;
+    std::vector<size_t> take_refused_sizes() override;
 
     E3LinkLayer link_layer() const noexcept override {
         return E3LinkLayer::POSIX;
@@ -106,6 +107,8 @@ private:
     std::shared_ptr<Peer> find_peer(uint64_t token);
     bool pump(std::vector<uint8_t>& out, uint64_t& token, int timeout_ms);
     void drop_peer(const std::shared_ptr<Peer>& peer);
+    /// Remember the length of a PDU refused for being too long, for take_refused_sizes(); 0 is nothing
+    void note_refused(size_t size);
     void push_setup(const std::shared_ptr<Peer>& peer, std::vector<uint8_t>&& pdu);
     bool receiver_idle() const;
     int receive_client(std::vector<uint8_t>& buffer);
@@ -134,6 +137,8 @@ private:
     uint64_t last_peer_token_{0};
     std::mutex closed_mutex_;
     std::vector<uint64_t> closed_peers_;
+    std::mutex refused_mutex_;
+    std::vector<size_t> refused_sizes_;             ///< Lengths of PDUs refused for being too long, until taken
 
     int client_fd_{-1};                            ///< dApp role: the one connection
     std::vector<uint8_t> client_rx_;               ///< Stream bytes or message fragments not yet a PDU

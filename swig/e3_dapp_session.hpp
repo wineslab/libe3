@@ -64,7 +64,8 @@ enum E3EventKind {
     E3_EVENT_SETUP_RESPONSE = 4,        ///< RAN → dApp SetupResponse
     E3_EVENT_MESSAGE_ACK = 5,           ///< RAN → dApp MessageAck. DEPRECATED TO BE REMOVED: libe3 does not send one
     E3_EVENT_DISCONNECT = 6,            ///< the RAN is gone; see E3Event::disconnect_reason
-    E3_EVENT_CONTROL_RESPONSE = 7       ///< RAN → dApp ControlResponse
+    E3_EVENT_CONTROL_RESPONSE = 7,      ///< RAN → dApp ControlResponse
+    E3_EVENT_MESSAGE_DROPPED = 8        ///< a message was dropped for its length; see E3Event::dropped_size
 };
 
 /**
@@ -95,6 +96,8 @@ struct E3Event {
     bool has_outcome{false};        ///< control response: `payload` is the Service Model's outcome
     int response_code{-1};          ///< 0=positive, 1=negative, -1=n/a
     int disconnect_reason{-1};      ///< disconnect: 0=released by RAN, 1=connection lost, -1=n/a
+    uint64_t dropped_size{0};       ///< message dropped: its length in octets, 0 where the link cannot say
+    uint64_t dropped_limit{0};      ///< message dropped: the limit it was measured against (MAX_E3_PDU_SIZE)
     std::vector<uint8_t> payload;   ///< opaque E3SM bytes (indication / xApp control)
     long periodicity{-1};           ///< least microseconds the RAN keeps between two indications (subscription response), -1 = not reported
     int cause{-1};                  ///< why a negative response (setup, subscription or control) was refused, a libe3::Cause value 0 to 14; -1 = none given

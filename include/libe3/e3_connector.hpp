@@ -254,6 +254,19 @@ public:
     virtual std::vector<uint64_t> take_closed_peers() { return {}; }
 
     /**
+     * @brief Lengths of the PDUs this connector refused for being above MAX_E3_PDU_SIZE
+     *
+     * Call it on the thread that calls receive(). Each length is returned once, oldest first.
+     * A link that refuses a PDU before it reaches receive() (POSIX and io_uring close the
+     * connection of the peer that sent it) reports it here, with the length the peer announced
+     * or sent, as far as the link can tell. The default returns nothing: ZeroMQ delivers a
+     * long message, and the encoder refuses it.
+     *
+     * @return The lengths, in octets
+     */
+    virtual std::vector<size_t> take_refused_sizes() { return {}; }
+
+    /**
      * @brief Get the link layer type
      * @return The link layer this connector runs on
      */

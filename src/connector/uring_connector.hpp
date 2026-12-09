@@ -113,6 +113,7 @@ public:
     uint64_t last_peer_token() const override;
     uint64_t last_setup_peer_token() const override;
     std::vector<uint64_t> take_closed_peers() override;
+    std::vector<size_t> take_refused_sizes() override;
 
     E3LinkLayer link_layer() const noexcept override {
         return E3LinkLayer::URING;
@@ -155,6 +156,8 @@ private:
     void on_recv(const std::shared_ptr<Conn>& conn, int result);
     void deliver(const std::shared_ptr<Conn>& conn, std::vector<uint8_t>&& pdu);
     void drop(const std::shared_ptr<Conn>& conn);
+    /// Remember the length of a PDU refused for being too long, for take_refused_sizes(); 0 is nothing
+    void note_refused(size_t size);
     bool take_ready(std::vector<uint8_t>& buffer, bool& closed_noted);
     bool receiver_idle() const;
     ErrorCode transmit(const std::vector<uint8_t>& data, PduClass kind);
@@ -206,6 +209,8 @@ private:
     uint64_t last_peer_token_{0};
     std::mutex closed_mutex_;
     std::vector<uint64_t> closed_peers_;
+    std::mutex refused_mutex_;
+    std::vector<size_t> refused_sizes_;   ///< Lengths of PDUs refused for being too long, until taken
 
     std::mutex tx_mutex_;                           ///< Held by whoever drives the send ring
     std::vector<std::shared_ptr<Conn>> targets_;    ///< Where the current send goes

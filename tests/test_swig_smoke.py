@@ -92,7 +92,8 @@ def main() -> int:
     # ------------------------------------------------------------------
     for k in ("E3_EVENT_NONE", "E3_EVENT_INDICATION", "E3_EVENT_XAPP_CONTROL",
               "E3_EVENT_SUBSCRIPTION_RESPONSE", "E3_EVENT_SETUP_RESPONSE",
-              "E3_EVENT_MESSAGE_ACK", "E3_EVENT_CONTROL_RESPONSE", "E3_EVENT_DISCONNECT"):
+              "E3_EVENT_MESSAGE_ACK", "E3_EVENT_CONTROL_RESPONSE", "E3_EVENT_DISCONNECT",
+              "E3_EVENT_MESSAGE_DROPPED"):
         if not hasattr(libe3py, k):
             print(f"FAIL: libe3py.{k} event kind not exposed", file=sys.stderr)
             return 1
@@ -154,6 +155,9 @@ def main() -> int:
         return 1
     if ev.disconnect_reason != -1:
         print("FAIL: fresh E3Event should report no disconnect reason", file=sys.stderr)
+        return 1
+    if ev.dropped_size != 0 or ev.dropped_limit != 0:
+        print("FAIL: fresh E3Event should report no dropped message", file=sys.stderr)
         return 1
     if ev.cause != -1 or ev.detail != "" or ev.control_id != 0:
         print("FAIL: fresh E3Event should carry no control response reason", file=sys.stderr)

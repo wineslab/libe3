@@ -68,15 +68,17 @@ enum class Read { PDU, NONE, CLOSED, ERROR };
 /**
  * @brief Take a length-prefixed PDU off the front of buffered stream bytes (TCP).
  *
- * The prefix is four bytes in network order; zero and more than MAX_PDU are refused.
+ * The prefix is four bytes in network order; zero and more than MAX_PDU are refused. For a length
+ * above MAX_PDU, @p refused is set to it.
  */
-Read pop_stream_frame(std::vector<uint8_t>& rx, std::vector<uint8_t>& out) {
+Read pop_stream_frame(std::vector<uint8_t>& rx, std::vector<uint8_t>& out, size_t& refused) {
     size_t size = 0;
     switch (parse_stream_frame(rx.data(), rx.size(), size)) {
         case StreamFrame::NEED_MORE:
             return Read::NONE;
         case StreamFrame::INVALID:
             E3_LOG_ERROR(LOG_TAG) << "Invalid PDU length " << size;
+            if (size > MAX_PDU) refused = size;
             return Read::ERROR;
         case StreamFrame::PDU:
             break;
@@ -99,18 +101,20 @@ bool would_block(int error) {
  * parsed by the length prefix. IPC: one recv is one PDU, and a PDU longer than the
  * buffer is an error rather than a silent cut. SCTP: one recvmsg is one fragment of a
  * message, joined up to MSG_EOR; notifications are skipped, and a payload protocol id
- * other than 0 and the one libe3 stamps is an error.
+ * other than 0 and the one libe3 stamps is an error. When a PDU is refused for its length, @p refused
+ * is set to the length the peer announced or sent, as far as the link can tell.
  */
-Read read_one(int fd, E3TransportLayer transport, std::vector<uint8_t>& rx, std::vector<uint8_t>& out) {
+Read read_one(int fd, E3TransportLayer transport, std::vector<uint8_t>& rx, std::vector<uint8_t>& out,
+              size_t& refused) {
     if (transport == E3TransportLayer::TCP) {
-        if (Read buffered = pop_stream_frame(rx, out); buffered != Read::NONE) {
+        if (Read buffered = pop_stream_frame(rx, out, refused); buffered != Read::NONE) {
             return buffered;
         }
         std::array<uint8_t, 65536> chunk;   // not initialized: costs nothing until recv fills it
         ssize_t n = ::recv(fd, chunk.data(), chunk.size(), 0);
         if (n > 0) {
             rx.insert(rx.end(), chunk.begin(), chunk.begin() + n);
-            return pop_stream_frame(rx, out);
+            return pop_stream_frame(rx, out, refused);
         }
         if (n == 0) {
             return Read::CLOSED;
@@ -124,15 +128,18 @@ Read read_one(int fd, E3TransportLayer transport, std::vector<uint8_t>& rx, std:
         struct msghdr msg{};
         msg.msg_iov = &iov;
         msg.msg_iovlen = 1;
-        ssize_t n = ::recvmsg(fd, &msg, 0);
+        // MSG_TRUNC makes the result the message's own length, so a PDU that did not fit is seen as such and
+        // its size is known.
+        ssize_t n = ::recvmsg(fd, &msg, MSG_TRUNC);
         if (n < 0) {
             return would_block(errno) ? Read::NONE : Read::ERROR;
         }
         if (n == 0) {
             return Read::CLOSED;
         }
-        if (msg.msg_flags & MSG_TRUNC) {
-            E3_LOG_ERROR(LOG_TAG) << "PDU longer than " << MAX_PDU << " bytes";
+        if (static_cast<size_t>(n) > MAX_PDU) {
+            E3_LOG_ERROR(LOG_TAG) << "PDU of " << n << " bytes is longer than " << MAX_PDU << " bytes";
+            refused = static_cast<size_t>(n);
             return Read::ERROR;
         }
         out.assign(scratch, scratch + n);
@@ -164,6 +171,7 @@ Read read_one(int fd, E3TransportLayer transport, std::vector<uint8_t>& rx, std:
     rx.insert(rx.end(), chunk, chunk + n);
     if (rx.size() > MAX_PDU) {
         E3_LOG_ERROR(LOG_TAG) << "PDU longer than " << MAX_PDU << " bytes";
+        refused = rx.size();
         return Read::ERROR;
     }
     if (msg.msg_flags & MSG_EOR) {
@@ -433,8 +441,10 @@ bool PosixE3Connector::pump(std::vector<uint8_t>& out, uint64_t& token, int time
             break;
         }
         while (!peer->rx.empty()) {
-            Read r = pop_stream_frame(peer->rx, out);
+            size_t refused = 0;
+            Read r = pop_stream_frame(peer->rx, out, refused);
             if (r == Read::ERROR) {
+                note_refused(refused);
                 drop_peer(peer);
                 break;
             }
@@ -472,7 +482,11 @@ bool PosixE3Connector::pump(std::vector<uint8_t>& out, uint64_t& token, int time
         if (!(pfds[index + 1].revents & (POLLIN | POLLHUP | POLLERR | POLLNVAL))) {
             continue;
         }
-        Read r = read_one(peer->fd, transport_layer_, peer->rx, out);
+        size_t refused = 0;
+        Read r = read_one(peer->fd, transport_layer_, peer->rx, out, refused);
+        if (r == Read::ERROR) {
+            note_refused(refused);
+        }
         if (r == Read::PDU) {
             if (!peer->seen_first) {
                 peer->seen_first = true;
@@ -629,6 +643,19 @@ uint64_t PosixE3Connector::last_setup_peer_token() const {
     return last_setup_token_;
 }
 
+void PosixE3Connector::note_refused(size_t size) {
+    if (size == 0) return;
+    std::lock_guard<std::mutex> lock(refused_mutex_);
+    refused_sizes_.push_back(size);
+}
+
+std::vector<size_t> PosixE3Connector::take_refused_sizes() {
+    std::lock_guard<std::mutex> lock(refused_mutex_);
+    std::vector<size_t> refused;
+    refused.swap(refused_sizes_);
+    return refused;
+}
+
 std::vector<uint64_t> PosixE3Connector::take_closed_peers() {
     std::lock_guard<std::mutex> lock(closed_mutex_);
     std::vector<uint64_t> closed;
@@ -702,8 +729,9 @@ int PosixE3Connector::recv_setup_response_client(std::vector<uint8_t>& buffer) {
     }
     std::lock_guard<std::mutex> reader(reader_mutex_);
     Read r = Read::NONE;
+    size_t refused = 0;
     if (transport_layer_ == E3TransportLayer::TCP) {
-        r = pop_stream_frame(client_rx_, buffer);
+        r = pop_stream_frame(client_rx_, buffer, refused);
     }
     if (r == Read::NONE) {
         const int ready = wait_readable(client_fd_, POLL_TIMEOUT_MS);
@@ -713,7 +741,7 @@ int PosixE3Connector::recv_setup_response_client(std::vector<uint8_t>& buffer) {
         if (ready < 0) {
             return errno == EINTR ? 0 : static_cast<int>(ErrorCode::TRANSPORT_ERROR);
         }
-        r = read_one(client_fd_, transport_layer_, client_rx_, buffer);
+        r = read_one(client_fd_, transport_layer_, client_rx_, buffer, refused);
     }
     if (r == Read::PDU) {
         awaiting_setup_response_.store(false);
@@ -723,7 +751,11 @@ int PosixE3Connector::recv_setup_response_client(std::vector<uint8_t>& buffer) {
     if (r == Read::CLOSED) {
         return static_cast<int>(ErrorCode::NOT_CONNECTED);
     }
-    return r == Read::ERROR ? static_cast<int>(ErrorCode::TRANSPORT_ERROR) : 0;
+    if (r == Read::ERROR) {
+        note_refused(refused);
+        return static_cast<int>(ErrorCode::TRANSPORT_ERROR);
+    }
+    return 0;
 }
 
 ErrorCode PosixE3Connector::setup_inbound_connection_client() {
@@ -749,8 +781,9 @@ int PosixE3Connector::receive_client(std::vector<uint8_t>& buffer) {
     }
     std::lock_guard<std::mutex> reader(reader_mutex_);
     Read r = Read::NONE;
+    size_t refused = 0;
     if (transport_layer_ == E3TransportLayer::TCP) {
-        r = pop_stream_frame(client_rx_, buffer);
+        r = pop_stream_frame(client_rx_, buffer, refused);
     }
     if (r == Read::NONE) {
         const int ready = wait_readable(client_fd_, POLL_TIMEOUT_MS);
@@ -760,7 +793,7 @@ int PosixE3Connector::receive_client(std::vector<uint8_t>& buffer) {
         if (ready < 0) {
             return errno == EINTR ? 0 : static_cast<int>(ErrorCode::TRANSPORT_ERROR);
         }
-        r = read_one(client_fd_, transport_layer_, client_rx_, buffer);
+        r = read_one(client_fd_, transport_layer_, client_rx_, buffer, refused);
     }
     switch (r) {
         case Read::PDU:
@@ -768,6 +801,7 @@ int PosixE3Connector::receive_client(std::vector<uint8_t>& buffer) {
         case Read::CLOSED:
             return static_cast<int>(ErrorCode::NOT_CONNECTED);
         case Read::ERROR:
+            note_refused(refused);
             return static_cast<int>(ErrorCode::TRANSPORT_ERROR);
         default:
             return 0;
@@ -812,6 +846,10 @@ void PosixE3Connector::dispose() {
     {
         std::lock_guard<std::mutex> lock(closed_mutex_);
         closed_peers_.clear();
+    }
+    {
+        std::lock_guard<std::mutex> lock(refused_mutex_);
+        refused_sizes_.clear();
     }
     if (client_fd_ >= 0) {
         close(client_fd_);

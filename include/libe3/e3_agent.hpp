@@ -47,6 +47,8 @@ using MessageAckHandler = std::function<void(const MessageAck&)>;
 using ControlResponseHandler = std::function<void(const ControlResponse&)>;
 /** Callback for the end of the dApp's session with the RAN, with the reason. */
 using DisconnectHandler = std::function<void(DisconnectReason)>;
+/** Callback for a message dropped before it reached the application, with the reason, its length and the limit. */
+using DroppedMessageHandler = std::function<void(const DroppedMessage&)>;
 
 /**
  * @brief E3Agent - Main façade for RAN vendor integration
@@ -311,6 +313,16 @@ public:
      * @param handler Called once per ended session, with the reason
      */
     void set_disconnect_handler(DisconnectHandler handler);
+    /**
+     * Set callback for a message dropped for being longer than MAX_E3_PDU_SIZE, in either
+     * role: one the link refused (POSIX and io_uring also close the connection of the peer
+     * that sent it) or one the encoder refused (ZeroMQ). DroppedMessage::size is the length
+     * the peer announced or sent, or 0 where the link cannot say. The log says the same;
+     * this is for a program that has to react, to count it or to ask the peer to split
+     * its message. Called on an agent thread, once per message.
+     * @param handler Called with each dropped message
+     */
+    void set_message_dropped_handler(DroppedMessageHandler handler);
 
     /**
      * @brief dApp identifier assigned by the RAN in SetupResponse.

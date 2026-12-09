@@ -636,6 +636,7 @@ void E3Interface::setup_loop_ran() {
     while (!should_stop_.load()) {
         std::vector<uint8_t> buffer;
         int ret = connector_->recv_setup_request(buffer);
+        report_refused_pdus();
         
         if (ret <= 0) {
             if (should_stop_.load()) break;
@@ -643,6 +644,7 @@ void E3Interface::setup_loop_ran() {
         }
 
         E3_LOG_INFO(LOG_TAG) << "Setup request received: " << ret << " bytes";
+        report_if_too_long(static_cast<size_t>(ret));
         
         // Decode the setup request. On any failure the REQ/REP exchange
         // must still be completed (see send_negative_setup_reply) or the
@@ -693,6 +695,7 @@ void E3Interface::inbound_loop_ran() {
 
         // After the receive, which delivers what a peer sent before it closed.
         remove_dapps_of_closed_peers();
+        report_refused_pdus();
         
         if (ret <= 0) {
             if (should_stop_.load()) break;
@@ -703,6 +706,7 @@ void E3Interface::inbound_loop_ran() {
         // shares a key with an outbound one.
         const uint64_t seq = latrec_seq_next();
         latrec_tstamp(seq, LATREC_RECV, static_cast<uint64_t>(ret), 0);
+        report_if_too_long(static_cast<size_t>(ret));
 
         auto decode_result = encoder_->decode(buffer.data(), static_cast<size_t>(ret));
         if (!decode_result) {
@@ -1645,6 +1649,23 @@ bool E3Interface::admit_dapp_message(uint64_t peer, uint32_t dapp_id) {
     return owner->second.first == peer;
 }
 
+void E3Interface::report_refused_pdus() {
+    for (size_t size : connector_->take_refused_sizes()) {
+        report_if_too_long(size);
+    }
+}
+
+void E3Interface::report_if_too_long(size_t size) {
+    if (size <= MAX_E3_PDU_SIZE) {
+        return;
+    }
+    E3_LOG_WARN(LOG_TAG) << "Dropped a message of " << size << " bytes: the limit is " << MAX_E3_PDU_SIZE
+                         << " bytes";
+    if (message_dropped_handler_) {
+        message_dropped_handler_(DroppedMessage{DropReason::TOO_LONG, size, MAX_E3_PDU_SIZE});
+    }
+}
+
 void E3Interface::remove_dapps_of_closed_peers() {
     std::vector<std::pair<uint32_t, uint64_t>> gone;  // dApp id, generation
     for (uint64_t peer : connector_->take_closed_peers()) {
@@ -1795,7 +1816,9 @@ void E3Interface::setup_loop_dapp() {
         for (int attempt = 0; attempt < 4 && !should_stop_.load(); ++attempt) {
             std::vector<uint8_t> resp_buf;
             int n = connector_->recv_setup_response_client(resp_buf);
+            report_refused_pdus();
             if (n > 0) {
+                report_if_too_long(static_cast<size_t>(n));
                 auto decoded = encoder_->decode(resp_buf.data(), static_cast<size_t>(n));
                 if (!decoded) {
                     E3_LOG_ERROR(LOG_TAG) << "Failed to decode SetupResponse. If the RAN is a libe3 built before "
@@ -1857,6 +1880,7 @@ void E3Interface::inbound_loop_dapp() {
     std::vector<uint8_t> buffer;
     while (!should_stop_.load()) {
         int ret = connector_->receive(buffer);
+        report_refused_pdus();
         if (ret <= 0) {
             if (should_stop_.load()) break;
             if (ret < 0) {
@@ -1868,6 +1892,7 @@ void E3Interface::inbound_loop_dapp() {
         }
         const uint64_t seq = latrec_seq_next();
         latrec_tstamp(seq, LATREC_RECV, static_cast<uint64_t>(ret), 0);
+        report_if_too_long(static_cast<size_t>(ret));
         auto decoded = encoder_->decode(buffer.data(), static_cast<size_t>(ret));
         if (!decoded) {
             E3_LOG_ERROR(LOG_TAG) << "Failed to decode PDU in dApp inbound";
