@@ -12,6 +12,7 @@
  *     arrives, so the link is not cut.
  *   - POSIX and io_uring over TCP: a raw client announces a 300000-octet PDU in the length prefix
  *     to a RAN. The RAN is told, with the announced size, and closes the connection.
+ *   - The same through the C API, on a RAN made from C.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2026 Northeastern University
  * SPDX-License-Identifier: Apache-2.0
@@ -20,6 +21,7 @@
 #include "test_framework.hpp"
 #include "link_under_test.hpp"
 #include "libe3/libe3.hpp"
+#include "libe3/c_api.h"
 #include "libe3/e3_agent.hpp"
 #include "libe3/e3_encoder.hpp"
 #include "libe3/types.hpp"
@@ -197,6 +199,26 @@ void run_zmq() {
 }
 #endif  // LIBE3_HAS_ZMQ
 
+/// Connect to a RAN's TCP setup port, trying for a few seconds while it starts; -1 when it does not answer.
+int connect_to(uint16_t port) {
+    int fd = -1;
+    for (int i = 0; i < 100 && fd < 0; ++i) {
+        int candidate = ::socket(AF_INET, SOCK_STREAM, 0);
+        if (candidate < 0) return -1;
+        sockaddr_in addr{};
+        addr.sin_family = AF_INET;
+        addr.sin_port = htons(port);
+        ::inet_pton(AF_INET, "127.0.0.1", &addr.sin_addr);
+        if (::connect(candidate, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == 0) {
+            fd = candidate;
+        } else {
+            ::close(candidate);
+            std::this_thread::sleep_for(50ms);
+        }
+    }
+    return fd;
+}
+
 /// A raw TCP client that announces a PDU of `TOO_LONG` octets to a RAN.
 void run_tcp(E3LinkLayer link) {
     const uint16_t port = libe3_test::free_port();
@@ -216,21 +238,7 @@ void run_tcp(E3LinkLayer link) {
     ran.set_message_dropped_handler([&](const DroppedMessage& d) { log.record(d); });
     ASSERT_EQ(static_cast<int>(ran.start()), static_cast<int>(ErrorCode::SUCCESS));
 
-    int fd = -1;
-    for (int i = 0; i < 100 && fd < 0; ++i) {
-        int candidate = ::socket(AF_INET, SOCK_STREAM, 0);
-        ASSERT_TRUE(candidate >= 0);
-        sockaddr_in addr{};
-        addr.sin_family = AF_INET;
-        addr.sin_port = htons(port);
-        ::inet_pton(AF_INET, "127.0.0.1", &addr.sin_addr);
-        if (::connect(candidate, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == 0) {
-            fd = candidate;
-        } else {
-            ::close(candidate);
-            std::this_thread::sleep_for(50ms);
-        }
-    }
+    int fd = connect_to(port);
     ASSERT_TRUE(fd >= 0);
 
     const uint32_t prefix = htonl(static_cast<uint32_t>(TOO_LONG));
@@ -254,6 +262,72 @@ void run_tcp(E3LinkLayer link) {
     ran.stop();
 }
 
+// The C callback has no user data, so what it saw goes in globals.
+std::mutex g_c_mu;
+std::vector<DroppedMessage> g_c_seen;
+
+void c_dropped(int reason, size_t size, size_t limit) {
+    std::lock_guard<std::mutex> lk(g_c_mu);
+    g_c_seen.push_back(DroppedMessage{static_cast<DropReason>(reason), size, limit});
+}
+
+/// The same refusal on a RAN made from C.
+void run_c_api() {
+    const uint16_t port = libe3_test::free_port();
+    e3_config_t cfg{};
+    cfg.ran_identifier = "capi-dropped-test";
+    cfg.link_layer = 1;       // POSIX
+    cfg.transport_layer = 1;  // TCP
+    cfg.setup_port = port;
+    cfg.subscriber_port = static_cast<uint16_t>(port + 1);
+    cfg.publisher_port = static_cast<uint16_t>(port + 2);
+#if defined(LIBE3_ENABLE_ASN1)
+    cfg.encoding = 0;
+#else
+    cfg.encoding = 1;
+#endif
+    cfg.log_level = 0;
+    ASSERT_EQ(e3_agent_set_message_dropped_handler(nullptr, c_dropped), static_cast<int>(ErrorCode::INVALID_PARAM));
+
+    e3_agent_handle_t* agent = e3_agent_create_with_config(&cfg);
+    ASSERT_TRUE(agent != nullptr);
+    {
+        std::lock_guard<std::mutex> lk(g_c_mu);
+        g_c_seen.clear();
+    }
+    ASSERT_EQ(e3_agent_set_message_dropped_handler(agent, c_dropped), 0);
+    ASSERT_EQ(e3_agent_init(agent), 0);
+    ASSERT_EQ(e3_agent_start(agent), 0);
+
+    const int fd = connect_to(port);
+    ASSERT_TRUE(fd >= 0);
+    const uint32_t prefix = htonl(static_cast<uint32_t>(TOO_LONG));
+    ASSERT_EQ(::send(fd, &prefix, sizeof(prefix), 0), static_cast<ssize_t>(sizeof(prefix)));
+
+    bool seen = false;
+    for (int i = 0; i < 250 && !seen; ++i) {
+        {
+            std::lock_guard<std::mutex> lk(g_c_mu);
+            seen = !g_c_seen.empty();
+        }
+        if (!seen) std::this_thread::sleep_for(20ms);
+    }
+    ASSERT_TRUE(seen);
+    {
+        std::lock_guard<std::mutex> lk(g_c_mu);
+        ASSERT_EQ(g_c_seen.size(), static_cast<size_t>(1));
+        ASSERT_EQ(static_cast<int>(g_c_seen[0].reason), E3_DROP_TOO_LONG);
+        ASSERT_EQ(g_c_seen[0].size, TOO_LONG);
+        ASSERT_EQ(g_c_seen[0].limit, MAX_E3_PDU_SIZE);
+    }
+    ::close(fd);
+
+    // NULL clears it: nothing is reported after that.
+    ASSERT_EQ(e3_agent_set_message_dropped_handler(agent, nullptr), 0);
+    e3_agent_stop(agent);
+    e3_agent_destroy(agent);
+}
+
 }  // namespace
 
 #if LIBE3_HAS_ZMQ
@@ -269,6 +343,10 @@ TEST(MessageDropped_posix_tcp_announcedLengthIsReported) {
 TEST(MessageDropped_uring_tcp_announcedLengthIsReported) {
     if (!libe3_test::uring_runs_here()) return;
     run_tcp(E3LinkLayer::URING);
+}
+
+TEST(MessageDropped_capi_posix_tcp_announcedLengthIsReported) {
+    run_c_api();
 }
 
 int main() {

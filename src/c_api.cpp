@@ -551,4 +551,24 @@ e3_error_t e3_agent_set_dapp_status_changed_handler(
     return static_cast<int>(ErrorCode::SUCCESS);
 }
 
+e3_error_t e3_agent_set_message_dropped_handler(
+    e3_agent_handle_t* agent,
+    e3_message_dropped_cb handler
+) {
+    if (!agent || !agent->agent) return static_cast<int>(ErrorCode::INVALID_PARAM);
+
+    if (!handler) {
+        agent->agent->set_message_dropped_handler(DroppedMessageHandler{});
+        return static_cast<int>(ErrorCode::SUCCESS);
+    }
+
+    agent->agent->set_message_dropped_handler(
+        [handler](const DroppedMessage& dropped) {
+            handler(static_cast<int>(dropped.reason), dropped.size, dropped.limit);
+        }
+    );
+
+    return static_cast<int>(ErrorCode::SUCCESS);
+}
+
 } // extern "C"

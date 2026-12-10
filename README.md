@@ -423,6 +423,7 @@ The single entry-point class for both roles. Configure `E3Config.role = E3Role::
 | `set_message_ack_handler(handler)` | (dApp) DEPRECATED TO BE REMOVED. Callback for an incoming `MessageAck` that another RAN sends |
 | `set_control_response_handler(handler)` | Callback for incoming `ControlResponse`. (dApp) The RAN's answer to a control. (RAN) A dApp's answer to an xApp control |
 | `set_disconnect_handler(handler)` | (dApp) Callback when the RAN released the dApp or the connection to it was lost. The dApp then registers again by itself unless `reconnect_interval_ms` is 0 |
+| `e3_agent_set_message_dropped_handler(agent, cb)` | (C API, RAN) The same callback, with `reason` (`E3_DROP_TOO_LONG`), the size and the limit. The C API has no disconnect handler: it is RAN-side only |
 | `set_message_dropped_handler(handler)` | Callback for each message dropped for being longer than `MAX_E3_PDU_SIZE` (262144 octets), with the reason, its length (0 where the link cannot say) and the limit. Called on an agent thread |
 | `wait_for_setup(timeout)` | (dApp) Block until setup handshake completes; `CONNECTION_FAILED` if the RAN refused it |
 | `subscribe(ran_function_id, telemetry, control, ...)` | (dApp) Subscribe to a RAN function |

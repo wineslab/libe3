@@ -103,6 +103,34 @@ e3_error_t e3_agent_set_dapp_status_changed_handler(
     e3_dapp_status_changed_cb handler
 );
 
+/** Why a message was dropped: it was longer than the limit (libe3::DropReason::TOO_LONG). */
+#define E3_DROP_TOO_LONG 0
+
+/**
+ * Callback when a message is dropped for being longer than the E3-PDU limit (262144 octets).
+ *
+ * @param reason Why: \ref E3_DROP_TOO_LONG
+ * @param size   Length of the message in octets as the peer announced or sent it, or 0 where the
+ *               link cannot say
+ * @param limit  The limit it was measured against
+ */
+typedef void (*e3_message_dropped_cb)(int reason, size_t size, size_t limit);
+
+/**
+ * @brief Set callback for dropped messages.
+ *
+ * Called on an agent thread, once per message dropped for its length. POSIX and io_uring also close
+ * the connection of the peer that sent it. Pass NULL as \p handler to clear the callback.
+ *
+ * @param agent Agent handle
+ * @param handler Callback invoked for each dropped message
+ * @return \ref e3_error_t (see \ref libe3::ErrorCode; 0 == SUCCESS)
+ */
+e3_error_t e3_agent_set_message_dropped_handler(
+    e3_agent_handle_t* agent,
+    e3_message_dropped_cb handler
+);
+
 /**
  * @brief Descriptor describing a ServiceModel implemented in C.
  *
