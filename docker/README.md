@@ -11,9 +11,9 @@ same files serve a laptop, a CI job and a cluster pipeline.
 | `libe3-dapp-sim` | `Dockerfile.dapp-sim` | `example_simple_dapp`, a dApp E3 termination |
 | `libe3-bench` | `Dockerfile.bench` | `test_bench_full_loop_latency`, the full-loop latency benchmark |
 
-The dependency layer of `libe3-build` depends only on `build_libe3` and
-`VERSION`, so a source change rebuilds the library but not the toolchain or
-asn1c. `build_libe3 -I` stays the one place that lists the dependencies.
+The dependency layer of `libe3-build` depends only on `build_libe3`,
+`VERSION` and the asn1c patches in `scripts/asn1c-patches`, so a source change
+rebuilds the library but not the toolchain or asn1c. `build_libe3 -I` stays the one place that lists the dependencies.
 
 ## Build
 
