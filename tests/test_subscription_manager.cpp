@@ -671,6 +671,85 @@ TEST(SubscriptionManager_unregistered_dapp_is_no_longer_idle) {
     ASSERT_TRUE(mgr.idle_dapps(60s).empty());
 }
 
+TEST(SubscriptionManager_a_subscribed_dapp_is_not_idle_by_default) {
+    FakeClock clock;
+    SubscriptionManager mgr(clock.fn());
+    auto [r1, subscribed] = mgr.register_dapp();
+    auto [r2, bare] = mgr.register_dapp();
+    mgr.add_subscription(subscribed, 100);
+
+    clock.advance(1h);
+    const auto idle = mgr.idle_dapps(60s);
+    ASSERT_EQ(idle.size(), 1u);
+    ASSERT_EQ(idle[0], bare);
+}
+
+TEST(SubscriptionManager_a_subscribed_dapp_is_idle_after_its_own_time) {
+    FakeClock clock;
+    SubscriptionManager mgr(clock.fn());
+    auto [r1, subscribed] = mgr.register_dapp();
+    auto [r2, bare] = mgr.register_dapp();
+    mgr.add_subscription(subscribed, 100);
+
+    clock.advance(60s);
+    auto idle = mgr.idle_dapps(60s, 120s);
+    ASSERT_EQ(idle.size(), 1u);
+    ASSERT_EQ(idle[0], bare);
+
+    clock.advance(60s);
+    idle = mgr.idle_dapps(60s, 120s);
+    ASSERT_EQ(idle.size(), 2u);
+    ASSERT_EQ(idle[0], subscribed);
+    ASSERT_EQ(idle[1], bare);
+}
+
+TEST(SubscriptionManager_no_time_for_dapps_without_subscription_lists_only_subscribed_ones) {
+    FakeClock clock;
+    SubscriptionManager mgr(clock.fn());
+    auto [r1, subscribed] = mgr.register_dapp();
+    mgr.register_dapp();  // a second dApp, with no subscription
+    mgr.add_subscription(subscribed, 100);
+
+    clock.advance(1h);
+    const auto idle = mgr.idle_dapps(std::nullopt, 60s);
+    ASSERT_EQ(idle.size(), 1u);
+    ASSERT_EQ(idle[0], subscribed);
+    ASSERT_TRUE(mgr.idle_dapps(std::nullopt, std::nullopt).empty());
+}
+
+TEST(SubscriptionManager_idle_time_restarts_when_the_last_subscription_runs_out) {
+    FakeClock clock;
+    SubscriptionManager mgr(clock.fn());
+    auto [reg, dapp] = mgr.register_dapp();
+    mgr.add_subscription(dapp, 100, {}, {}, 0, 600);
+    mgr.add_subscription(dapp, 101, {}, {}, 0, 1200);
+
+    clock.advance(600s);
+    ASSERT_EQ(mgr.expire_subscriptions().size(), 1u);
+    // Still subscribed to 101, so the quiet time does not count yet.
+    ASSERT_TRUE(mgr.idle_dapps(60s).empty());
+
+    clock.advance(600s);
+    ASSERT_EQ(mgr.expire_subscriptions().size(), 1u);
+    // Quiet for 1200 s, but without a subscription only from now.
+    ASSERT_TRUE(mgr.idle_dapps(60s).empty());
+    clock.advance(59s);
+    ASSERT_TRUE(mgr.idle_dapps(60s).empty());
+    clock.advance(1s);
+    ASSERT_EQ(mgr.idle_dapps(60s).size(), 1u);
+}
+
+TEST(SubscriptionManager_a_subscription_past_its_time_does_not_keep_a_dapp) {
+    FakeClock clock;
+    SubscriptionManager mgr(clock.fn());
+    auto [reg, dapp] = mgr.register_dapp();
+    mgr.add_subscription(dapp, 100, {}, {}, 0, 60);
+
+    // Ran out, not swept yet: the dApp counts as one without a subscription.
+    clock.advance(1h);
+    ASSERT_EQ(mgr.idle_dapps(60s).size(), 1u);
+}
+
 TEST(SubscriptionManager_an_id_handed_out_again_has_a_new_generation) {
     SubscriptionManager mgr;
     auto [r1, first] = mgr.register_dapp();

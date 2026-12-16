@@ -268,6 +268,12 @@ std::vector<ExpiredSubscription> SubscriptionManager::expire_subscriptions() {
             auto dapp_it = dapp_subscriptions_.find(dapp_id);
             if (dapp_it != dapp_subscriptions_.end()) {
                 dapp_it->second.erase(ran_function_id);
+                // A dApp without a subscription can be released for being quiet. It gets
+                // the whole idle time from now, not from its last message.
+                auto entry = registered_dapps_.find(dapp_id);
+                if (dapp_it->second.empty() && entry != registered_dapps_.end()) {
+                    entry->second.last_seen = at;
+                }
             }
             auto& subscribers = ran_function_subscribers_[ran_function_id];
             subscribers.erase(dapp_id);
@@ -419,13 +425,16 @@ std::optional<uint64_t> SubscriptionManager::dapp_generation(uint32_t dapp_id) c
     return it->second.generation;
 }
 
-std::vector<uint32_t> SubscriptionManager::idle_dapps(std::chrono::seconds idle_for) const {
+std::vector<uint32_t> SubscriptionManager::idle_dapps(
+        std::optional<std::chrono::seconds> idle_for,
+        std::optional<std::chrono::seconds> subscribed_idle_for) const {
     std::vector<uint32_t> idle;
     std::shared_lock lock(mutex_);
 
     const auto at = now();
     for (const auto& [dapp_id, entry] : registered_dapps_) {
-        if (at - entry.last_seen >= idle_for) {
+        const auto& limit = has_live_subscription(dapp_id, at) ? subscribed_idle_for : idle_for;
+        if (limit && at - entry.last_seen >= *limit) {
             idle.push_back(dapp_id);
         }
     }
@@ -531,6 +540,21 @@ void SubscriptionManager::clear() {
 // =========================================================================
 // Private Methods
 // =========================================================================
+
+bool SubscriptionManager::has_live_subscription(
+        uint32_t dapp_id, std::chrono::steady_clock::time_point at) const {
+    auto subs = dapp_subscriptions_.find(dapp_id);
+    if (subs == dapp_subscriptions_.end()) {
+        return false;
+    }
+    for (uint32_t ran_function_id : subs->second) {
+        auto details = subscription_details_.find(make_sub_key(dapp_id, ran_function_id));
+        if (details == subscription_details_.end() || !is_expired(details->second, at)) {
+            return true;
+        }
+    }
+    return false;
+}
 
 void SubscriptionManager::check_sm_lifecycle(uint32_t ran_function_id, bool had_subscribers) {
     if (!sm_lifecycle_callback_) {

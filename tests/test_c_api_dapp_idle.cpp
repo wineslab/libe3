@@ -8,7 +8,9 @@
  *       released and removed after about that time;
  *   (2) with set_dapp_idle_timeout and 0, it is never removed for being quiet;
  *   (3) without the flag the time is ignored and the default stays, so a
- *       zeroed struct, which sets neither, changes nothing.
+ *       zeroed struct, which sets neither, changes nothing;
+ *   (4) subscribed_dapp_idle_timeout_s set from C releases a quiet dApp that
+ *       holds a subscription, which the default keeps.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2026 Northeastern University
  * SPDX-License-Identifier: Apache-2.0
@@ -58,9 +60,41 @@ struct Endpoints {
     std::string pub = unique_ipc("pub");
 };
 
-/// A RAN made from C. The caller sets the two idle fields.
+e3_error_t sm_ok(void*) { return 0; }
+void sm_void(void*) {}
+int sm_running(void*) { return 1; }
+e3_error_t sm_control(e3_service_model_handle_t*, void*, uint32_t, uint32_t, uint32_t, uint32_t,
+                      const uint8_t*, size_t, uint32_t) {
+    return 0;
+}
+
+constexpr uint32_t RF = 100;
+
+/// A C Service Model for RF, so that a dApp can subscribe.
+e3_service_model_handle_t* make_sm() {
+    static const uint32_t telemetry[] = {1};
+    // The JSON encoder carries ranFunctionData as a JSON value, so it must be one.
+    static const uint8_t rfd[] = {'{', '}'};
+    e3_c_service_model_desc_t d{};
+    d.name = "CIdleSM";
+    d.version = 1;
+    d.ran_function_id = RF;
+    d.telemetry_ids = telemetry;
+    d.telemetry_ids_len = 1;
+    d.ran_function_data = rfd;
+    d.ran_function_data_len = sizeof(rfd);
+    d.sm_init = sm_ok;
+    d.sm_destroy = sm_void;
+    d.sm_start = sm_ok;
+    d.sm_stop = sm_void;
+    d.sm_is_running = sm_running;
+    d.sm_process_control = sm_control;
+    return e3_service_model_create_from_c(&d);
+}
+
+/// A RAN made from C, with a Service Model for RF. The caller sets the idle fields.
 struct CRan {
-    CRan(const Endpoints& ep, int set_flag, uint32_t idle_s) {
+    CRan(const Endpoints& ep, int set_flag, uint32_t idle_s, uint32_t subscribed_idle_s = 0) {
         e3_config_t cfg{};
         cfg.ran_identifier = "capi-idle-test";
         cfg.link_layer = 1;       // POSIX
@@ -72,8 +106,10 @@ struct CRan {
         cfg.log_level = 0;
         cfg.set_dapp_idle_timeout = set_flag;
         cfg.dapp_idle_timeout_s = idle_s;
+        cfg.subscribed_dapp_idle_timeout_s = subscribed_idle_s;
         agent = e3_agent_create_with_config(&cfg);
-        ok = agent && e3_agent_init(agent) == 0 && e3_agent_start(agent) == 0;
+        ok = agent && e3_agent_init(agent) == 0 && e3_agent_register_sm(agent, make_sm()) == 0 &&
+             e3_agent_start(agent) == 0;
         std::this_thread::sleep_for(100ms);
     }
     ~CRan() {
@@ -167,6 +203,36 @@ TEST(CApiDAppIdle_aTimeWithoutTheFlagIsIgnored) {
     CRan ran(ep, 0, 1);  // would remove the dApp after 1 s if it were applied
     ASSERT_TRUE(ran.ok);
     ASSERT_TRUE(dapp_still_registered_after(ep, ran, 6000ms));
+}
+
+/// Subscribes a dApp to RF, waits `watch`, and says whether the RAN still holds it.
+bool subscribed_dapp_still_registered_after(const Endpoints& ep, CRan& ran,
+                                            std::chrono::milliseconds watch) {
+    E3Agent dapp(dapp_config(ep));
+    if (dapp.start() != ErrorCode::SUCCESS) return false;
+    if (dapp.wait_for_setup(15000ms) != ErrorCode::SUCCESS) return false;
+    if (dapp.subscribe(RF, {1}, {}) != ErrorCode::SUCCESS) return false;
+    if (!wait_until([&] { return e3_agent_subscription_count(ran.agent) == 1u; }, 10000ms)) return false;
+    std::this_thread::sleep_for(watch);
+    const bool held = e3_agent_dapp_count(ran.agent) == 1u;
+    dapp.stop();
+    return held;
+}
+
+TEST(CApiDAppIdle_aTimeForSubscribedDAppsSetFromCRemovesAQuietSubscribedOne) {
+    mkdir("/tmp/dapps", 0777);
+    const Endpoints ep;
+    CRan ran(ep, 1, 1, 2);
+    ASSERT_TRUE(ran.ok);
+    ASSERT_FALSE(subscribed_dapp_still_registered_after(ep, ran, 6000ms));
+}
+
+TEST(CApiDAppIdle_aQuietSubscribedDAppStaysByDefault) {
+    mkdir("/tmp/dapps", 0777);
+    const Endpoints ep;
+    CRan ran(ep, 1, 1);  // removes a dApp with no subscription after 1 s
+    ASSERT_TRUE(ran.ok);
+    ASSERT_TRUE(subscribed_dapp_still_registered_after(ep, ran, 6000ms));
 }
 
 int main() {

@@ -1744,13 +1744,22 @@ void E3Interface::restart_session() {
 }
 
 void E3Interface::remove_idle_dapps() {
-    if (config_.dapp_idle_timeout_s == 0) {
+    if (config_.dapp_idle_timeout_s == 0 && config_.subscribed_dapp_idle_timeout_s == 0) {
         return;
     }
-    const std::chrono::seconds idle_for(config_.dapp_idle_timeout_s);
-    for (uint32_t dapp_id : subscription_manager_->idle_dapps(idle_for)) {
-        E3_LOG_INFO(LOG_TAG) << "dApp " << dapp_id << " sent nothing for "
-                             << config_.dapp_idle_timeout_s << " s, releasing it";
+    // 0 never removes a dApp for being quiet.
+    const auto limit = [](uint32_t seconds) -> std::optional<std::chrono::seconds> {
+        if (seconds == 0) return std::nullopt;
+        return std::chrono::seconds(seconds);
+    };
+    for (uint32_t dapp_id : subscription_manager_->idle_dapps(
+             limit(config_.dapp_idle_timeout_s), limit(config_.subscribed_dapp_idle_timeout_s))) {
+        const bool subscribed = !subscription_manager_->get_dapp_subscriptions(dapp_id).empty();
+        E3_LOG_INFO(LOG_TAG) << "dApp " << dapp_id << (subscribed ? " (subscribed)" : " (no subscription)")
+                             << " sent nothing for "
+                             << (subscribed ? config_.subscribed_dapp_idle_timeout_s
+                                            : config_.dapp_idle_timeout_s)
+                             << " s, releasing it";
 
         // The release goes first. Freeing the id lets the next setup take it, and
         // a dApp filters a release by its own id, so it must name the old owner.
