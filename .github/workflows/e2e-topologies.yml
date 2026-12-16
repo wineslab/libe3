@@ -43,7 +43,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: /opt/libe3/asn1c
-          key: asn1c-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('build_libe3') }}
+          key: asn1c-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('build_libe3', 'scripts/asn1c-patches/*.patch') }}
 
       - name: Install build dependencies
         run: |
@@ -73,7 +73,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: /opt/libe3/asn1c
-          key: asn1c-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('build_libe3') }}
+          key: asn1c-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('build_libe3', 'scripts/asn1c-patches/*.patch') }}
 
       - name: Install build dependencies
         run: |

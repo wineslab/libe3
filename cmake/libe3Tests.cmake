@@ -25,6 +25,7 @@ file(GLOB LIBE3_TEST_SOURCES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} "tests/*.cpp")
 set(LIBE3_ASN1_ONLY_TESTS
     asn1_boundary
     asn1_golden
+    asn1_unknown_extensions
     asn1_host_interposer
     asn1_size
     sm_jer_roundtrip
@@ -291,6 +292,23 @@ if(LIBE3_ENABLE_ASN1 AND UNIX)
         PASS_REGULAR_EXPRESSION "older[ \n]+than[ \n]+1.5.3-124")
     set_tests_properties(test_asn1c_version_old PROPERTIES
         PASS_REGULAR_EXPRESSION "older[ \n]+than[ \n]+1.5.1-44")
+endif()
+
+# libe3_asn1c_check_runtime() on excerpts of the APER runtime: the two forms of the defect of #178
+# (the pin's and the one of asn1c up to 844f9caa) are reported, the patched pin is not.
+if(LIBE3_ENABLE_ASN1 AND UNIX)
+    foreach(_form pin old fixed)
+        add_test(NAME test_asn1c_runtime_${_form}
+            COMMAND ${CMAKE_COMMAND}
+                "-DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
+                "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/asn1c_runtime_${_form}"
+                "-DFORM=${_form}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/libe3CheckAsn1cRuntime.cmake")
+    endforeach()
+    set_tests_properties(test_asn1c_runtime_pin test_asn1c_runtime_old PROPERTIES
+        PASS_REGULAR_EXPRESSION "skips[ \n]+only[ \n]+the[ \n]+first[ \n]+extension[ \n]+addition")
+    set_tests_properties(test_asn1c_runtime_fixed PROPERTIES
+        FAIL_REGULAR_EXPRESSION "CMake Warning|CMake Error")
 endif()
 
 # Integration tests in tests/integration/ are opt-in via
