@@ -136,11 +136,12 @@ A dApp that loses its link reports the reason "connection lost". It may run the 
 procedure again by itself, and then has a new dApp identifier and no subscriptions. An E3 Agent that loses a dApp, or that has heard nothing from it for a long
 time, should send a RELEASE message where the link is still there, and should remove the
 registration and the subscriptions of that dApp. Some implementations do not detect this, so the
-registration stays.
+registration stays. A dApp that holds a subscription can listen and send nothing for a long time.
+An E3 Agent should not remove such a dApp only because it has sent nothing.
 
 ## Identifiers over time
 
-* A dApp identifier is free again as soon as the dApp releases. A new dApp can get the same number.
+* A dApp identifier is free again when the E3 Agent stops holding it, a time after the dApp goes away. A new dApp can then get the same number. An E3 Agent that holds nothing makes it free at once.
 * A subscription identifier is free again as soon as the subscription ends. A new subscription can get the same number.
 * A message identifier is not reused in a realistic run. A 32-bit counter does not wrap.
 * A sequence identifier belongs to one procedure. The component that starts the procedure shall not reuse it while the procedure is open.

@@ -503,9 +503,10 @@ private:
                         Cause cause, std::string detail);
 
     /**
-     * @brief Release and remove every dApp that has been quiet for dapp_idle_timeout_s
+     * @brief Release and remove every dApp that has been quiet for too long
      *
-     * Runs on the expiry thread. Each dApp gets a ReleaseMessage first, then the
+     * dapp_idle_timeout_s applies to a dApp with no subscription,
+     * subscribed_dapp_idle_timeout_s to a dApp with one. Runs on the expiry thread. Each dApp gets a ReleaseMessage first, then the
      * same removal a release from the dApp gets.
      */
     void remove_idle_dapps();

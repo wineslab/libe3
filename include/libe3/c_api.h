@@ -273,7 +273,8 @@ e3_error_t e3_service_model_emit_control_response(
  * Enum values: link_layer: 0=ZMQ, 1=POSIX, 2=URING. transport_layer: 0=SCTP, 1=TCP, 2=IPC.
  * encoding: 0=ASN1, 1=JSON. Use -1 for link_layer, transport_layer, encoding, log_level
  * to keep defaults. Use 0 for setup_port, subscriber_port, publisher_port to keep defaults.
- * Set `set_dapp_idle_timeout` to apply `dapp_idle_timeout_s`; a zeroed struct keeps the default.
+ * Set `set_dapp_idle_timeout` to apply `dapp_idle_timeout_s`, and `set_dapp_id_hold` to apply
+ * `dapp_id_hold_s`; a zeroed struct keeps the defaults.
  */
 typedef struct {
     const char* ran_identifier;  ///< RAN identifier; NULL keeps the default
@@ -294,7 +295,12 @@ typedef struct {
     int io_thread_affinity;  ///< Logical core to pin to; Linux only, best-effort
     /* A flag too, because 0 is a legitimate timeout: it never removes a dApp. */
     int set_dapp_idle_timeout;    ///< Apply `dapp_idle_timeout_s` when non-zero; 0=keep the library default (1800 s)
-    uint32_t dapp_idle_timeout_s; ///< Seconds without a message from a dApp before the RAN releases and removes it; 0=never
+    uint32_t dapp_idle_timeout_s; ///< Seconds without a message from a dApp with no subscription before the RAN releases and removes it; 0=never
+    /* No flag: 0, the default, never removes a subscribed dApp for being quiet. */
+    uint32_t subscribed_dapp_idle_timeout_s; ///< Seconds without a message from a dApp that holds a subscription before the RAN releases and removes it; 0=never (default)
+    /* A flag, because 0 is a legitimate hold: it reuses an id at once. */
+    int set_dapp_id_hold;    ///< Apply `dapp_id_hold_s` when non-zero; 0=keep the library default (60 s)
+    uint32_t dapp_id_hold_s; ///< Seconds the id of a removed dApp stays unused before a new dApp gets it; 0=reuse at once
 } e3_config_t;
 
 /**
