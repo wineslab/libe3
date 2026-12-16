@@ -240,15 +240,24 @@ public:
     std::optional<uint64_t> dapp_generation(uint32_t dapp_id) const;
 
     /**
-     * @brief Registered dApps that have not sent a message for at least @p idle_for
+     * @brief Registered dApps that have been quiet for too long
      *
-     * A dApp that registered and never spoke counts from its registration.
-     * Nothing is removed; the caller decides, then calls unregister_dapp().
+     * A dApp with no live subscription is idle after @p idle_for without a
+     * message from it, and a dApp with one after @p subscribed_idle_for. The
+     * time counts from the dApp's last message, from its registration if it
+     * never spoke, or from the moment its last subscription ran out, whichever
+     * is latest. Nothing is removed; the caller decides, then calls
+     * unregister_dapp().
      *
-     * @param idle_for Time without a message from the dApp
+     * @param idle_for Time without a message for a dApp with no live
+     *        subscription; nullopt never lists one
+     * @param subscribed_idle_for Time without a message for a dApp with a live
+     *        subscription; nullopt, the default, never lists one
      * @return Identifiers of the idle dApps, lowest first
      */
-    std::vector<uint32_t> idle_dapps(std::chrono::seconds idle_for) const;
+    std::vector<uint32_t> idle_dapps(
+        std::optional<std::chrono::seconds> idle_for,
+        std::optional<std::chrono::seconds> subscribed_idle_for = std::nullopt) const;
 
     /**
      * @brief Get all dApps subscribed to a RAN function
@@ -348,6 +357,9 @@ private:
     std::chrono::steady_clock::time_point now() const {
         return clock_ ? clock_() : std::chrono::steady_clock::now();
     }
+
+    /// Whether the dApp holds a subscription whose time has not run out. Call under mutex_.
+    bool has_live_subscription(uint32_t dapp_id, std::chrono::steady_clock::time_point at) const;
 
     static bool is_expired(const SubscriptionDetails& details,
                            std::chrono::steady_clock::time_point at) {

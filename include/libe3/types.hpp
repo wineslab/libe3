@@ -618,16 +618,33 @@ struct E3Config {
     uint32_t send_timeout_ms{1000};    ///< Send operation timeout in milliseconds
 
     /**
-     * @brief Seconds a RAN waits for a message from a dApp before it removes the dApp.
+     * @brief Seconds a RAN waits for a message from a dApp with no subscription before it removes the dApp.
      *
-     * RAN role only. A dApp that sends nothing for this long is told with a
-     * ReleaseMessage, then its registration and subscriptions are dropped and
-     * a RAN function it was the last subscriber of is stopped. Only what the
-     * dApp sends counts, never what the RAN sends to it. A dApp that registered
-     * and never spoke counts from its registration. 0 never removes a dApp for
-     * being quiet. The default is Aerial's 1800 s.
+     * RAN role only. A dApp that holds no live subscription and sends nothing
+     * for this long is told with a ReleaseMessage, then its registration is
+     * dropped. Only what the dApp sends counts, never what the RAN sends to it.
+     * The time counts from the dApp's last message, from its registration if it
+     * never spoke, or from the moment its last subscription ran out, whichever
+     * is latest. A dApp that holds a subscription is kept, as Aerial and OCUDU
+     * do; subscribed_dapp_idle_timeout_s decides for it. 0 never removes a dApp
+     * for being quiet. The default is Aerial's 1800 s.
      */
     uint32_t dapp_idle_timeout_s{1800};
+
+    /**
+     * @brief Seconds a RAN waits for a message from a dApp that holds a subscription before it removes the dApp.
+     *
+     * RAN role only. As dapp_idle_timeout_s, for a dApp that holds a live
+     * subscription: after this long without a message from it, the dApp is
+     * told with a ReleaseMessage, its registration and subscriptions are
+     * dropped, and a RAN function it was the last subscriber of is stopped.
+     * Indications sent to the dApp do not count. 0, the default, never removes
+     * a subscribed dApp for being quiet, as Aerial and OCUDU do: a dApp that
+     * subscribes and then only listens stays. A POSIX RAN removes a dApp whose
+     * connection closes in any case; on ZeroMQ, which cannot see a closed
+     * connection, set this to remove a subscribed dApp that has gone away.
+     */
+    uint32_t subscribed_dapp_idle_timeout_s{0};
 
     /**
      * @brief Milliseconds a dApp waits before it registers with the RAN again (dApp role).
@@ -709,7 +726,7 @@ using Timestamp = std::chrono::time_point<std::chrono::steady_clock>;
 struct DAppEntry {
     uint32_t dapp_identifier{0};  ///< Assigned dApp identifier (1–100)
     Timestamp registered_time;     ///< Monotonic timestamp of when the dApp registered
-    Timestamp last_seen;           ///< Monotonic timestamp of the last message from the dApp, or of its registration
+    Timestamp last_seen;           ///< Monotonic timestamp of the last message from the dApp, of its registration, or of the end of its last subscription, whichever is latest
     uint64_t generation{0};        ///< Counts registrations: an id handed out again gets a higher one
 };
 

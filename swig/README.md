@@ -94,9 +94,9 @@ If the RAN releases the dApp or the connection is lost, `poll_events` returns an
 `E3_EVENT_DISCONNECT` event, the dApp id and the subscriptions are gone, and unless
 `cfg.reconnect_interval_ms` is 0 the session registers again by itself after that many
 milliseconds. It gets a new `dapp_id()` and an `E3_EVENT_SETUP_RESPONSE`; subscribe again
-from there. `release()` and `stop()` end it for good. A RAN also releases a dApp that has
-sent nothing for `dapp_idle_timeout_s` (default 1800), so a dApp that only listens comes
-back about that often.
+from there. `release()` and `stop()` end it for good. A RAN also releases a dApp that holds
+no subscription and has sent nothing for `dapp_idle_timeout_s` (default 1800). A dApp that
+subscribed and then only listens stays, unless the RAN sets `subscribed_dapp_idle_timeout_s`.
 
 A message longer than 262144 octets (`MAX_E3_PDU_SIZE`) is dropped. `poll_events` then returns
 an `E3_EVENT_MESSAGE_DROPPED` event with `dropped_size` (0 where the link cannot say) and

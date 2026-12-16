@@ -92,7 +92,7 @@ in the connectors.
 | A report with `sequence_id` 0 is refused with `INVALID_PARAM` | `e3_interface.cpp:2157` |
 | xApp control from the E3 Agent has no check of `sequence_id`. It returns the message identifier, which is the `requestId` of the answer | `src/core/e3_agent.cpp:238-267` |
 | Release from the dApp: unregister, free identifiers, stop service models | `e3_interface.cpp:1411-1442`; `subscription_manager.cpp:84-138` |
-| RELEASE from the E3 Agent to a dApp that sent nothing for `dapp_idle_timeout_s` (default 1800 s, 0 is off): queued first, then the removal a release from the dApp gets. Only what the dApp sends resets the time | `e3_interface.cpp:1540-1560`; `subscription_manager.cpp:403-410`, `422-434` |
+| RELEASE from the E3 Agent to a dApp with no subscription that sent nothing for `dapp_idle_timeout_s` (default 1800 s, 0 is off), and to a dApp with a subscription that sent nothing for `subscribed_dapp_idle_timeout_s` (default 0, off): queued first, then the removal a release from the dApp gets. Only what the dApp sends resets the time, and so does the end of its last subscription | `E3Interface::remove_idle_dapps`; `SubscriptionManager::touch_dapp`, `idle_dapps`, `has_live_subscription`, `expire_subscriptions` |
 | RELEASE from the E3 Agent: the dApp clears its session | `e3_interface.cpp:1782-1815` |
 | Message identifiers: one counter, 1 to 4294967295 | `e3_interface.cpp:171-178` |
 | A request identifier of 0 is replaced | `e3_interface.cpp:193-200` |

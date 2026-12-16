@@ -294,7 +294,9 @@ typedef struct {
     int io_thread_affinity;  ///< Logical core to pin to; Linux only, best-effort
     /* A flag too, because 0 is a legitimate timeout: it never removes a dApp. */
     int set_dapp_idle_timeout;    ///< Apply `dapp_idle_timeout_s` when non-zero; 0=keep the library default (1800 s)
-    uint32_t dapp_idle_timeout_s; ///< Seconds without a message from a dApp before the RAN releases and removes it; 0=never
+    uint32_t dapp_idle_timeout_s; ///< Seconds without a message from a dApp with no subscription before the RAN releases and removes it; 0=never
+    /* No flag: 0, the default, never removes a subscribed dApp for being quiet. */
+    uint32_t subscribed_dapp_idle_timeout_s; ///< Seconds without a message from a dApp that holds a subscription before the RAN releases and removes it; 0=never (default)
 } e3_config_t;
 
 /**
