@@ -78,10 +78,14 @@ public:
     /**
      * @brief Construct a new Subscription Manager
      *
-     * @param clock Source of "now" for subscription expiry, so tests can move
-     *        time without sleeping. Defaults to std::chrono::steady_clock.
+     * @param clock Source of "now" for subscription expiry, idle times and
+     *        id holds, so tests can move time without sleeping. Defaults to
+     *        std::chrono::steady_clock.
+     * @param dapp_id_hold How long the id of a removed dApp stays unused before
+     *        register_dapp() hands it out again. 0, the default, reuses it at once.
      */
-    explicit SubscriptionManager(SubscriptionClock clock = {});
+    explicit SubscriptionManager(SubscriptionClock clock = {},
+                                 std::chrono::seconds dapp_id_hold = std::chrono::seconds{0});
 
     /**
      * @brief Destructor
@@ -107,17 +111,21 @@ public:
     /**
      * @brief Register a dApp from E3 Setup Request
      *
-     * The SubscriptionManager assigns a unique dApp ID automatically.
+     * The SubscriptionManager assigns the lowest dApp ID in 1..65535 that no
+     * registered dApp holds and that no dApp gave up within the hold time
+     * passed to the constructor.
      *
      * @return std::pair containing:
      *         - ErrorCode::SUCCESS on success, or error code on failure
      *         - The assigned dApp ID (valid only if ErrorCode::SUCCESS)
-     * @return ErrorCode::INTERNAL_ERROR if no IDs available (max 101 dApps)
+     * @return ErrorCode::INTERNAL_ERROR if every ID is in use or held
      */
     std::pair<ErrorCode, uint32_t> register_dapp();
 
     /**
      * @brief Unregister a dApp and clean up all its subscriptions
+     *
+     * Its ID is held for the hold time before register_dapp() hands it out again.
      *
      * @param dapp_id dApp identifier
      * @return ErrorCode::SUCCESS on success
@@ -323,6 +331,8 @@ public:
 
     /**
      * @brief Clear all registrations and subscriptions
+     *
+     * Also forgets the held dApp IDs, so the next registration starts from 1.
      */
     void clear();
 
@@ -333,6 +343,9 @@ private:
     // dApp ID -> registration entry
     std::unordered_map<uint32_t, DAppEntry> registered_dapps_;
     uint64_t last_generation_{0};  ///< Generation of the latest registration, under mutex_
+
+    // dApp ID of a removed dApp -> when it was removed; not handed out until dapp_id_hold_ has passed
+    std::unordered_map<uint32_t, std::chrono::steady_clock::time_point> held_dapp_ids_;
     
     // dApp ID -> set of subscribed RAN function IDs
     std::unordered_map<uint32_t, std::unordered_set<uint32_t>> dapp_subscriptions_;
@@ -353,6 +366,7 @@ private:
     SmLifecycleCallback sm_lifecycle_callback_;
 
     SubscriptionClock clock_;
+    std::chrono::seconds dapp_id_hold_;  ///< How long a removed dApp's ID stays unused
 
     std::chrono::steady_clock::time_point now() const {
         return clock_ ? clock_() : std::chrono::steady_clock::now();

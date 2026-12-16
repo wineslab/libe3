@@ -169,6 +169,8 @@ TEST(E3Config_defaults) {
     // subscribed one, as Aerial and OCUDU do; a dApp retries every second.
     ASSERT_EQ(config.dapp_idle_timeout_s, 1800u);
     ASSERT_EQ(config.subscribed_dapp_idle_timeout_s, 0u);
+    // A RAN holds a removed dApp's id for 60 s before it reuses it, as OCUDU does.
+    ASSERT_EQ(config.dapp_id_hold_s, 60u);
     ASSERT_EQ(config.reconnect_interval_ms, 1000u);
 }
 

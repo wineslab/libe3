@@ -58,7 +58,8 @@ TEST(SubscriptionManager_dapp_ids_are_the_lowest_free_ones) {
     ASSERT_EQ(id2, 2u);
     ASSERT_EQ(id3, 3u);
 
-    // A dApp that disconnects and reconnects gets its id back, however often it does.
+    // With no hold, the default here, an id goes to the next dApp as soon as its
+    // dApp is gone, however often that happens.
     for (int i = 0; i < 5; ++i) {
         ASSERT_TRUE(mgr.unregister_dapp(2) == ErrorCode::SUCCESS);
         auto [r, id] = mgr.register_dapp();
@@ -763,6 +764,84 @@ TEST(SubscriptionManager_an_id_handed_out_again_has_a_new_generation) {
     ASSERT_EQ(again, first);
     ASSERT_TRUE(mgr.dapp_generation(again).has_value());
     ASSERT_TRUE(*mgr.dapp_generation(again) > *before);
+}
+
+TEST(SubscriptionManager_a_held_id_is_skipped_until_its_hold_ends) {
+    FakeClock clock;
+    SubscriptionManager mgr(clock.fn(), 60s);
+    auto [r1, first] = mgr.register_dapp();
+    auto [r2, second] = mgr.register_dapp();
+    ASSERT_EQ(first, 1u);
+    ASSERT_EQ(second, 2u);
+
+    ASSERT_TRUE(mgr.unregister_dapp(first) == ErrorCode::SUCCESS);
+    auto [r3, third] = mgr.register_dapp();
+    ASSERT_TRUE(r3 == ErrorCode::SUCCESS);
+    ASSERT_EQ(third, 3u);  // 1 is held, 2 is in use
+
+    clock.advance(59s);
+    auto [r4, fourth] = mgr.register_dapp();
+    ASSERT_EQ(fourth, 4u);
+
+    // The hold is over: the lowest free id is 1 again.
+    clock.advance(1s);
+    auto [r5, fifth] = mgr.register_dapp();
+    ASSERT_TRUE(r5 == ErrorCode::SUCCESS);
+    ASSERT_EQ(fifth, 1u);
+}
+
+TEST(SubscriptionManager_each_removed_id_has_its_own_hold) {
+    FakeClock clock;
+    SubscriptionManager mgr(clock.fn(), 60s);
+    mgr.register_dapp();  // 1
+    mgr.register_dapp();  // 2
+    mgr.register_dapp();  // 3
+
+    mgr.unregister_dapp(2);
+    clock.advance(30s);
+    mgr.unregister_dapp(1);
+    clock.advance(30s);
+
+    // 2 was removed 60 s ago, 1 only 30 s ago.
+    auto [r1, id] = mgr.register_dapp();
+    ASSERT_EQ(id, 2u);
+    auto [r2, next] = mgr.register_dapp();
+    ASSERT_EQ(next, 4u);
+}
+
+TEST(SubscriptionManager_a_dapp_that_comes_back_within_the_hold_gets_a_new_id) {
+    FakeClock clock;
+    SubscriptionManager mgr(clock.fn(), 60s);
+    std::unordered_set<uint32_t> seen;
+    // A dApp that the RAN releases and that registers again every second.
+    for (int i = 0; i < 10; ++i) {
+        auto [r, id] = mgr.register_dapp();
+        ASSERT_TRUE(r == ErrorCode::SUCCESS);
+        ASSERT_TRUE(seen.insert(id).second);
+        mgr.unregister_dapp(id);
+        clock.advance(1s);
+    }
+    ASSERT_EQ(*std::max_element(seen.begin(), seen.end()), 10u);
+}
+
+TEST(SubscriptionManager_clear_forgets_the_held_ids) {
+    FakeClock clock;
+    SubscriptionManager mgr(clock.fn(), 60s);
+    auto [r1, id] = mgr.register_dapp();
+    mgr.unregister_dapp(id);
+    mgr.clear();
+    auto [r2, again] = mgr.register_dapp();
+    ASSERT_EQ(again, id);
+}
+
+TEST(SubscriptionManager_a_hold_does_not_touch_subscription_ids) {
+    FakeClock clock;
+    SubscriptionManager mgr(clock.fn(), 60s);
+    auto [r, dapp] = mgr.register_dapp();
+    auto [r1, s1] = mgr.add_subscription(dapp, 1);
+    ASSERT_TRUE(mgr.remove_subscription(dapp, 1) == ErrorCode::SUCCESS);
+    auto [r2, s2] = mgr.add_subscription(dapp, 2);
+    ASSERT_EQ(s2, s1);
 }
 
 TEST(SubscriptionManager_generation_of_an_unknown_dapp_is_nothing) {

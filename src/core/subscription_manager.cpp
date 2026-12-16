@@ -31,8 +31,8 @@ uint32_t lowest_free_id(const Map& taken) {
 }
 }
 
-SubscriptionManager::SubscriptionManager(SubscriptionClock clock)
-    : clock_(std::move(clock)) {
+SubscriptionManager::SubscriptionManager(SubscriptionClock clock, std::chrono::seconds dapp_id_hold)
+    : clock_(std::move(clock)), dapp_id_hold_(dapp_id_hold) {
     E3_LOG_DEBUG(LOG_TAG) << "Subscription manager created";
 }
 
@@ -58,18 +58,30 @@ void SubscriptionManager::set_sm_lifecycle_callback(SmLifecycleCallback callback
 std::pair<ErrorCode, uint32_t> SubscriptionManager::register_dapp() {
     std::unique_lock lock(mutex_);
 
-    // Hand out the lowest free id, so a dApp that reconnects gets the same id back
-    // and a live id is never reused.
-    const uint32_t assigned_id = lowest_free_id(registered_dapps_);
+    // Hand out the lowest id that is neither in use nor held. A live id is never
+    // reused, and the id of a dApp that went away stays unused for dapp_id_hold_,
+    // so a late message or an xApp control that names it finds nobody.
+    const auto at = now();
+    for (auto it = held_dapp_ids_.begin(); it != held_dapp_ids_.end();) {
+        it = at - it->second >= dapp_id_hold_ ? held_dapp_ids_.erase(it) : std::next(it);
+    }
+    uint32_t assigned_id = 0;
+    for (uint32_t id = MIN_ID; id <= MAX_ID; ++id) {
+        if (registered_dapps_.count(id) == 0 && held_dapp_ids_.count(id) == 0) {
+            assigned_id = id;
+            break;
+        }
+    }
     if (assigned_id == 0) {
         E3_LOG_ERROR(LOG_TAG) << "No available dApp IDs (range " << MIN_ID
-                              << ".." << MAX_ID << ")";
+                              << ".." << MAX_ID << ", " << held_dapp_ids_.size()
+                              << " held after their dApp went away)";
         return {ErrorCode::INTERNAL_ERROR, 0};
     }
 
     DAppEntry entry;
     entry.dapp_identifier = assigned_id;
-    entry.registered_time = now();
+    entry.registered_time = at;
     entry.last_seen = entry.registered_time;
     entry.generation = ++last_generation_;
     registered_dapps_[assigned_id] = entry;
@@ -121,8 +133,11 @@ ErrorCode SubscriptionManager::unregister_dapp(uint32_t dapp_id) {
         dapp_subscriptions_.erase(sub_it);
     }
 
-    // Remove the dApp registration
+    // Remove the dApp registration. Its id is not handed out again for dapp_id_hold_.
     registered_dapps_.erase(it);
+    if (dapp_id_hold_.count() > 0) {
+        held_dapp_ids_[dapp_id] = now();
+    }
 
     size_t subscriptions_removed = affected_ran_functions.size();
     E3_LOG_INFO(LOG_TAG) << "dApp " << dapp_id << " unregistered, " 
@@ -529,6 +544,7 @@ size_t SubscriptionManager::subscription_count() const {
 void SubscriptionManager::clear() {
     std::unique_lock lock(mutex_);
     registered_dapps_.clear();
+    held_dapp_ids_.clear();
     dapp_subscriptions_.clear();
     ran_function_subscribers_.clear();
     subscription_ids_.clear();

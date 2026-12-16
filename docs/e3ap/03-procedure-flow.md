@@ -66,7 +66,7 @@ identifier and tells it which RAN functions exist.
 ### Procedure
 
 1. The dApp sends a SETUP REQUEST message on the setup channel. The message holds the protocol version, the name of the dApp, the version of the dApp and the vendor.
-2. The E3 Agent decodes the message and assigns the lowest free dApp identifier.
+2. The E3 Agent decodes the message and assigns the lowest free dApp identifier. A dApp identifier that the E3 Agent holds after its dApp went away is not free (see [01-identity-and-registration.md](01-identity-and-registration.md#identifiers)).
 3. The E3 Agent builds the RAN function list from its service models. It leaves out a RAN function that does not fit the limits in [01-identity-and-registration.md](01-identity-and-registration.md#what-the-ran-function-list-holds).
 4. The E3 Agent sends a SETUP RESPONSE message. It sets `requestId` to the message identifier of the request.
 
@@ -360,7 +360,7 @@ The Release procedure ends the session of a dApp.
 ### Procedure from the dApp
 
 1. The dApp sends a RELEASE message with its dApp identifier.
-2. The E3 Agent removes the dApp and all its subscriptions. The dApp identifier and the subscription identifiers become free. A service model that lost its last subscriber stops.
+2. The E3 Agent removes the dApp and all its subscriptions. The subscription identifiers become free. The dApp identifier becomes free when the E3 Agent stops holding it. A service model that lost its last subscriber stops.
 
 There is no response. The dApp does not get an event when the E3 Agent later closes
 the link.
