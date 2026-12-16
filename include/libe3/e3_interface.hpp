@@ -419,6 +419,10 @@ private:
     std::atomic<bool> ran_gone_{false};
     std::atomic<bool> release_sent_{false};
 
+    /// ReleaseMessages in the outbound queue, or being sent. stop() waits for 0
+    /// before it shuts the connector down.
+    std::atomic<uint32_t> releases_in_flight_{0};
+
     // dApp-side setup-complete signal (notified by setup_loop_dapp)
     mutable std::mutex setup_complete_mu_;
     std::condition_variable setup_complete_cv_;
@@ -510,6 +514,10 @@ private:
      * same removal a release from the dApp gets.
      */
     void remove_idle_dapps();
+
+    /// RAN role: queue a ReleaseMessage for every registered dApp and wait, for a
+    /// bounded time, until the outbound thread has sent them. Called by stop().
+    void release_dapps_on_stop();
 
     /// start() and stop() without the lifecycle lock or the reconnect thread.
     ErrorCode start_locked();
