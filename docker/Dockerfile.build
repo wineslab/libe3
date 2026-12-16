@@ -13,8 +13,9 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends sudo ca-certificates libsctp-dev \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
-# Only these two files, so the dependency layer is reused until build_libe3 changes.
+# Only these files, so the dependency layer is reused until build_libe3 or the asn1c patches change.
 COPY build_libe3 VERSION ./
+COPY scripts/asn1c-patches scripts/asn1c-patches
 RUN ./build_libe3 -I
 
 FROM deps AS build

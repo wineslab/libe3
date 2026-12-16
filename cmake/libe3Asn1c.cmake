@@ -76,6 +76,31 @@ function(libe3_check_asn1c_version)
     set(LIBE3_ASN1C_VERSION "${shown}" PARENT_SCOPE)
 endfunction()
 
+# Warns when the APER runtime that asn1c wrote into FILE (its constr_SEQUENCE_aper.c) skips only the
+# first extension addition of a SEQUENCE that the grammar does not declare. The next one is then read
+# as whatever follows the SEQUENCE, so a PDU of a peer with a newer grammar (OCUDU's, for one) fails to
+# decode (#178). build_libe3 patches the asn1c it installs (scripts/asn1c-patches); another asn1c, such
+# as the one OAI keeps in /opt/asn1c, may not be. Two forms of the defect are known: from e4ee5e4 on, a
+# `break` after the skip in SEQUENCE_skip_extension_overflow(); before, a `default:` arm that skips and
+# falls out of the switch to a `break` in SEQUENCE_decode_aper(). Warns once per configure.
+function(libe3_asn1c_check_runtime file)
+    get_property(warned GLOBAL PROPERTY LIBE3_ASN1C_RUNTIME_WARNED)
+    if(warned OR NOT EXISTS "${file}")
+        return()
+    endif()
+    file(READ "${file}" text)
+    set(space "[ \t\r\n]")
+    if(text MATCHES "aper_open_type_skip\\(ctx, pd\\)\\) return -1;${space}+break;"
+       OR text MATCHES "aper_open_type_skip\\(opt_codec_ctx, pd\\)\\)${space}*[{][^}]*[}]${space}*[}]${space}*break;")
+        message(WARNING "The APER decoder that asn1c ${LIBE3_ASN1C_VERSION} (${ASN1C_EXEC}) writes skips only "
+            "the first extension addition of a SEQUENCE that libe3's grammar does not declare, so libe3 cannot "
+            "decode a PDU that carries two of them in a SEQUENCE followed by more data (#178). "
+            "Run ./build_libe3 -I, which installs asn1c with the patches of scripts/asn1c-patches under "
+            "/opt/libe3/asn1c, or apply those patches to this asn1c. test_asn1_unknown_extensions fails with it.")
+        set_property(GLOBAL PROPERTY LIBE3_ASN1C_RUNTIME_WARNED TRUE)
+    endif()
+endfunction()
+
 # Runs asn1c now, at configure time, on one grammar, and puts what it wrote into DESTINATION, touching
 # only the files whose content changed so that a reconfigure does not rebuild the library. The files an
 # asn1c writes depend on its version (the E3AP grammar needed 194 listed files with 940dd5fa; e4ee5e4
@@ -97,6 +122,7 @@ function(libe3_asn1c_generate name)
     if(NOT status EQUAL 0)
         message(FATAL_ERROR "asn1c failed on ${ARG_GRAMMAR}:\n${log}")
     endif()
+    libe3_asn1c_check_runtime("${staging}/constr_SEQUENCE_aper.c")
     file(GLOB written RELATIVE "${staging}" "${staging}/*.c" "${staging}/*.h")
     set_property(GLOBAL PROPERTY LIBE3_ASN1C_FILES_${name} "${written}")
     if(ARG_SHARE_WITH)
