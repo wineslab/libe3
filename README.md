@@ -467,6 +467,7 @@ for local development (IPC) or production deployments.
 | `send_timeout_ms` | uint32_t | Send timeout (ms) |
 | `dapp_idle_timeout_s` | uint32_t | RAN: seconds without a message from a dApp that holds no subscription before it is released and removed (default 1800, 0 never). Only what the dApp sends counts; the time also restarts when its last subscription runs out. In the C API, `e3_config_t` has `dapp_idle_timeout_s` and the flag `set_dapp_idle_timeout`, since 0 is a legitimate value |
 | `subscribed_dapp_idle_timeout_s` | uint32_t | RAN: the same for a dApp that holds a subscription (default 0, never, as Aerial and OCUDU). A POSIX RAN removes a dApp whose connection closes in any case; set this on ZeroMQ to remove a subscribed dApp that has gone away. Also in the C API's `e3_config_t`, where 0 is the default |
+| `dapp_id_hold_s` | uint32_t | RAN: seconds the id of a removed dApp stays unused before a new dApp gets it (default 60, as OCUDU; 0 reuses it at once). A new dApp gets the lowest id that is neither in use nor held. In the C API, `e3_config_t` has `dapp_id_hold_s` and the flag `set_dapp_id_hold`, since 0 is a legitimate value |
 | `reconnect_interval_ms` | uint32_t | dApp: milliseconds between attempts to register again after a release, a lost link or a failed setup (default 1000, 0 never). The new session has a new dApp id and no subscriptions |
 | `receive_buffer_size` | size_t | Receive buffer size (bytes) |
 | `send_buffer_size` | size_t | Send buffer size (bytes) |

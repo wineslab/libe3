@@ -283,7 +283,8 @@ ErrorCode E3Interface::init() {
 
     // Allocate role-specific state. Exactly one is non-null.
     if (config_.role == E3Role::RAN) {
-        subscription_manager_ = std::make_unique<SubscriptionManager>();
+        subscription_manager_ = std::make_unique<SubscriptionManager>(
+            SubscriptionClock{}, std::chrono::seconds(config_.dapp_id_hold_s));
         subscription_manager_->set_sm_lifecycle_callback(
             [this](uint32_t ran_function_id, bool should_start) {
                 on_sm_lifecycle_change(ran_function_id, should_start);
