@@ -93,6 +93,7 @@ in the connectors.
 | xApp control from the E3 Agent has no check of `sequence_id`. It returns the message identifier, which is the `requestId` of the answer | `src/core/e3_agent.cpp:238-267` |
 | Release from the dApp: unregister, free identifiers, stop service models | `e3_interface.cpp:1411-1442`; `subscription_manager.cpp:84-138` |
 | RELEASE from the E3 Agent to a dApp with no subscription that sent nothing for `dapp_idle_timeout_s` (default 1800 s, 0 is off), and to a dApp with a subscription that sent nothing for `subscribed_dapp_idle_timeout_s` (default 0, off): queued first, then the removal a release from the dApp gets. Only what the dApp sends resets the time, and so does the end of its last subscription | `E3Interface::remove_idle_dapps`; `SubscriptionManager::touch_dapp`, `idle_dapps`, `has_live_subscription`, `expire_subscriptions` |
+| RELEASE from the E3 Agent to every registered dApp when the agent stops: queued first, then `stop()` waits up to 500 ms for the outbound thread to send them before it shuts the connector down | `E3Interface::release_dapps_on_stop`, called by `stop_locked`; `releases_in_flight_` |
 | RELEASE from the E3 Agent: the dApp clears its session | `e3_interface.cpp:1782-1815` |
 | Message identifiers: one counter, 1 to 4294967295 | `e3_interface.cpp:171-178` |
 | A request identifier of 0 is replaced | `e3_interface.cpp:193-200` |
@@ -151,6 +152,6 @@ These comments disagree with the code. They are not discrepancies of the protoco
 3. Never end the process on a response that fails to encode. Leave the offending RAN function out.
 4. Refuse a subscription to an unknown RAN function or identifier. Keep the repeat idempotent, and answer it with what the subscription holds.
 5. Detect a dApp that disappears and remove its subscriptions. A closed connection is one sign, silence for a long time is the other.
-6. Send a RELEASE message before you drop a dApp, where the link is still there.
+6. Send a RELEASE message before you drop a dApp, where the link is still there. Send one to every dApp that completed setup when the agent stops.
 7. Bind a dApp identifier to the connection it came on, where you can tell connections apart, and ignore a message that names it on another.
 8. Check your bytes against the pinned vectors.

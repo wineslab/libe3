@@ -8,7 +8,8 @@
  * socket silently reconnected to a RAN that did not know the dApp.
  *
  * Properties verified against a real RAN E3Agent, for ZMQ and POSIX over IPC:
- *   (1) stopping the RAN produces exactly one CONNECTION_LOST callback;
+ *   (1) stopping the RAN produces exactly one RELEASED_BY_RAN callback: the RAN
+ *       releases every dApp before it goes (test_ran_release_on_stop.cpp);
  *   (2) afterwards dapp_id() is empty and subscribe() refuses to send;
  *   (3) stop() then start() on the dApp registers it with a new RAN.
  *
@@ -122,14 +123,15 @@ void run_ran_loss(E3LinkLayer link) {
               static_cast<int>(ErrorCode::SUCCESS));
     ASSERT_TRUE(dapp.dapp_id().has_value());
 
-    // (1) The RAN goes away: exactly one callback, with the right reason.
+    // (1) The RAN goes away: exactly one callback, with the right reason. stop()
+    // sends a release to every dApp, so this is not a lost link.
     ran->stop();
     ran.reset();
     ASSERT_TRUE(log.wait_for(1, 8000ms));
     {
         std::lock_guard<std::mutex> lk(log.mu);
         ASSERT_EQ(static_cast<int>(log.last),
-                  static_cast<int>(DisconnectReason::CONNECTION_LOST));
+                  static_cast<int>(DisconnectReason::RELEASED_BY_RAN));
     }
 
     // (2) The session is gone and nothing is sent to the dead peer.
@@ -271,17 +273,17 @@ void run_release(EncodingFormat enc) {
 }  // namespace
 
 #if LIBE3_HAS_ZMQ
-TEST(DAppRanLoss_zmq_stoppedRanReportsConnectionLost) {
+TEST(DAppRanLoss_zmq_stoppedRanReleasesTheDApp) {
     run_ran_loss(E3LinkLayer::ZMQ);
 }
 #endif
 
 
-TEST(DAppRanLoss_posix_stoppedRanReportsConnectionLost) {
+TEST(DAppRanLoss_posix_stoppedRanReleasesTheDApp) {
     run_ran_loss(E3LinkLayer::POSIX);
 }
 
-TEST(DAppRanLoss_uring_stoppedRanReportsConnectionLost) {
+TEST(DAppRanLoss_uring_stoppedRanReleasesTheDApp) {
     if (!libe3_test::uring_runs_here()) return;
     run_ran_loss(E3LinkLayer::URING);
 }
