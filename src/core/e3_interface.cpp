@@ -40,6 +40,20 @@ constexpr const char* LOG_TAG = "E3Iface";
 // its SM is stopped and the status handler told.
 constexpr auto EXPIRY_SWEEP_INTERVAL = std::chrono::milliseconds(250);
 
+// How long stop() waits for the releases it queued to leave. OCUDU waits as long
+// for its associations to close.
+constexpr auto RELEASE_FLUSH_TIMEOUT = std::chrono::milliseconds(500);
+
+/// Counts a ReleaseMessage as sent, or dropped, when the outbound loop is done
+/// with it, whichever way the loop leaves its turn.
+struct ReleaseDoneGuard {
+    std::atomic<uint32_t>& in_flight;
+    bool is_release;
+    ~ReleaseDoneGuard() {
+        if (is_release) in_flight.fetch_sub(1, std::memory_order_acq_rel);
+    }
+};
+
 /// The dApp that sent @p pdu, or 0 for a PDU that names none (a setup request,
 /// or a type a dApp does not send).
 uint32_t dapp_id_of(const Pdu& pdu) {
@@ -390,6 +404,7 @@ ErrorCode E3Interface::start_locked() {
     }
     ran_gone_.store(false);
     release_sent_.store(false);
+    releases_in_flight_.store(0);
     {
         std::lock_guard<std::mutex> lk(setup_complete_mu_);
         setup_complete_ = false;
@@ -463,6 +478,10 @@ void E3Interface::stop_locked() {
     }
     
     E3_LOG_INFO(LOG_TAG) << "Stopping E3Interface";
+    // The release goes while the outbound thread and the links are still up.
+    if (config_.role == E3Role::RAN && state_.load() == AgentState::RUNNING) {
+        release_dapps_on_stop();
+    }
     state_.store(AgentState::STOPPING);
     should_stop_.store(true);
     
@@ -544,6 +563,34 @@ void E3Interface::stop_locked() {
     E3_LOG_INFO(LOG_TAG) << "E3Interface stopped";
 }
 
+void E3Interface::release_dapps_on_stop() {
+    if (!subscription_manager_ || !response_queue_) return;
+    const std::vector<uint32_t> dapps = subscription_manager_->get_registered_dapps();
+    if (dapps.empty()) return;
+
+    E3_LOG_INFO(LOG_TAG) << "Releasing " << dapps.size() << " dApp(s) before the RAN stops";
+    for (const uint32_t dapp_id : dapps) {
+        Pdu pdu(PduType::RELEASE_MESSAGE);
+        ReleaseMessage release;
+        release.dapp_identifier = dapp_id;
+        pdu.choice = release;
+        pdu.message_id = generate_message_id();
+        queue_outbound(std::move(pdu));
+    }
+
+    // The outbound thread sends them. The connector is shut down only after that,
+    // or the releases would be lost with the queue.
+    const auto deadline = std::chrono::steady_clock::now() + RELEASE_FLUSH_TIMEOUT;
+    while (releases_in_flight_.load(std::memory_order_acquire) > 0) {
+        if (std::chrono::steady_clock::now() >= deadline) {
+            E3_LOG_WARN(LOG_TAG) << "Not every release left within "
+                                 << RELEASE_FLUSH_TIMEOUT.count() << " ms, stopping anyway";
+            break;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+}
+
 ErrorCode E3Interface::queue_outbound(Pdu pdu) {
     if (!response_queue_) {
         return ErrorCode::NOT_INITIALIZED;
@@ -558,8 +605,12 @@ ErrorCode E3Interface::queue_outbound(Pdu pdu) {
         pdu.enqueue_seq = latrec_seq_next();
     const uint64_t seq = pdu.enqueue_seq;
     latrec_tstamp(seq, LATREC_ENQUEUE, 0, static_cast<uint64_t>(pdu.type));
+    // stop() waits for the releases that are still in the queue.
+    const bool is_release = pdu.type == PduType::RELEASE_MESSAGE;
+    if (is_release) releases_in_flight_.fetch_add(1, std::memory_order_acq_rel);
     const ErrorCode rc = response_queue_->push(std::move(pdu));
     if (rc != ErrorCode::SUCCESS) {
+        if (is_release) releases_in_flight_.fetch_sub(1, std::memory_order_acq_rel);
         // NOT_INITIALIZED means shutdown() had already been called on this
         // queue (e.g. a registered SM's own producer thread, not one of
         // E3Interface's own, still emitting in the window between
@@ -862,6 +913,7 @@ void E3Interface::outbound_loop_ran() {
             continue;
         }
         latrec_tstamp(pdu_opt->enqueue_seq, LATREC_DEQUEUE, 0, static_cast<uint64_t>(pdu_opt->type));
+        const ReleaseDoneGuard release_done{releases_in_flight_, pdu_opt->type == PduType::RELEASE_MESSAGE};
         
         // Encode and send
         auto encode_result = encoder_->encode(*pdu_opt);
@@ -1974,6 +2026,7 @@ void E3Interface::outbound_loop_dapp() {
         auto pdu_opt = response_queue_->pop(std::chrono::milliseconds(10));
         if (!pdu_opt) continue;
         latrec_tstamp(pdu_opt->enqueue_seq, LATREC_DEQUEUE, 0, static_cast<uint64_t>(pdu_opt->type));
+        const ReleaseDoneGuard release_done{releases_in_flight_, pdu_opt->type == PduType::RELEASE_MESSAGE};
 
         auto enc = encoder_->encode(*pdu_opt);
         if (!enc) {

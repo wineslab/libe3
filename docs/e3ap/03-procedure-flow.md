@@ -367,7 +367,7 @@ the link.
 
 ### Procedure from the E3 Agent
 
-1. The E3 Agent sends a RELEASE message that names the dApp. An E3 Agent does this before it drops a dApp.
+1. The E3 Agent sends a RELEASE message that names the dApp. An E3 Agent does this before it drops a dApp. An E3 Agent that stops does it for every dApp that completed setup, before it closes the links.
 2. The dApp ignores a RELEASE message for another dApp. Otherwise the dApp clears its session: its dApp identifier, the RAN function list, its subscriptions and its pending requests.
 3. The dApp reports the end to its application with the reason "released by the RAN".
 
