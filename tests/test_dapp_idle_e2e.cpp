@@ -3,16 +3,18 @@
  * @brief A RAN releases and removes a dApp that has sent nothing for too long.
  *
  * A real RAN E3Agent and real dApp E3Agents over ZMQ IPC, with the RAN's idle
- * time at 3 s. Properties verified:
- *   (1) a dApp that goes quiet after subscribing is told with a release, so it
- *       reports RELEASED_BY_RAN, and no sooner than the idle time after its last
- *       message;
+ * times at 3 s. Properties verified:
+ *   (1) a dApp that goes quiet after subscribing is told with a release, when the
+ *       RAN has an idle time for subscribed dApps, so it reports RELEASED_BY_RAN,
+ *       and no sooner than the idle time after its last message;
  *   (2) the RAN then holds nothing for it: no registration, no subscription,
  *       and the RAN function it alone used is stopped, with the status handler
  *       told;
  *   (3) a second dApp that keeps sending reports is untouched, though the RAN
  *       sends it nothing and it receives nothing either;
- *   (4) an idle time of 0 never removes a quiet dApp.
+ *   (4) an idle time of 0 never removes a quiet dApp;
+ *   (5) by default a quiet dApp that holds a subscription stays, as on Aerial and
+ *       OCUDU, and a quiet dApp with no subscription is released.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2026 Northeastern University
  * SPDX-License-Identifier: Apache-2.0
@@ -166,7 +168,8 @@ struct Endpoints {
     std::string pub = unique_ipc("pub");
 };
 
-E3Config make_config(E3Role role, const Endpoints& ep, uint32_t idle_s) {
+E3Config make_config(E3Role role, const Endpoints& ep, uint32_t idle_s,
+                     uint32_t subscribed_idle_s = 0) {
     E3Config c;
     c.role                = role;
     c.link_layer          = E3LinkLayer::ZMQ;
@@ -180,6 +183,7 @@ E3Config make_config(E3Role role, const Endpoints& ep, uint32_t idle_s) {
     c.dapp_name           = "IdleDApp";
     c.dapp_version        = "1.0.0";
     c.dapp_idle_timeout_s = idle_s;
+    c.subscribed_dapp_idle_timeout_s = subscribed_idle_s;
     // A released dApp would register again and be counted again;
     // test_dapp_reconnect.cpp covers that.
     c.reconnect_interval_ms = 0;
@@ -193,7 +197,7 @@ TEST(DAppIdle_zmq_quietDAppIsReleasedAndRemovedAndAChattyOneStays) {
     mkdir("/tmp/dapps", 0777);  // EEXIST is fine
     const Endpoints ep;
 
-    E3Agent ran(make_config(E3Role::RAN, ep, 3));
+    E3Agent ran(make_config(E3Role::RAN, ep, 3, 3));
     auto quiet_sm = std::make_unique<CountingSM>(QUIET_RF);
     auto chatty_sm = std::make_unique<CountingSM>(CHATTY_RF);
     CountingSM* quiet_rf = quiet_sm.get();
@@ -303,7 +307,8 @@ TEST(DAppIdle_zmq_indicationsSentToAQuietDAppDoNotKeepItAlive) {
     mkdir("/tmp/dapps", 0777);
     const Endpoints ep;
 
-    E3Agent ran(make_config(E3Role::RAN, ep, 3));
+    // Only the time for subscribed dApps: it alone releases this one.
+    E3Agent ran(make_config(E3Role::RAN, ep, 0, 3));
     ASSERT_EQ(static_cast<int>(ran.register_sm(std::make_unique<StreamingSM>(QUIET_RF))),
               static_cast<int>(ErrorCode::SUCCESS));
     ASSERT_EQ(static_cast<int>(ran.start()), static_cast<int>(ErrorCode::SUCCESS));
@@ -335,6 +340,51 @@ TEST(DAppIdle_zmq_indicationsSentToAQuietDAppDoNotKeepItAlive) {
     ASSERT_EQ(ran.subscription_count(), 0u);
 
     dapp.stop();
+    ran.stop();
+}
+
+TEST(DAppIdle_zmq_byDefaultAQuietSubscribedDAppStaysAndAQuietBareOneGoes) {
+    mkdir("/tmp/dapps", 0777);
+    const Endpoints ep;
+
+    E3Agent ran(make_config(E3Role::RAN, ep, 3));
+    auto sm = std::make_unique<CountingSM>(QUIET_RF);
+    CountingSM* rf = sm.get();
+    ASSERT_EQ(static_cast<int>(ran.register_sm(std::move(sm))), static_cast<int>(ErrorCode::SUCCESS));
+    ASSERT_EQ(static_cast<int>(ran.start()), static_cast<int>(ErrorCode::SUCCESS));
+    std::this_thread::sleep_for(100ms);
+
+    E3Agent subscribed(make_config(E3Role::DAPP, ep, 0));
+    E3Agent bare(make_config(E3Role::DAPP, ep, 0));
+    DisconnectLog subscribed_log;
+    DisconnectLog bare_log;
+    subscribed.set_disconnect_handler([&](DisconnectReason r) { subscribed_log.record(r); });
+    bare.set_disconnect_handler([&](DisconnectReason r) { bare_log.record(r); });
+    for (E3Agent* d : {&subscribed, &bare}) {
+        ASSERT_EQ(static_cast<int>(d->start()), static_cast<int>(ErrorCode::SUCCESS));
+        ASSERT_EQ(static_cast<int>(d->wait_for_setup(15000ms)), static_cast<int>(ErrorCode::SUCCESS));
+    }
+    const auto bare_setup = std::chrono::steady_clock::now();
+    const uint32_t subscribed_id = *subscribed.dapp_id();
+    ASSERT_EQ(static_cast<int>(subscribed.subscribe(QUIET_RF, {1}, {})), static_cast<int>(ErrorCode::SUCCESS));
+    ASSERT_TRUE(wait_until([&] { return ran.subscription_count() == 1u; }, 15000ms));
+
+    // The dApp with no subscription goes after the idle time.
+    ASSERT_TRUE(bare_log.wait_for(1, 30000ms));
+    ASSERT_TRUE(std::chrono::steady_clock::now() - bare_setup >= 3s);
+    ASSERT_TRUE(bare_log.last == DisconnectReason::RELEASED_BY_RAN);
+
+    // The subscribed one, as quiet, stays well past it.
+    ASSERT_FALSE(subscribed_log.wait_for(1, 3000ms));
+    ASSERT_EQ(ran.dapp_count(), 1u);
+    ASSERT_EQ(ran.subscription_count(), 1u);
+    ASSERT_TRUE(subscribed.dapp_id().has_value());
+    ASSERT_EQ(*subscribed.dapp_id(), subscribed_id);
+    ASSERT_TRUE(rf->is_running());
+    ASSERT_EQ(rf->stops.load(), 0);
+
+    bare.stop();
+    subscribed.stop();
     ran.stop();
 }
 #endif

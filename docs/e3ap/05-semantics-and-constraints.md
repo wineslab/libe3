@@ -136,7 +136,8 @@ A dApp that loses its link reports the reason "connection lost". It may run the 
 procedure again by itself, and then has a new dApp identifier and no subscriptions. An E3 Agent that loses a dApp, or that has heard nothing from it for a long
 time, should send a RELEASE message where the link is still there, and should remove the
 registration and the subscriptions of that dApp. Some implementations do not detect this, so the
-registration stays.
+registration stays. A dApp that holds a subscription can listen and send nothing for a long time.
+An E3 Agent should not remove such a dApp only because it has sent nothing.
 
 ## Identifiers over time
 
