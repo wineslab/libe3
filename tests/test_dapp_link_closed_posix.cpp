@@ -118,6 +118,9 @@ E3Config make_config(E3Role role, const Endpoints& ep, uint32_t idle_s) {
     c.dapp_name           = "LinkClosedDApp";
     c.dapp_version        = "1.0.0";
     c.dapp_idle_timeout_s = idle_s;
+    // (5) checks that a dApp handed the id of a dApp that went away is not touched
+    // when the old connection closes, so the id must go to the next dApp at once.
+    c.dapp_id_hold_s = 0;
     return c;
 }
 

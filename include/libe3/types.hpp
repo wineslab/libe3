@@ -647,6 +647,20 @@ struct E3Config {
     uint32_t subscribed_dapp_idle_timeout_s{0};
 
     /**
+     * @brief Seconds a RAN keeps the id of a removed dApp before it gives the id to a new dApp.
+     *
+     * RAN role only. A dApp is removed when it releases, when it is released
+     * for being quiet, or when its POSIX connection closes. Its id then stays
+     * unused for this long, so that a late message or an xApp control that
+     * still names it finds no dApp, not the next one. A new dApp gets the
+     * lowest id that is neither in use nor held. Setup is refused with
+     * resourceExhausted only when every id in 1..65535 is in use or held.
+     * 0 gives the id to the next dApp at once. The default is OCUDU's 60 s;
+     * Aerial never reuses an id. stop() forgets the held ids.
+     */
+    uint32_t dapp_id_hold_s{60};
+
+    /**
      * @brief Milliseconds a dApp waits before it registers with the RAN again (dApp role).
      *
      * When the RAN releases the dApp or the connection to it is lost, or setup
