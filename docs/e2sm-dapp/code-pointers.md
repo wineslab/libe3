@@ -26,7 +26,7 @@ ships the grammar and a tested codec for it.
 | Item | Value |
 |---|---|
 | E2 RAN function ID | `255` |
-| RAN function revision | `1` (flexric, OAI; OCUDU currently announces `0`, see [interop.md](../interop.md#e2sm-dapp)) |
+| RAN function revision | `1` (flexric, OAI and OCUDU in the E2 Setup; OCUDU sends `2` in its first RIC Service Update, see [interop.md](../interop.md#e2sm-dapp)) |
 | Short name | `E2SM-DAPP` |
 | OID | `1.3.6.1.4.1.53148.1.1.255.3` |
 | Grammar | [`messages/asn1/e2sm_dapp/V1/e2sm_dapp-1.0.0.asn`](../../messages/asn1/e2sm_dapp/V1/e2sm_dapp-1.0.0.asn), module `E2SM-DAPP-IEs`, APER (aligned) |
