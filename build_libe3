@@ -207,6 +207,9 @@ EOF
 # Install ASN.1 compiler from source (used on Debian where package may be outdated)
 install_asn1c_from_source() {
     local pinned_commit="e4ee5e4832b51e6284f0a8ebf6e78dd7260e1dfb"
+    # The patches in scripts/asn1c-patches are applied to the pinned commit before it is built.
+    # Drop a patch only when the commit pinned here contains its fix: the move to v1.5.4 (#163)
+    # needs the APER fix of 0001 (#178) upstream, or keeps 0001.
     # What `asn1c -version` prints for the pin (v1.5.3-124-ge4ee5e48-2026-11-02), and the oldest asn1c
     # libe3 builds with. CMake reads both, as scripts/wheel_deps.sh reads the pin.
     local asn1c_pin_version="1.5.3-124"
@@ -214,7 +217,16 @@ install_asn1c_from_source() {
     # Its own prefix, so that a compiler another project keeps in /opt/asn1c (OAI does) is not replaced.
     # CMake and scripts/wheel_deps.sh read this line, as the pin above.
     local asn1c_prefix="/opt/libe3/asn1c"
-    local build_id="$pinned_commit+nsa"
+    local patch_dir="$SCRIPT_DIR/scripts/asn1c-patches"
+    local patches=("$patch_dir"/*.patch)
+    if [[ ! -f ${patches[0]} ]]; then
+        echo_error "No asn1c patches in $patch_dir: libe3's decoder needs them (#178)."
+        return 1
+    fi
+    # The stamp names the patches too, so that an asn1c built without them (or from a cache) is rebuilt.
+    local patch_hash
+    patch_hash="$(cat "${patches[@]}" | sha256sum | cut -c1-12)"
+    local build_id="$pinned_commit+nsa+$patch_hash"
     local stamp="$asn1c_prefix/.installed-commit"
 
     # Already installed for this exact pinned commit (e.g. restored from a CI
@@ -244,6 +256,9 @@ install_asn1c_from_source() {
         cd /tmp/asn1c
         git checkout "$pinned_commit"
         git log -n1 || true
+        for patch in "${patches[@]}"; do
+            git apply --verbose "$patch"
+        done
         autoreconf -iv
         # asn1c breaks C99 aliasing rules; gcc >= 15 at -O2 miscompiles it (vlm/asn1c#509)
         CFLAGS="-O2 -fno-strict-aliasing" ./configure --prefix "$asn1c_prefix"
