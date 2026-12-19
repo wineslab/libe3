@@ -142,6 +142,7 @@ An E3 Agent should not remove such a dApp only because it has sent nothing.
 ## Identifiers over time
 
 * A dApp identifier is free again when the E3 Agent stops holding it, a time after the dApp goes away. A new dApp can then get the same number. An E3 Agent that holds nothing makes it free at once.
+* A subscription identifier is unique within its dApp. A receiver identifies a subscription by the dApp identifier and the subscription identifier together. A subscription identifier alone can name subscriptions of several dApps.
 * A subscription identifier is free again as soon as the subscription ends. A new subscription can get the same number.
 * A message identifier is not reused in a realistic run. A 32-bit counter does not wrap.
 * A sequence identifier belongs to one procedure. The component that starts the procedure shall not reuse it while the procedure is open.
