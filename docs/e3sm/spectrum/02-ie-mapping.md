@@ -124,7 +124,7 @@ Table: `Spectrum-PRBBlacklistControl`
 | Field | Type | Range | Presence | Description |
 |---|---|---|---|---|
 | `blacklistedPRBs` | SEQUENCE OF INTEGER | list size 0..273, each 0..272 | M | the complete list of PRB indices to block. The index is absolute in the carrier. An empty list clears the block. |
-| `validityPeriod` | INTEGER | 1..3600000 | O | milliseconds that the block stays valid, up to one hour. The RAN decodes it and does not use it. |
+| `validityPeriod` | INTEGER | 1..3600000 | O | milliseconds that the block stays valid, up to one hour. When it runs out, the RAN clears the block. When it is absent, the block does not expire. |
 
 The RAN blocks every listed PRB for all 14 symbols, in uplink and in downlink. The list replaces the
 block that is active. The dApp sends the complete list for every change.
@@ -137,7 +137,7 @@ Table: `Spectrum-SensingPolicyControl`
 |---|---|---|---|---|
 | `maskPerSlot` | SEQUENCE OF INTEGER | list size 1..160, each 0..16383 | M | one 14 bit symbol mask for each slot of a frame. Bit s set means: keep symbol s of that slot free for sensing. |
 | `deactivate` | BOOLEAN | | D | default "FALSE". When "TRUE", the RAN clears the policy and ignores the masks. |
-| `validityPeriod` | INTEGER | 1..3600000 | O | milliseconds that the policy stays valid, up to one hour. The RAN decodes it and uses it only in a log line. |
+| `validityPeriod` | INTEGER | 1..3600000 | O | milliseconds that the policy stays valid, up to one hour. When it runs out, the RAN clears the policy. When it is absent, the policy does not expire. |
 
 The length of `maskPerSlot` shall equal the number of slots in a frame of the RAN. That number is 20
 at 30 kHz subcarrier spacing. A list with another length gets a negative E3 Control Response. A message that

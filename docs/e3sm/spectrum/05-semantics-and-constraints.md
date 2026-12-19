@@ -56,7 +56,7 @@ Table: Meaning of an absent field
 | Field | Absent means |
 |---|---|
 | `beam` | no beam information. A RAN that does not use several beams sends "0". |
-| `validityPeriod` | no validity limit stated |
+| `validityPeriod` | no expiry: the control stays until a new control replaces or clears it |
 | `deactivate` | "FALSE" |
 | `tddSlotPattern` | the cell is an FDD cell |
 | `nrPci` | the RAN does not give the physical cell identity |
@@ -79,8 +79,10 @@ has no value shall omit the field.
 * A PRB that appears twice in the list is blocked once.
 * The scheduler applies the block from the start of a following slot. It marks the PRBs as occupied in
   its resource map, so that every allocation step schedules around them.
-* The `validityPeriod` of the control is accepted. The RAN does not use it. A dApp that needs a block
-  to expire shall send a clearing control itself.
+* When the `validityPeriod` of the block runs out, the RAN shall clear the block, as an empty list
+  does. The period starts when the RAN installs the block.
+* A new block replaces the `validityPeriod` of the block before it. An empty list ends it.
+* A block without `validityPeriod` does not expire.
 
 ## Limits of a PRB block
 
@@ -118,7 +120,10 @@ limits apply. A dApp and an operator shall know them.
   allocation.
 * `deactivate` "TRUE" clears the policy and the masks are ignored.
 * The number of masks shall equal the number of slots in a frame of the RAN.
-* The `validityPeriod` of the policy is accepted. The RAN does not use it. A policy does not expire.
+* When the `validityPeriod` of the policy runs out, the RAN shall clear the policy, as `deactivate`
+  "TRUE" does. The period starts when the RAN installs the policy.
+* A new policy replaces the `validityPeriod` of the policy before it. `deactivate` "TRUE" ends it.
+* A policy without `validityPeriod` does not expire.
 
 ## What does and does not touch the radio
 
