@@ -115,7 +115,7 @@ starts the service model of the RAN function if the dApp is its first subscriber
 
 1. The dApp sends a SUBSCRIPTION REQUEST message on the inbound channel. It names the RAN function and lists the telemetry identifiers and the control identifiers that it wants. It may add a time limit and an interval.
 2. The E3 Agent checks that the dApp is registered.
-3. The E3 Agent adds the subscription. The key of a subscription is the pair of dApp and RAN function. It assigns the lowest free subscription identifier.
+3. The E3 Agent adds the subscription. The key of a subscription is the pair of dApp and RAN function. It assigns a subscription identifier that the dApp does not hold (see [01-identity-and-registration.md](01-identity-and-registration.md#identifiers)).
 4. If this is the first subscriber of the RAN function, the E3 Agent starts the service model.
 5. The E3 Agent sends a SUBSCRIPTION RESPONSE message.
 
@@ -191,8 +191,9 @@ identifier is free again.
 
 ### Unsuccessful operation
 
-The response has `responseCode` "negative" when the subscription identifier is
-unknown, belongs to another dApp, or has already ended. The cause is notFound, or
+The response has `responseCode` "negative" when the dApp holds no subscription with
+that identifier: the identifier is unknown, is held only by another dApp, or its
+subscription has already ended. The cause is notFound, or
 setupRequired when the dApp has not completed the Setup procedure.
 
 ### Abnormal conditions
