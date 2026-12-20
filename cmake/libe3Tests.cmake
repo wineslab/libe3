@@ -16,6 +16,8 @@ target_include_directories(libe3_test_framework INTERFACE
 )
 
 file(GLOB LIBE3_TEST_SOURCES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} "tests/*.cpp")
+# A *_fixture.cpp is a helper program that a script test runs, not a test.
+list(FILTER LIBE3_TEST_SOURCES EXCLUDE REGEX "_fixture\\.cpp$")
 
 # Tests that hardcode the ASN.1 wire format: test_asn1_size exercises the
 # APER encoder directly, and test_e2e_report_path configures its agent and
@@ -393,6 +395,22 @@ if(Python3_Interpreter_FOUND)
                      "${CMAKE_CURRENT_SOURCE_DIR}/include/libe3/latrec.h")
 else()
     message(STATUS "Skipping test_latrec_reader: no Python 3 interpreter")
+endif()
+
+# --- the JSON Schema of E3AP --------------------------------------------------
+# messages/json/V1/e3ap-1.0.0.schema.json describes what the JSON encoder writes.
+# json_schema_fixture writes every message with the encoder and the Python test
+# validates each one, so the schema and the encoder cannot drift apart. Skipped
+# (77) when the jsonschema module is missing.
+if(LIBE3_ENABLE_JSON AND Python3_Interpreter_FOUND)
+    add_executable(json_schema_fixture "${CMAKE_CURRENT_SOURCE_DIR}/tests/json_schema_fixture.cpp")
+    target_link_libraries(json_schema_fixture PRIVATE libe3::libe3)
+    add_test(NAME test_json_schema
+             COMMAND ${Python3_EXECUTABLE}
+                     "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_json_schema.py"
+                     $<TARGET_FILE:json_schema_fixture>
+                     "${CMAKE_CURRENT_SOURCE_DIR}/messages/json/V1/e3ap-1.0.0.schema.json")
+    set_tests_properties(test_json_schema PROPERTIES SKIP_RETURN_CODE 77)
 endif()
 
 # --- the link comparison of the full-loop benchmark ---------------------------

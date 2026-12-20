@@ -336,7 +336,8 @@ install_dependencies() {
             protobuf-compiler \
             libprotobuf-dev \
             swig \
-            python3-dev
+            python3-dev \
+            python3-jsonschema
         # Build and install asn1c from source (some distros ship old versions)
         INSTALLER="apt-get"
         install_asn1c_from_source
@@ -354,7 +355,8 @@ install_dependencies() {
             protobuf-compiler \
             protobuf-devel \
             swig \
-            python3-devel
+            python3-devel \
+            python3-jsonschema
         # The distribution's asn1c (0.9.29) is older than libe3 builds with
         INSTALLER="dnf"
         install_asn1c_from_source
@@ -371,7 +373,8 @@ install_dependencies() {
             nlohmann-json \
             protobuf \
             swig \
-            python
+            python \
+            python-jsonschema
         echo_warning "asn1c: the distribution's (0.9.29) is too old. Build mouse07410/asn1c v1.5.1-44 or newer, or pass -DASN1C_EXEC."
     else
         echo_error "Unsupported package manager. Please install dependencies manually:"
@@ -381,6 +384,7 @@ install_dependencies() {
         echo "  - libzmq (optional, for ZMQ transport)"
         echo "  - liburing >= 2.3 (optional, Linux, for the io_uring link)"
         echo "  - ninja (optional, for faster builds)"
+        echo "  - the Python 3 module jsonschema (optional, for test_json_schema)"
         exit 1
     fi
     

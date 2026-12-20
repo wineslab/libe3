@@ -175,6 +175,23 @@ changes the bytes.
 
 ## JSON
 
+JSON is for development, for debugging, and for peers that support no other
+encoding. It is not an encoding for deployment. Text parsing costs time on the
+low-latency path. An implementation that serves a deployment shall use APER or
+Protobuf.
+
+The JSON encoding is not the JSON Encoding Rules of ASN.1 (JER, ITU-T X.697). JER
+writes every `OCTET STRING` as hexadecimal text. In E3AP the payloads of the
+service models, the names and the versions are `OCTET STRING`s. JER would carry
+all of them as hexadecimal text, and only a change of the grammar (open types for
+the payloads, string types for the names) would avoid it.
+
+The JSON Schema `messages/json/V1/e3ap-1.0.0.schema.json` of the libe3 repository
+states what a sender writes in machine-readable form: the members of each message,
+their ranges and the form of the payloads. If the schema and this clause disagree,
+this clause takes precedence. A receiver ignores a member that the schema does not
+define.
+
 An implementation shall encode an `E3-PDU` as one flat JSON object. The object has
 the members `type`, `id` and `timestamp`. The members of the message follow at the
 same level.
