@@ -3,8 +3,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Write vectors/{aper,json,pb}.json, the PDUs that gen_pcap.py puts in captures.
 
-  aper  the 20 APER PDUs that tests/test_asn1_golden.cpp pins (libe3's own encoder's output)
-  json  the Aerial dApps v1.1.0 examples that tests/test_interop_aerial.cpp decodes
+  aper  the APER PDUs of tests/e3ap_golden_pdus.hpp, which tests/test_asn1_golden.cpp pins
+        (libe3's own encoder's output)
+  json  the Aerial dApps examples that tests/test_interop_aerial.cpp decodes
   pb    the APER vectors again, encoded as Protobuf by the stock protobuf library, so the
         bytes do not come from the code under test
 
@@ -34,7 +35,7 @@ def aper_vectors():
     import asn1tools
 
     codec = asn1tools.compile_files(os.path.join(ROOT, "messages/asn1/V1/e3ap-1.0.0.asn1"), "per")
-    src = open(os.path.join(ROOT, "tests/test_asn1_golden.cpp")).read()
+    src = open(os.path.join(ROOT, "tests/e3ap_golden_pdus.hpp")).read()
     out = []
     for name, h in re.findall(r'\{"(\w+)",\s*make\([^"]*?"([0-9a-f]{20,})"\}', src, re.S):
         pdu = codec.decode("E3-PDU", bytes.fromhex(h))

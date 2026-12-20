@@ -29,9 +29,9 @@ precedence = "override"
 SPDX-FileCopyrightText = "Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved."
 SPDX-License-Identifier = "Apache-2.0"
 
-# JSON has no comments, so a JSON Schema cannot carry the header inline.
+# JSON has no comments, so a JSON Schema or a vector file cannot carry the header inline.
 [[annotations]]
-path = "messages/json/**/*.schema.json"
+path = ["messages/json/**/*.schema.json", "tests/vectors/*.json"]
 SPDX-FileCopyrightText = "Copyright (c) 2026 Northeastern University"
 SPDX-License-Identifier = "Apache-2.0"
 
