@@ -8,9 +8,13 @@
  * id 42, timestamp 1756800000123456789, one PDU per procedure), so OCUDU can
  * re-pin against them.
  *
+ * The PDUs and their bytes are in e3ap_golden_pdus.hpp, which the published
+ * vector file tests/vectors/e3ap-1.0.0.json is also made from.
+ *
  * A failure here means the wire format changed. If that was intended, update
- * the hex below and add a row to the change ledger in docs/interop.md in the
- * same PR; if not, the change is a bug.
+ * the hex in e3ap_golden_pdus.hpp, regenerate the vector file, and add a row
+ * to the change ledger in docs/interop.md in the same PR; if not, the change
+ * is a bug.
  *
  * The second half feeds libe3 the 11 PDUs OCUDU recorded from libe3 0.1.3
  * (grammar before 3be38cd, release 0.2.0) and checks that the current decoder
@@ -21,6 +25,7 @@
  */
 
 #include "test_framework.hpp"
+#include "e3ap_golden_pdus.hpp"
 #include "libe3/e3_encoder.hpp"
 #include "libe3/types.hpp"
 
@@ -29,11 +34,9 @@
 #include <vector>
 
 using namespace libe3;
+using namespace e3ap_golden;
 
 namespace {
-
-constexpr uint32_t kMessageId = 42;
-constexpr uint64_t kTimestamp = 1756800000123456789ull;
 
 std::string to_hex(const std::vector<uint8_t>& bytes) {
     static const char* digits = "0123456789abcdef";
@@ -50,179 +53,6 @@ std::vector<uint8_t> from_hex(const std::string& hex) {
     for (size_t i = 0; i + 1 < hex.size(); i += 2) {
         out.push_back(static_cast<uint8_t>(std::stoul(hex.substr(i, 2), nullptr, 16)));
     }
-    return out;
-}
-
-struct Golden {
-    const char* name;
-    Pdu pdu;
-    const char* hex;
-};
-
-Pdu make(PduType type, PduChoice choice) {
-    Pdu pdu(type);
-    pdu.message_id = kMessageId;
-    pdu.timestamp = kTimestamp;
-    pdu.choice = std::move(choice);
-    return pdu;
-}
-
-std::vector<Golden> goldens() {
-    std::vector<Golden> out;
-
-    SetupRequest setup_request;
-    setup_request.e3ap_protocol_version = "1.0.0";
-    setup_request.dapp_name = "vector-dapp";
-    setup_request.dapp_version = "0.1.3";
-    setup_request.vendor = "wineslab";
-    out.push_back({"SetupRequest", make(PduType::SETUP_REQUEST, setup_request), "4029081861684accc3cd150080312e302e3028766563746f722d6461707020302e312e331c77696e65736c6162"});
-
-    SetupResponse setup_response;
-    setup_response.request_id = kMessageId;
-    setup_response.response_code = ResponseCode::POSITIVE;
-    setup_response.e3ap_protocol_version = "1.0.0";
-    setup_response.dapp_identifier = 7;
-    setup_response.ran_identifier = "vector-ran";
-    RanFunctionDef function;
-    function.ran_function_identifier = 1;
-    function.telemetry_identifier_list = {1, 2};
-    function.control_identifier_list = {1};
-    function.ran_function_data = {0xde, 0xad};
-    setup_response.ran_function_list = {function};
-    out.push_back({"SetupResponse", make(PduType::SETUP_RESPONSE, setup_response), "4029081861684accc3cd150b802912766563746f722d72616e20312e302e3000060200000002000000010001000002dead"});
-
-    SubscriptionRequest subscription_request;
-    subscription_request.dapp_identifier = 7;
-    subscription_request.ran_function_identifier = 1;
-    subscription_request.telemetry_identifier_list = {1, 2};
-    subscription_request.subscription_time = 60;
-    subscription_request.periodicity = 100;
-    out.push_back({"SubscriptionRequest",
-                   make(PduType::SUBSCRIPTION_REQUEST, subscription_request), "4029081861684accc3cd1513000600000002000000010000003c0064"});
-
-    SubscriptionDelete subscription_delete;
-    subscription_delete.dapp_identifier = 7;
-    subscription_delete.subscription_id = 1;
-    out.push_back({"SubscriptionDelete",
-                   make(PduType::SUBSCRIPTION_DELETE, subscription_delete), "4029081861684accc3cd151800060000"});
-
-    SubscriptionResponse subscription_response;
-    subscription_response.request_id = kMessageId;
-    subscription_response.dapp_identifier = 7;
-    subscription_response.response_code = ResponseCode::POSITIVE;
-    subscription_response.subscription_id = 1;
-    out.push_back({"SubscriptionResponse",
-                   make(PduType::SUBSCRIPTION_RESPONSE, subscription_response), "4029081861684accc3cd152200290006000000"});
-
-    IndicationMessage indication;
-    indication.dapp_identifier = 7;
-    indication.ran_function_identifier = 1;
-    indication.protocol_data = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16};
-    out.push_back({"IndicationMessage", make(PduType::INDICATION_MESSAGE, indication), "4029081861684accc3cd152800060000000f0102030405060708090a0b0c0d0e0f10"});
-
-    DAppControlAction control;
-    control.dapp_identifier = 7;
-    control.ran_function_identifier = 1;
-    control.control_identifier = 1;
-    control.action_data = {0xaa, 0xbb};
-    out.push_back({"DAppControlAction", make(PduType::DAPP_CONTROL_ACTION, control), "4029081861684accc3cd15300006000000000001aabb"});
-
-    DAppReport report;
-    report.dapp_identifier = 7;
-    report.ran_function_identifier = 1;
-    report.report_data = {0xcc};
-    report.sequence_id = 9;
-    out.push_back({"DAppReport", make(PduType::DAPP_REPORT, report), "4029081861684accc3cd15380006000000080000cc"});
-
-    XAppControlAction xapp;
-    xapp.dapp_identifier = 7;
-    xapp.ran_function_identifier = 1;
-    xapp.xapp_control_data = {0xee, 0xff};
-    xapp.sequence_id = 9;
-    out.push_back({"XAppControlAction", make(PduType::XAPP_CONTROL_ACTION, xapp), "4029081861684accc3cd15400006000000080001eeff"});
-
-    ReleaseMessage release;
-    release.dapp_identifier = 7;
-    out.push_back({"ReleaseMessage", make(PduType::RELEASE_MESSAGE, release), "4029081861684accc3cd15480006"});
-
-    MessageAck ack;
-    ack.request_id = kMessageId;
-    ack.response_code = ResponseCode::NEGATIVE;
-    out.push_back({"MessageAck", make(PduType::MESSAGE_ACK, ack), "4029081861684accc3cd15502980"});
-
-    ControlResponse response;
-    response.request_id = kMessageId;
-    response.dapp_identifier = 7;
-    response.ran_function_identifier = 1;
-    response.control_identifier = 1;
-    response.response_code = ResponseCode::POSITIVE;
-    out.push_back({"ControlResponse", make(PduType::CONTROL_RESPONSE, response), "4029081861684accc3cd1558002900060000000000"});
-
-    ControlResponse response_with_outcome = response;
-    response_with_outcome.control_outcome = std::vector<uint8_t>{0xca, 0xfe};
-    out.push_back({"ControlResponseWithOutcome", make(PduType::CONTROL_RESPONSE, response_with_outcome), "4029081861684accc3cd15588029000600000000000001cafe"});
-
-    // requestAck is the first extension addition of both controls. A control that
-    // does not ask is the DAppControlAction and XAppControlAction above, unchanged.
-    DAppControlAction control_asking = control;
-    control_asking.request_ack = true;
-    out.push_back({"DAppControlActionRequestAck", make(PduType::DAPP_CONTROL_ACTION, control_asking), "4029081861684accc3cd15340006000000000001aabb010180"});
-
-    XAppControlAction xapp_asking = xapp;
-    xapp_asking.request_ack = true;
-    out.push_back({"XAppControlActionRequestAck", make(PduType::XAPP_CONTROL_ACTION, xapp_asking), "4029081861684accc3cd15440006000000080001eeff010180"});
-
-    // The reason a RAN gives with a refusal. cause and detail are the first
-    // extension additions of all three responses.
-    SetupResponse setup_refused;
-    setup_refused.request_id = kMessageId;
-    setup_refused.response_code = ResponseCode::NEGATIVE;
-    setup_refused.ran_identifier = "vector-ran";
-    setup_refused.cause = Cause::UNSUPPORTED_PROTOCOL_VERSION;
-    setup_refused.detail = "unsupported version";
-    out.push_back({"SetupResponseRefused", make(PduType::SETUP_RESPONSE, setup_refused), "4029081861684accc3cd150c002992766563746f722d72616e03800120150013756e737570706f727465642076657273696f6e"});
-
-    SubscriptionResponse subscription_refused;
-    subscription_refused.request_id = kMessageId;
-    subscription_refused.dapp_identifier = 7;
-    subscription_refused.response_code = ResponseCode::NEGATIVE;
-    subscription_refused.cause = Cause::UNSUPPORTED_IDENTIFIER;
-    subscription_refused.detail = "unknown telemetry identifier 7";
-    out.push_back({"SubscriptionResponseRefused",
-                   make(PduType::SUBSCRIPTION_RESPONSE, subscription_refused), "4029081861684accc3cd15240029000683c0013020001e756e6b6e6f776e2074656c656d65747279206964656e7469666965722037"});
-
-    // A granted subscription, with the two extension additions that follow
-    // cause and detail: their place in the extension bitmap is what the
-    // grammar order fixes.
-    SubscriptionResponse subscription_granted;
-    subscription_granted.request_id = kMessageId;
-    subscription_granted.dapp_identifier = 7;
-    subscription_granted.response_code = ResponseCode::POSITIVE;
-    subscription_granted.subscription_id = 1;
-    subscription_granted.telemetry_identifier_list = std::vector<uint32_t>{1, 2};
-    subscription_granted.control_identifier_list = std::vector<uint32_t>{};
-    subscription_granted.ran_function_identifier = 1;
-    subscription_granted.periodicity = 100;
-    out.push_back({"SubscriptionResponseGranted",
-                   make(PduType::SUBSCRIPTION_RESPONSE, subscription_granted), "4029081861684accc3cd15278029000600000000020000000100000660020000020064"});
-
-    MessageAck ack_refused;
-    ack_refused.request_id = kMessageId;
-    ack_refused.response_code = ResponseCode::NEGATIVE;
-    ack_refused.cause = Cause::NOT_FOUND;
-    ack_refused.detail = "no subscription to this RAN function";
-    out.push_back({"MessageAckRefused", make(PduType::MESSAGE_ACK, ack_refused), "4029081861684accc3cd15542981c001402600246e6f20737562736372697074696f6e20746f20746869732052414e2066756e6374696f6e"});
-
-    ControlResponse response_refused;
-    response_refused.request_id = kMessageId;
-    response_refused.dapp_identifier = 7;
-    response_refused.ran_function_identifier = 1;
-    response_refused.control_identifier = 1;
-    response_refused.response_code = ResponseCode::NEGATIVE;
-    response_refused.cause = Cause::NOT_FOUND;
-    response_refused.detail = "no subscription to this RAN function";
-    out.push_back({"ControlResponseRefused", make(PduType::CONTROL_RESPONSE, response_refused), "4029081861684accc3cd155b0029000600000000a000246e6f20737562736372697074696f6e20746f20746869732052414e2066756e6374696f6e"});
-
     return out;
 }
 

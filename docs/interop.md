@@ -54,7 +54,7 @@ No peer is run in CI. What CI does check is messages the peers wrote, and the by
 | libe3 | POSIX over SCTP | ASN.1 | either | `test_role_pair_sctp` and the SCTP cases of the connector tests, on a host with the sctp kernel module; CI (`E2E dApp Integration`, POSIX and io_uring over SCTP) |
 | libe3 | io_uring (the POSIX wire), over IPC, TCP or SCTP, against itself and against POSIX in both directions | ASN.1 | either | the POSIX connector and pair tests run again with `--link uring` and mixed (`*_uring`, `*_uring_ran_posix_dapp`, `*_posix_ran_uring_dapp` in CTest), `test_uring_connector`; CI (`E2E dApp Integration`, uring cells) |
 | libe3 | ZMQ or POSIX, over IPC or TCP | JSON, Protobuf | either | CI unit and equivalence tests; the live example runs are manual |
-| Aerial | ZMQ | JSON | dApp | CI for the messages: all 17 examples that Aerial published with dApps v1.1.0 (`99b10eb`) decode. Source for the rest |
+| Aerial | ZMQ | JSON | dApp | CI for the messages: all 18 examples that Aerial published with dApps v1.2.1 (`aed8e997`) decode. Source for the rest |
 | OCUDU | SCTP, and libe3's ZMQ link | ASN.1 (APER) or Protobuf | dApp | Source. SCTP is off by default in libe3 (`LIBE3_ENABLE_SCTP`); libe3's SCTP tests skip on a host without the sctp kernel module. OCUDU's grammar is libe3 0.6.0's with OCUDU's additions after each extension marker (`schemas/e3/e3ap-shared-1.0.0.asn1`); libe3's grammar has not changed since 0.6.0. OCUDU records runs of libe3 0.6.0's dApp against its agent over both links (`tests/interop/libe3/README.md`); libe3 has not run them |
 | OAI | ASN.1 or JSON, chosen at runtime by the `encoding` option of the gNB's E3 configuration (`asn1`, `json` or `protobuf`) | Same | OAI runs the RAN side, libe3 the library underneath | Source. Upstream OAI accepts only `libe3>=0.0.10, <0.2.0`, so it needs a rebuild for anything since 0.2.0 |
 
@@ -182,29 +182,37 @@ stated there.
 What CI checks against messages or bytes that did not come from the code under test. Added in
 [#102](https://github.com/wineslab/libe3/issues/102).
 
+**libe3, reference vectors.** `tests/vectors/e3ap-1.0.0.json` is the set of E3AP vectors that
+libe3 publishes for its peers ([#200](https://github.com/wineslab/libe3/issues/200)). It gives 26
+E3-PDUs, from `tests/e3ap_golden_pdus.hpp`, as the APER octets, the Protobuf octets and the JSON
+text that libe3's encoders write. Every vector has APER and Protobuf octets. JSON carries a payload
+only as nested JSON, so the eight PDUs with raw payloads have no JSON text, and six PDUs with JSON
+payloads give every message type a JSON form. `test_e3ap_vectors` checks every encoder of the build
+against the file and every JSON text against the JSON Schema. A change of the octets of a vector
+is a wire change and needs a ledger row. `tests/vectors/README.md` says how a peer uses the file and how to regenerate
+it.
+
 **Aerial, JSON.** `tests/fixtures/aerial/e3_message_examples.json` is NVIDIA's own example file,
-copied unchanged from aerial-sample-apps `99b10eb` (`tests/fixtures/README.md` says how to update it).
-`tests/test_interop_aerial.cpp` decodes all 17 messages in it and re-encodes each. They cover nine of
-libe3's twelve message types; Aerial publishes no `dAppReport`, `xAppControlAction` or `controlResponse`.
-The differences the test pins, so neither side can change them silently:
+copied unchanged from aerial-sample-apps `aed8e997` (dApps v1.2.1; `tests/fixtures/README.md` says how
+to update it). `tests/test_interop_aerial.cpp` decodes all 18 messages in it and re-encodes each. They
+cover nine of libe3's twelve message types; Aerial publishes no `dAppReport`, `xAppControlAction` or
+`controlResponse`. The differences the test pins, so neither side can change them silently:
 
 - Aerial sends no `timestamp`; libe3 reads it as 0 and writes one.
-- Aerial's subscription response names the granted lists `telemetryGrantedList` and
-  `controlGrantedList`; libe3 reads them and writes `telemetryIdentifierList` and
-  `controlIdentifierList`.
 - A negative reply carries a free-text `message`, and a negative setup response has no
   `ranIdentifier`; libe3 reads the text as `detail` and writes `detail`, with a `cause`, never
   `message`, and reads the missing identifier as empty.
 - An indication carries a `subscriptionId` and a `messageAck` a `dAppIdentifier`; libe3 reads neither.
 - `ranFunctionData` is a JSON array in Aerial's setup response; libe3 keeps it as it came.
 
-**libe3, ASN.1.** `tests/test_asn1_golden.cpp` pins the APER bytes of one PDU per message type, in the
-shape OCUDU keeps (id 42, timestamp 1756800000123456789), so OCUDU can re-pin against them. A change to
+**libe3, ASN.1.** `tests/test_asn1_golden.cpp` pins the APER bytes of the PDUs of
+`tests/e3ap_golden_pdus.hpp`, at least one per message type, in the shape OCUDU keeps (id 42, timestamp 1756800000123456789), so OCUDU can re-pin against them. A change to
 those bytes is a wire change and needs a ledger row. The same file checks that the 11 PDUs OCUDU
 recorded from libe3 0.1.3 are refused with `DECODE_FAILED`. It pins `controlResponse` at index 11 and
 `requestAck` on both controls, and every earlier vector, the ack's included, keeps its bytes.
 
-Not covered: anything from OAI, and any live Aerial or OCUDU agent.
+Not covered: anything from OAI, any live Aerial or OCUDU agent, and octets written by OCUDU's own
+codec, which OCUDU does not publish.
 
 ## When the RAN goes away
 
@@ -631,7 +639,7 @@ The E2SM-DAPP codec does not depend on them.
 
 Every statement about Aerial is *Source* (dApps v1.2.1 `aed8e997`, agent Release 26.2.1 `1d15a7ec`),
 and the rows are asks, not claims about what Aerial will do. The conformance test decodes the examples
-of dApps v1.1.0 (`99b10eb`), so the difference in the first row is pinned for those examples.
+of dApps v1.2.1 (`aed8e997`), so the difference in the first row is pinned for those examples.
 
 At these commits Aerial names the granted lists of a subscription response `telemetryIdentifierList`
 and `controlIdentifierList`, as libe3 does ([`e3_agent.cpp` L1586 to L1587](https://github.com/NVIDIA/aerial-cuda-accelerated-ran/blob/1d15a7ec60febce23f271a1e09b1a32a74976c33/cuPHY-CP/data_lake/e3_agent.cpp#L1586-L1587),
@@ -652,6 +660,7 @@ libe3 reads both, so that ask is gone.
 | Sets no size limit on its ZeroMQ sockets: the agent's publisher has no `maxmsgsize` and no high-water mark and sends without looking at the result, and the dApp manager receives into a `zmq::message_t` of any size. It sends one JSON message per indication with an entry in `ues[]` for each UE, 593 octets for PUSCH and 641 for SRS (E3SM-L1-KPM Table 8-21). cuPHY bounds the entries, not the message: 192 transport blocks per cell group (256 with `ENABLE_64C`), 20 cells (40) and 512 SRS users. That makes a PUSCH indication of 192 UEs about 122 KB and an SRS one of 512 UEs about 328 KB; both are estimates from the code and the table, not measured. Read at the commits above, as cited on [#175](https://github.com/wineslab/libe3/issues/175) | Split the data of a slot over several indications, as E3SM-L1-KPM chapter 06 says ("Indications above the limits"), or cap `ues[]`, so that no message is above 262144 octets | libe3 refuses a PDU above 262144 octets on every link and encoding. An SRS indication above it is dropped with a log line, and the application is told through the dropped-message handler |
 | Counts subscription ids with one 32-bit counter for the whole process: from 1, one more per subscription, never reused ([`e3_agent.cpp` L1177 to L1181](https://github.com/NVIDIA/aerial-cuda-accelerated-ran/blob/1d15a7ec60febce23f271a1e09b1a32a74976c33/cuPHY-CP/data_lake/e3_agent.cpp#L1177-L1181)). The schema gives the id no upper bound ([`e3_message_schemas.json` L224 to L227](https://github.com/NVIDIA/aerial-sample-apps/blob/aed8e9978b3cf376f3026883a8d4a1a9e4bb08c7/dapps/docs/e3_message_schemas.json#L224-L227), [#185](https://github.com/wineslab/libe3/issues/185)) | Keep the id in 1..65535: wrap after 65535, and skip an id that the dApp still holds. Give the id that range in the schema | E3AP gives a subscription id the range 1 to 65535 and makes it unique within its dApp. After 65535 subscriptions in one process, Aerial's ids leave that range |
 | Defines its JSON in its own JSON Schema (draft-07), with no grammar behind it and no code that reads it ([`e3_message_schemas.json`](https://github.com/NVIDIA/aerial-sample-apps/blob/aed8e9978b3cf376f3026883a8d4a1a9e4bb08c7/dapps/docs/e3_message_schemas.json), [#199](https://github.com/wineslab/libe3/issues/199)) | Use libe3's JSON Schema, `messages/json/V1/e3ap-1.0.0.schema.json`, in place of its own. The rows above list where Aerial's messages differ from it | One definition of the JSON encoding, derived from the grammar, that a third JSON peer can follow and test against |
+| Runs no test that compares an E3 message with an expected one. The examples file and the JSON Schema are documents only ([#200](https://github.com/wineslab/libe3/issues/200)) | Decode libe3's reference vectors, `tests/vectors/e3ap-1.0.0.json`, in CI: the JSON text of each vector. Refresh the copy with each libe3 release | A change of the JSON on either side then fails a test before it reaches a live link |
 | ZMQ and JSON only ([#85](https://github.com/wineslab/libe3/issues/85)) | Nothing in libe3 or in Aerial. A RAN that serves Aerial and OCUDU runs one agent for each | Each peer talks to an agent configured for its link and encoding |
 
 ## OCUDU: what to change to align
@@ -662,6 +671,7 @@ Every statement about OCUDU is *Source* (dApp platform `6ec72045`), and the rows
 |---|---|---|
 | E2SM-DAPP: OCUDU announces RAN function revision 1 in the E2 Setup and advances the revision by one before each RIC Service Update, so its first update carries revision 2. flexric and OAI keep 1 ([`e2sm_dapp_asn1_packer.cpp` L67 to L70](https://gitlab.com/ocudu/work_groups/wg2_ai_ran/ocudu-dapp-platform/-/blob/6ec7204510d954beff2d91bcc8281379b4161c12/lib/e2/e2sm/e2sm_dapp/e2sm_dapp_asn1_packer.cpp#L67-70), [`e2sm_dapp_impl.cpp` L202 to L203](https://gitlab.com/ocudu/work_groups/wg2_ai_ran/ocudu-dapp-platform/-/blob/6ec7204510d954beff2d91bcc8281379b4161c12/lib/e2/e2sm/e2sm_dapp/e2sm_dapp_impl.cpp#L202-203); [#207](https://github.com/wineslab/libe3/issues/207)) | Send the revision of the E2SM-DAPP documents as the RAN function revision. It stays 1 until the documents move to version 2 | The revision follows the version of the documents, not the count of RIC Service Updates. See item 3.10 of [E2SM-DAPP](#e2sm-dapp) |
 | E2SM-DAPP: OCUDU checks the `PrintableString` alphabet of a name on encode, and only the length on decode, so it decodes a name with a character outside the alphabet ([`e2sm_dapp.cpp` L143 to L160](https://gitlab.com/ocudu/work_groups/wg2_ai_ran/ocudu-dapp-platform/-/blob/6ec7204510d954beff2d91bcc8281379b4161c12/lib/asn1/e2sm/e2sm_dapp.cpp#L143-160); [#208](https://github.com/wineslab/libe3/issues/208)) | Check the `PrintableString` alphabet on decode, and refuse such a name | libe3's E2SM-DAPP specification says that a receiver refuses such a name, and libe3's codec does (item 5.5 of [E2SM-DAPP](#e2sm-dapp)). A decoder that accepts it gives a value that no encoder writes again. In the long term, libe3 proposes `OCTET STRING` for these names, so that no alphabet applies |
+| E3AP: OCUDU pins the vectors of libe3 0.6.0 (`2d337a4`) and publishes no octets of its own codec ([#200](https://github.com/wineslab/libe3/issues/200)) | Take the pinned libe3 vectors from `tests/vectors/e3ap-1.0.0.json` at the libe3 release that OCUDU targets; `scripts/regen_libe3_vectors.py` already rewrites them when the libe3 submodule moves. Publish the octets that OCUDU's own codec writes for the same PDUs | libe3 then decodes OCUDU's octets in CI, as it decodes Aerial's examples, and a change on either side fails a test |
 
 At `6ec72045`, OCUDU's E3AP grammar is libe3's grammar, which has not changed since libe3 0.6.0, with
 OCUDU's additions after each extension marker (`schemas/e3/e3ap-shared-1.0.0.asn1`;
@@ -701,6 +711,7 @@ sets. Each tag is the version in its `VERSION` file.
 
 | Change | PR | Kind | Who has to act | Since |
 |---|---|---|---|---|
+| Tests: libe3 publishes reference vectors for its peers, `tests/vectors/e3ap-1.0.0.json`: the APER octets, the Protobuf octets and the JSON text that its encoders write for 26 E3-PDUs. The PDUs move from `tests/test_asn1_golden.cpp` to `tests/e3ap_golden_pdus.hpp`, which both tests read; six new PDUs carry payloads that are JSON text. `test_e3ap_vectors` checks every encoder of the build against the file. Aerial's examples move from dApps v1.1.0 to v1.2.1 ([#200](https://github.com/wineslab/libe3/issues/200)) | [#243](https://github.com/wineslab/libe3/pull/243) | Tests, nothing on the wire | OCUDU and Aerial can pin the file. The 20 earlier PDUs keep their APER bytes | 0.7.4 |
 | E3AP: JSON is for development, for debugging and for peers that support no other encoding, not for deployment, which uses APER or Protobuf. The JSON encoding is not JER. The JSON Schema `messages/json/V1/e3ap-1.0.0.schema.json` states what a sender writes, and a test checks libe3's JSON encoder against it ([#199](https://github.com/wineslab/libe3/issues/199)) | [#242](https://github.com/wineslab/libe3/pull/242) | Specification | A JSON peer can validate its messages against the schema. Aerial is asked to use it in place of its own. Nothing changes on the wire. `./build_libe3 -I` installs the Python module jsonschema for the test | 0.7.4 |
 | E3AP: a subscription identifier is unique within its dApp. The dApp identifier and the subscription identifier together identify a subscription, and two dApps can hold the same subscription identifier. The E3 Agent assigns one in 1..65535 that the dApp does not hold; the specification no longer requires the lowest free number ([#185](https://github.com/wineslab/libe3/issues/185)) | [#240](https://github.com/wineslab/libe3/pull/240) | Specification | A tool or a dApp that keys subscriptions by the subscription identifier alone adds the dApp identifier. OCUDU at `6ec72045` already counts for each dApp. libe3 does not change: it still assigns the lowest number that no dApp holds | 0.7.4 |
 | E3SM-SPEC: the RAN clears a PRB block or a sensing policy when its `validityPeriod` runs out, as OCUDU does. A block or a policy without `validityPeriod` does not expire, and a new one replaces the period of the one before it. The specification said that the RAN does not use the field. The unit stays milliseconds, 1..3600000 ([#217](https://github.com/wineslab/libe3/issues/217)) | [#239](https://github.com/wineslab/libe3/pull/239) | Specification | A RAN that implements E3SM-SPEC. OCUDU at `6ec72045` already does this. OAI's E3 agent, at the revisions on this page, takes seconds and ignores the field. A dApp that sends `validityPeriod` gets its control ended after that many milliseconds. libe3 does not change | 0.7.4 |
