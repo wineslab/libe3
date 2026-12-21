@@ -54,11 +54,18 @@ Table: Identifiers in E3AP
 | Message identifier | 1 to 4294967295 | the sender of each message | one message |
 | Sequence identifier | 1 to 4294967295 | the component that starts a procedure | one detection-to-mitigation procedure |
 
-The E3 Agent assigns the lowest free number for a dApp identifier and for a
-subscription identifier. A subscription identifier becomes free again as soon as its
-subscription ends. A late message or an xApp control can still name a dApp after the
-dApp goes away. So the E3 Agent should hold the dApp identifier for a time, for example
-60 seconds, before it assigns the identifier again. A held dApp identifier is not free.
+The E3 Agent assigns the lowest free number for a dApp identifier. A late message or an
+xApp control can still name a dApp after the dApp goes away. So the E3 Agent should
+hold the dApp identifier for a time, for example 60 seconds, before it assigns the
+identifier again. A held dApp identifier is not free.
+
+A subscription identifier is unique within its dApp. The dApp identifier and the
+subscription identifier together identify a subscription, and two dApps can hold the
+same subscription identifier. The E3 Agent shall assign a subscription identifier in
+the range 1 to 65535 that the dApp does not hold. How it chooses among the free
+numbers is not specified: for example, the lowest free number, or a counter for each
+dApp that skips the numbers in use. A subscription identifier becomes free again as
+soon as its subscription ends.
 
 The RAN function identifier of E3AP is not the RAN function identifier of the E2
 interface. See [E2SM-DAPP, identity](../e2sm-dapp/01-identity-and-registration.md#12-two-things-named-ran-function-id).
