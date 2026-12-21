@@ -151,6 +151,7 @@ local function walk_aper(prefix, types, node, path, depth)
     walk_aper(prefix, types, node.t, path .. ".item", depth + 1)
   elseif k == "int" then reg(prefix, path, int_ftype(node))
   elseif k == "oct" then reg(prefix, path, (rn and TEXT_REFS[rn]) and "str" or "bytes")
+  elseif k == "bits" then reg(prefix, path, "bytes")
   elseif k == "bool" then reg(prefix, path, "bool")
   elseif k == "enum" then reg(prefix, path, "enum", nil, enum_values(node))
   else error("unknown kind " .. tostring(k)) end
@@ -499,6 +500,32 @@ decode_aper = function(r, types, node, path, name)
     end
     local out = mk(name, path, "oct", s, st, #s, rn)
     out.frag = fragmented
+    return out
+  elseif k == "bits" then
+    -- X.691 16: a fixed size of up to 16 bits is not aligned; any other size is aligned, after
+    -- its length when the size is not fixed. Shown as octets, first bit in the high bit.
+    local lo, hi = node.lo or 0, node.hi
+    local n
+    if hi and lo == hi then
+      n = lo
+      if n > 16 then r:align() end
+    else
+      local frag
+      n, frag = sized_length(r, lo, hi)
+      if frag then error("fragmented BIT STRING") end
+      if n > 0 then r:align() end
+    end
+    local st = r.p >> 3
+    local parts = {}
+    local left = n
+    while left > 0 do
+      local take = math.min(8, left)
+      parts[#parts + 1] = string.char((r:bits(take) << (8 - take)) & 0xFF)
+      left = left - take
+    end
+    local s = table.concat(parts)
+    local out = mk(name, path, "oct", s, st, #s, rn)
+    out.nbits = n
     return out
   end
   error("unsupported schema kind " .. tostring(k))

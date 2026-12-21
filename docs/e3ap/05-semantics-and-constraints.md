@@ -173,7 +173,9 @@ side.
 ### Lost links
 
 A dApp that loses its link reports the reason "connection lost". It may run the Setup
-procedure again by itself, and then has a new dApp identifier and no subscriptions. An E3 Agent that loses a dApp, or that has heard nothing from it for a long
+procedure again by itself, and then has a new dApp identifier and no subscriptions. It
+presents the same `dAppInstance` again, and a changed `ranInstance` in the response tells
+it that the E3 Agent restarted. An E3 Agent that loses a dApp, or that has heard nothing from it for a long
 time, should send a RELEASE message where the link is still there, and should remove the
 registration and the subscriptions of that dApp. An E3 Agent that stops should send a RELEASE message to every dApp that completed setup before it closes the links. Some implementations do not detect this, so the
 registration stays. A dApp that holds a subscription can listen and send nothing for a long time.
@@ -186,6 +188,7 @@ An E3 Agent should not remove such a dApp only because it has sent nothing.
 * A subscription identifier is free again as soon as the subscription ends. A new subscription can get the same number.
 * A message identifier is not reused in a realistic run. A 32-bit counter does not wrap.
 * A sequence identifier belongs to one procedure. The component that starts the procedure shall not reuse it while the procedure is open.
+* A `dAppInstance` stays the same for as long as the dApp runs, across every new setup. A `ranInstance` stays the same from one start of the E3 Agent to its next stop. A dApp that sees a new `ranInstance` knows that the E3 Agent lost its registration and its subscriptions.
 
 ## Subscription time
 

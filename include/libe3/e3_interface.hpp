@@ -47,6 +47,9 @@ using DAppStatusChangedHandler = std::function<void()>;
 
 // dApp-side handlers (RAN -> dApp PDU dispatch)
 using SetupResponseHandler = std::function<void(const SetupResponse&)>;
+/// Called when the ranInstance of a setup response differs from the one of the previous setup:
+/// the RAN restarted. @param previous The ranInstance of the previous setup @param current The new one
+using RanRestartHandler = std::function<void(const E3Instance& previous, const E3Instance& current)>;
 using SubscriptionResponseHandler = std::function<void(const SubscriptionResponse&)>;
 using IndicationHandler = std::function<void(const IndicationMessage&)>;
 using XAppControlHandler = std::function<void(const XAppControlAction&)>;
@@ -194,6 +197,12 @@ public:
     void set_setup_response_handler(SetupResponseHandler handler) {
         setup_response_handler_ = std::move(handler);
     }
+    /// Set the callback for a RAN that restarted, called before the setup response handler. @param handler Callback to call
+    void set_ran_restart_handler(RanRestartHandler handler) {
+        ran_restart_handler_ = std::move(handler);
+    }
+    /// The dAppInstance that this interface presents at every setup (dApp role). @return The 16 octets
+    const E3Instance& dapp_instance() const { return dapp_instance_; }
     /// Set the callback for a SubscriptionResponse. @param handler Callback to call
     void set_subscription_response_handler(SubscriptionResponseHandler handler) {
         subscription_response_handler_ = std::move(handler);
@@ -398,6 +407,7 @@ private:
 
     // dApp-side handlers
     SetupResponseHandler setup_response_handler_;
+    RanRestartHandler ran_restart_handler_;
     SubscriptionResponseHandler subscription_response_handler_;
     IndicationHandler indication_handler_;
     XAppControlHandler xapp_control_handler_;
@@ -415,6 +425,15 @@ private:
     };
     std::mutex pending_controls_mu_;
     std::unordered_map<uint64_t, PendingControl> pending_controls_;  ///< Keyed by dApp id and request id
+
+    /// dApp role: the dAppInstance, random, made once in the constructor so that it stays the
+    /// same across reconnects and restarts of this interface.
+    E3Instance dapp_instance_{};
+    /// RAN role: the ranInstance, random, made again at every start.
+    E3Instance ran_instance_{};
+    /// dApp role: the ranInstance of the previous positive setup response, if it had one. Only
+    /// the setup loop reads and writes it, and one setup loop runs at a time.
+    std::optional<E3Instance> last_ran_instance_;
 
     /// dApp role: how many of the ids it sent are kept to match a MessageAck with.
     static constexpr size_t SENT_MESSAGES_KEPT = 1024;

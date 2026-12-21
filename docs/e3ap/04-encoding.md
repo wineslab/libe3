@@ -165,12 +165,16 @@ message by the size of its elements.
 A decoder shall ignore an extension addition that it does not know. `cause` and
 `detail` are the first extension additions of `E3-SetupResponse` and
 `E3-SubscriptionResponse` and `E3-MessageAck`, in that order. In `E3-SubscriptionResponse`
-`ranFunctionIdentifier` and `periodicity` follow them. `requestAck` is the first and only
+`ranFunctionIdentifier` and `periodicity` follow them. In `E3-SetupResponse` `capabilities`
+and `ranInstance` follow them. `capabilities` and `dAppInstance` are the extension additions of
+`E3-SetupRequest`, in that order. `requestAck` is the first and only
 extension addition of `E3-DAppControlAction` and `E3-XAppControlAction`. A sender writes it
 only when it is "true", so the bytes of a control that does not ask do not change. APER
 sends one presence bit for each extension addition of the grammar, so the order is
 part of the encoding: a decoder that has the additions in another order reads one
-field as another. A change of a constraint is not an extension addition either. It
+field as another. The number of presence bits is the number of additions that the
+sender's grammar has, so a grammar with more additions writes a longer bitmap for the
+same message, and both decode it. A change of a constraint is not an extension addition either. It
 changes the bytes.
 
 ## JSON
@@ -208,6 +212,7 @@ Table: Rules of the JSON encoding
 | `timestamp` | written on every message. The value 0 means that there is no timestamp |
 | Payload fields | a JSON object or array. `ranFunctionData`, `actionData`, `reportData`, `xAppControlData` and `controlOutcome` shall be an object or an array. An empty payload does not encode, and an empty `controlOutcome` is not written. `protocolData` may be any valid JSON value |
 | `requestAck` | the JSON value `true`, written only when it is true. A decoder reads a missing member and `false` as "false" |
+| `dAppInstance`, `ranInstance` | 32 hexadecimal digits for the 16 octets, written in lowercase. A decoder also reads uppercase. A value that is not 16 octets does not decode. `capabilities` is not part of the JSON encoding |
 | Wrapper | a message with a nested `data` wrapper is refused |
 | Granted lists | `telemetryIdentifierList` and `controlIdentifierList` of a SUBSCRIPTION RESPONSE are present when the E3 Agent reports them. A missing list means "not reported". An empty list means "none granted". A decoder may also read the names `telemetryGrantedList` and `controlGrantedList` |
 | Missing fields | a decoder sets a missing field to 0 or to the empty string. It does not refuse the message |
@@ -249,6 +254,7 @@ Table: Rules of the Protobuf encoding
 | Granted lists | a wrapper message `IdentifierList` makes "not reported" differ from "none granted" |
 | Response code | an enumeration with the values "positive" (0) and "negative" (1). A value that is not "negative" reads as "positive" |
 | Cause | an enumeration `Cause` with the values of `E3-Cause`, and an `optional string detail`, on the four messages that carry them (SETUP RESPONSE, SUBSCRIPTION RESPONSE, MESSAGE ACK and CONTROL RESPONSE). A value that is not in the enumeration reads as unspecified |
+| Extension additions | `capabilities` (`optional uint64`, bit n of `E3-Capabilities` in bit n) and `dapp_instance` or `ran_instance` (`optional bytes`, 16 bytes) have the numbers 100 and 101 in SETUP REQUEST and SETUP RESPONSE. An instance of another length does not decode |
 | Unknown fields | a decoder ignores them |
 | Empty envelope | an envelope with no `oneof` case does not decode |
 
@@ -384,7 +390,14 @@ E3 DEFINITIONS AUTOMATIC TAGS ::= BEGIN
         dAppName             E3-Name,
         dAppVersion          E3-Version,
         vendor               E3-Name,
-        ...
+        ...,
+        -- OCUDU's optional features, in OCUDU's place, so that dAppInstance is
+        -- where OCUDU writes it. libe3 reads it, does not act on it and does not
+        -- send it (wineslab/libe3#176).
+        capabilities         E3-Capabilities OPTIONAL,
+        -- An identity that the dApp presents again at every setup, so that the
+        -- RAN can tell a dApp that returns from a new one.
+        dAppInstance         E3-Identifier OPTIONAL
     }
 
     E3-SetupResponse ::= SEQUENCE {
@@ -396,7 +409,13 @@ E3 DEFINITIONS AUTOMATIC TAGS ::= BEGIN
         ranFunctionList      SEQUENCE (SIZE (0..64)) OF E3-RanFunctionDefinition OPTIONAL,
         ...,
         cause                E3-Cause OPTIONAL,
-        detail               E3-Text OPTIONAL
+        detail               E3-Text OPTIONAL,
+        -- OCUDU's granted features, in OCUDU's place. libe3 reads it, does not act
+        -- on it and does not send it.
+        capabilities         E3-Capabilities OPTIONAL,
+        -- Changes when the RAN restarts, so that a dApp can tell a restart from a
+        -- link that was only interrupted.
+        ranInstance          E3-Identifier OPTIONAL
     }
 
     E3-SubscriptionRequest ::= SEQUENCE {
@@ -562,6 +581,21 @@ E3 DEFINITIONS AUTOMATIC TAGS ::= BEGIN
 
     -- UTF-8 text of up to 512 bytes, carried as an OCTET STRING as E3-Name is.
     E3-Text ::= OCTET STRING (SIZE (0..512))
+
+    -- A 16-octet identity, OCUDU's type: dAppInstance and ranInstance.
+    E3-Identifier ::= OCTET STRING (SIZE (16))
+
+    -- OCUDU's optional features of the shared grammar, its type and its bits. A
+    -- peer sets the bits of the features it implements; a bit a peer does not
+    -- know is ignored. libe3 implements none of them.
+    E3-Capabilities ::= BIT STRING {
+        fragmentation(0),
+        byReference(1),
+        radioTime(2),
+        dataChannel(3),
+        subscriptionModification(4),
+        serviceUpdate(5)
+    } (SIZE (1..64))
 
     -- Nanoseconds since the Unix epoch on the realtime (UTC) clock. Never
     -- subtract it from a monotonic stamp.

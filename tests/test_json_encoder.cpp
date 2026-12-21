@@ -990,6 +990,53 @@ TEST(JsonEncoder_decode_takes_a_message_longer_than_60000_octets_up_to_the_limit
     }
 }
 
+// dAppInstance and ranInstance (E3-Identifier) are 32 hexadecimal digits. libe3 writes lowercase,
+// reads either case, and refuses a value that is not 16 octets.
+static EncodeResult<Pdu> decode_text(const std::string& text) {
+    return make_encoder()->decode(reinterpret_cast<const uint8_t*>(text.data()), text.size());
+}
+
+static std::string setup_request_with_instance(const std::string& instance) {
+    return R"({"type":"setupRequest","id":1,"e3apProtocolVersion":"1.0.0","dAppName":"d",)"
+           R"("dAppVersion":"1","vendor":"v","dAppInstance":)" + instance + "}";
+}
+
+TEST(JsonEncoder_instance_is_lowercase_hex) {
+    const E3Instance id{0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77,
+                        0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff};
+    auto request = make_encoder()->encode_setup_request(1, "1.0.0", "d", "1", "v", id);
+    ASSERT_TRUE(request.has_value());
+    const std::string request_text(request->buffer.begin(), request->buffer.end());
+    ASSERT_TRUE(request_text.find(R"("dAppInstance":"00112233445566778899aabbccddeeff")") != std::string::npos);
+
+    auto response = make_encoder()->encode_setup_response(2, 1, ResponseCode::POSITIVE, std::string("1.0.0"), 3u,
+                                                          "ran", std::nullopt, std::nullopt, std::nullopt, id);
+    ASSERT_TRUE(response.has_value());
+    const std::string response_text(response->buffer.begin(), response->buffer.end());
+    ASSERT_TRUE(response_text.find(R"("ranInstance":"00112233445566778899aabbccddeeff")") != std::string::npos);
+    auto decoded = make_encoder()->decode(*response);
+    ASSERT_TRUE(decoded.has_value());
+    ASSERT_TRUE(std::get<SetupResponse>(decoded->choice).ran_instance == id);
+}
+
+TEST(JsonEncoder_instance_is_read_in_either_case) {
+    auto decoded = decode_text(setup_request_with_instance(R"("00112233445566778899AABBCCDDEEFF")"));
+    ASSERT_TRUE(decoded.has_value());
+    const auto& req = std::get<SetupRequest>(decoded->choice);
+    ASSERT_TRUE(req.dapp_instance.has_value());
+    ASSERT_EQ(static_cast<int>((*req.dapp_instance)[10]), 0xaa);
+    ASSERT_EQ(static_cast<int>((*req.dapp_instance)[15]), 0xff);
+}
+
+TEST(JsonEncoder_instance_that_is_not_16_octets_does_not_decode) {
+    for (const char* bad : {R"("0011")", R"("00112233445566778899aabbccddeeff00")",
+                            R"("0011223344556677889gaabbccddeeff")", "17", "null"}) {
+        auto decoded = decode_text(setup_request_with_instance(bad));
+        ASSERT_FALSE(decoded.has_value());
+    }
+    ASSERT_TRUE(decode_text(setup_request_with_instance(R"("00112233445566778899aabbccddeeff")")).has_value());
+}
+
 int main() {
     return RUN_ALL_TESTS();
 }

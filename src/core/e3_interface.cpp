@@ -18,6 +18,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <random>
 #include <signal.h>
 #include <string>
 #include <tuple>
@@ -208,6 +209,29 @@ bool wire_text_fits(const char* field, const std::string& value, size_t max_byte
     }
     return true;
 }
+
+// dAppInstance and ranInstance: 16 random octets.
+E3Instance random_instance() {
+    std::random_device source;
+    E3Instance id{};
+    for (size_t i = 0; i < id.size(); i += 4) {
+        const uint32_t word = source();
+        for (size_t k = 0; k < 4; ++k) {
+            id[i + k] = static_cast<uint8_t>(word >> (8 * k));
+        }
+    }
+    return id;
+}
+
+std::string instance_to_string(const E3Instance& id) {
+    static const char digits[] = "0123456789abcdef";
+    std::string text;
+    for (uint8_t octet : id) {
+        text.push_back(digits[octet >> 4]);
+        text.push_back(digits[octet & 0x0F]);
+    }
+    return text;
+}
 } // anonymous namespace
 
 uint32_t E3Interface::generate_message_id() {
@@ -259,6 +283,9 @@ E3Interface::E3Interface(const E3Config& config)
         Logger::instance().set_log_file(log_path);
     }
     Logger::instance().set_level(config.log_level);
+    if (config.role == E3Role::DAPP) {
+        dapp_instance_ = random_instance();
+    }
     E3_LOG_INFO(LOG_TAG) << "E3Interface created (role=" << role_to_string(config.role) << ")";
 }
 
@@ -385,6 +412,11 @@ ErrorCode E3Interface::start_locked() {
     
     E3_LOG_INFO(LOG_TAG) << "Starting E3Interface (role=" << role_to_string(config_.role) << ")";
     should_stop_.store(false);
+    if (config_.role == E3Role::RAN) {
+        // Before any thread starts: the setup loop reads it.
+        ran_instance_ = random_instance();
+        E3_LOG_INFO(LOG_TAG) << "ranInstance " << instance_to_string(ran_instance_);
+    }
 
     // A start after stop(), whether or not the interface ever ran: the connector
     // was disposed and its shutdown flag is set, and stop() shut the queues down.
@@ -1329,7 +1361,11 @@ void E3Interface::handle_setup_request(const SetupRequest& request, uint32_t req
             name_or_unknown(config_.ran_identifier),
             ran_function_list,
             refusal_cause,
-            refusal_detail
+            refusal_detail,
+            // As OCUDU: on a positive response only.
+            response_code == ResponseCode::POSITIVE
+                ? std::optional<E3Instance>(ran_instance_)
+                : std::nullopt
         );
     };
     auto encode_result = encode_response();
@@ -1946,7 +1982,8 @@ void E3Interface::setup_loop_dapp() {
         config_.e3ap_version,
         config_.dapp_name,
         config_.dapp_version,
-        name_or_unknown(config_.vendor)
+        name_or_unknown(config_.vendor),
+        dapp_instance_
     );
     if (!enc) {
         E3_LOG_ERROR(LOG_TAG) << "Failed to encode SetupRequest";
@@ -2195,6 +2232,17 @@ void E3Interface::handle_setup_response(const SetupResponse& resp) {
     if (dapp_state_ && resp.response_code == ResponseCode::POSITIVE) {
         uint32_t dapp_id = resp.dapp_identifier.value_or(0);
         dapp_state_->record_setup_response(dapp_id, resp.ran_function_list);
+    }
+    if (resp.response_code == ResponseCode::POSITIVE) {
+        // Compared only when both setups carry a ranInstance.
+        if (last_ran_instance_ && resp.ran_instance && *last_ran_instance_ != *resp.ran_instance) {
+            E3_LOG_WARN(LOG_TAG) << "The RAN restarted: ranInstance " << instance_to_string(*last_ran_instance_)
+                                 << " is now " << instance_to_string(*resp.ran_instance);
+            if (ran_restart_handler_) {
+                ran_restart_handler_(*last_ran_instance_, *resp.ran_instance);
+            }
+        }
+        last_ran_instance_ = resp.ran_instance;
     }
     if (setup_response_handler_) {
         setup_response_handler_(resp);

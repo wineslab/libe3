@@ -93,7 +93,7 @@ def main() -> int:
     for k in ("E3_EVENT_NONE", "E3_EVENT_INDICATION", "E3_EVENT_XAPP_CONTROL",
               "E3_EVENT_SUBSCRIPTION_RESPONSE", "E3_EVENT_SETUP_RESPONSE",
               "E3_EVENT_MESSAGE_ACK", "E3_EVENT_CONTROL_RESPONSE", "E3_EVENT_DISCONNECT",
-              "E3_EVENT_MESSAGE_DROPPED"):
+              "E3_EVENT_MESSAGE_DROPPED", "E3_EVENT_RAN_RESTARTED"):
         if not hasattr(libe3py, k):
             print(f"FAIL: libe3py.{k} event kind not exposed", file=sys.stderr)
             return 1

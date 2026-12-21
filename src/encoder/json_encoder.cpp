@@ -184,6 +184,45 @@ void require_json_container(const std::vector<uint8_t>& bytes, const char* field
     }
 }
 
+// E3-Identifier: 16 octets as 32 lowercase hexadecimal digits.
+std::string identifier_to_json(const E3Instance& id) {
+    static const char digits[] = "0123456789abcdef";
+    std::string text;
+    text.reserve(2 * id.size());
+    for (uint8_t octet : id) {
+        text.push_back(digits[octet >> 4]);
+        text.push_back(digits[octet & 0x0F]);
+    }
+    return text;
+}
+
+int hex_digit(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+
+// Reads either case. Throws std::invalid_argument, which decode() reports as
+// DECODE_FAILED.
+std::optional<E3Instance> identifier_member(const nlohmann::json& j, const char* key) {
+    auto it = j.find(key);
+    if (it == j.end()) return std::nullopt;
+    const std::string text = it->is_string() ? it->get<std::string>() : std::string();
+    E3Instance id{};
+    bool valid = it->is_string() && text.size() == 2 * id.size();
+    for (size_t i = 0; valid && i < id.size(); ++i) {
+        const int high = hex_digit(text[2 * i]);
+        const int low = hex_digit(text[2 * i + 1]);
+        valid = high >= 0 && low >= 0;
+        id[i] = static_cast<uint8_t>((high << 4) | (low & 0x0F));
+    }
+    if (!valid) {
+        throw std::invalid_argument(std::string(key) + " is not 32 hexadecimal digits");
+    }
+    return id;
+}
+
 } // anonymous namespace
 
 
@@ -256,7 +295,7 @@ nlohmann::json JsonE3Encoder::encode_setup_request(const SetupRequest& req) cons
     j["dAppName"] = req.dapp_name;
     j["dAppVersion"] = req.dapp_version;
     j["vendor"] = req.vendor;
-    
+    if (req.dapp_instance) j["dAppInstance"] = identifier_to_json(*req.dapp_instance);
     return j;
 }
 
@@ -310,6 +349,7 @@ nlohmann::json JsonE3Encoder::encode_setup_response(const SetupResponse& resp) c
         j["ranFunctionList"] = ran_funcs;
     }
     write_reason(j, resp);
+    if (resp.ran_instance) j["ranInstance"] = identifier_to_json(*resp.ran_instance);
     return j;
 }
 
@@ -434,7 +474,7 @@ SetupRequest JsonE3Encoder::decode_setup_request(const nlohmann::json& j) const 
     req.dapp_name = j.value("dAppName", "");
     req.dapp_version = j.value("dAppVersion", "");
     req.vendor = j.value("vendor", "");
-    
+    req.dapp_instance = identifier_member(j, "dAppInstance");
     return req;
 }
 
@@ -465,6 +505,7 @@ SetupResponse JsonE3Encoder::decode_setup_response(const nlohmann::json& j) cons
         }
     }
     read_reason(j, resp);
+    resp.ran_instance = identifier_member(j, "ranInstance");
     return resp;
 }
 

@@ -17,6 +17,7 @@ extern "C" {
 #include "E3-PDU.h"
 #include "E3-SetupRequest.h"
 #include "E3-SetupResponse.h"
+#include "E3-Identifier.h"
 #include "E3-RanFunctionDefinition.h"
 #include "E3-SubscriptionRequest.h"
 #include "E3-SubscriptionDelete.h"
@@ -132,6 +133,24 @@ void get_reason(const Resp* in, std::optional<Cause>& cause, std::optional<std::
         && is_utf8(reinterpret_cast<const char*>(in->detail->buf), in->detail->size)) {
         detail = std::string(reinterpret_cast<const char*>(in->detail->buf), in->detail->size);
     }
+}
+
+/// An E3-Identifier for @p instance, or nullptr when it is absent or out of memory.
+E3_Identifier_t* make_identifier(const std::optional<E3Instance>& instance) {
+    if (!instance) return nullptr;
+    auto* out = static_cast<E3_Identifier_t*>(calloc(1, sizeof(E3_Identifier_t)));
+    if (!out) return nullptr;
+    OCTET_STRING_fromBuf(out, reinterpret_cast<const char*>(instance->data()),
+                         static_cast<int>(instance->size()));
+    return out;
+}
+
+/// The value of an E3-Identifier. APER holds it to 16 octets; anything else reads as absent.
+std::optional<E3Instance> read_identifier(const E3_Identifier_t* in) {
+    if (!in || !in->buf || in->size != E3Instance{}.size()) return std::nullopt;
+    E3Instance out{};
+    std::copy(in->buf, in->buf + in->size, out.begin());
+    return out;
 }
 
 /// Room taken up front for the output; a message that needs more grows from here.
@@ -301,6 +320,7 @@ E3_PDU* Asn1E3Encoder::pdu_to_asn1(const Pdu& pdu) const {
             OCTET_STRING_fromBuf(&asn1_pdu->msg.choice.setupRequest->vendor,
                 req->vendor.c_str(),
                 static_cast<int>(req->vendor.size()));
+            asn1_pdu->msg.choice.setupRequest->dAppInstance = make_identifier(req->dapp_instance);
             break;
         }
         
@@ -375,6 +395,7 @@ E3_PDU* Asn1E3Encoder::pdu_to_asn1(const Pdu& pdu) const {
                 }
             }
             set_reason(asn1_pdu->msg.choice.setupResponse, resp->cause, resp->detail);
+            asn1_pdu->msg.choice.setupResponse->ranInstance = make_identifier(resp->ran_instance);
             break;
         }
         
@@ -695,6 +716,8 @@ Pdu Asn1E3Encoder::asn1_to_pdu(const E3_PDU* asn1_pdu) const {
             // Extract vendor string
             const OCTET_STRING_t* vendor = &asn1_pdu->msg.choice.setupRequest->vendor;
             req.vendor.assign(reinterpret_cast<const char*>(vendor->buf), vendor->size);
+            // capabilities is read past: libe3 implements none of OCUDU's features.
+            req.dapp_instance = read_identifier(asn1_pdu->msg.choice.setupRequest->dAppInstance);
             
             pdu.choice = req;
             break;
@@ -754,6 +777,7 @@ Pdu Asn1E3Encoder::asn1_to_pdu(const E3_PDU* asn1_pdu) const {
                 }
             }
             get_reason(asn1_pdu->msg.choice.setupResponse, resp.cause, resp.detail);
+            resp.ran_instance = read_identifier(asn1_pdu->msg.choice.setupResponse->ranInstance);
             
             pdu.choice = resp;
             break;

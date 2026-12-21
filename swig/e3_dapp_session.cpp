@@ -143,6 +143,12 @@ DAppSession::DAppSession(libe3::E3Config config, std::size_t queue_capacity) {
         impl->enqueue(std::move(ev));
     });
 
+    agent.set_ran_restart_handler([impl](const libe3::E3Instance&, const libe3::E3Instance&) {
+        E3Event ev;
+        ev.kind = E3_EVENT_RAN_RESTARTED;
+        impl->enqueue(std::move(ev));
+    });
+
     agent.set_disconnect_handler([impl](libe3::DisconnectReason reason) {
         E3Event ev;
         ev.kind = E3_EVENT_DISCONNECT;

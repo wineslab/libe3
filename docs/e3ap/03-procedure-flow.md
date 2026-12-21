@@ -65,7 +65,7 @@ identifier and tells it which RAN functions exist.
 
 ### Procedure
 
-1. The dApp sends a SETUP REQUEST message on the setup channel. The message holds the protocol version, the name of the dApp, the version of the dApp and the vendor.
+1. The dApp sends a SETUP REQUEST message on the setup channel. The message holds the protocol version, the name of the dApp, the version of the dApp and the vendor. It can also hold the `dAppInstance` of the dApp, the same at every setup.
 2. The E3 Agent decodes the message and assigns the lowest free dApp identifier. A dApp identifier that the E3 Agent holds after its dApp went away is not free (see [01-identity-and-registration.md](01-identity-and-registration.md#identifiers)).
 3. The E3 Agent builds the RAN function list from its service models. It leaves out a RAN function that does not fit the limits in [01-identity-and-registration.md](01-identity-and-registration.md#what-the-ran-function-list-holds).
 4. The E3 Agent sends a SETUP RESPONSE message. It sets `requestId` to the message identifier of the request.
@@ -73,8 +73,11 @@ identifier and tells it which RAN functions exist.
 ### Successful operation
 
 The SETUP RESPONSE message has `responseCode` "positive". It holds `dAppIdentifier`,
-`ranIdentifier`, `e3apProtocolVersion` and `ranFunctionList`. The dApp keeps the
-dApp identifier and the RAN function list. The dApp may subscribe from now.
+`ranIdentifier`, `e3apProtocolVersion` and `ranFunctionList`, and can hold the
+`ranInstance` of the E3 Agent. The dApp keeps the dApp identifier and the RAN function
+list. The dApp may subscribe from now. When the `ranInstance` differs from the one of
+the previous setup of the dApp, the E3 Agent restarted and holds no subscription of the
+dApp (see [01-identity-and-registration.md](01-identity-and-registration.md#dapp-instance-and-ran-instance)).
 
 ### Unsuccessful operation
 
