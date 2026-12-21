@@ -111,11 +111,18 @@ def head_sha(repo: str, pr: int) -> str:
 
 
 def workflow_runs(repo: str, sha: str, self_run_id: str | None) -> list[dict]:
-    """Newest attempt of each workflow that ran for `sha`, excluding ourselves."""
+    """Newest attempt of each workflow that ran for `sha`, excluding this report.
+
+    Every run of the report's own workflow is left out, not only this one: one
+    push can start two report runs for the same commit, and the concurrency group
+    cancels one of them. Counting that run would fail every later report.
+    """
     runs = api_paged(f"repos/{repo}/actions/runs?head_sha={sha}", "workflow_runs")
     newest: dict[int, dict] = {}
     for run in runs:
         if self_run_id and str(run["id"]) == str(self_run_id):
+            continue
+        if run.get("name") == SELF_CONTEXT:
             continue
         current = newest.get(run["workflow_id"])
         if current is None or run["run_attempt"] > current["run_attempt"]:
