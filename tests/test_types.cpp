@@ -165,8 +165,12 @@ TEST(E3Config_defaults) {
     ASSERT_EQ(config.setup_port, 9990u);
     ASSERT_EQ(config.subscriber_port, 9999u);
     ASSERT_EQ(config.publisher_port, 9991u);
-    // A RAN drops a dApp quiet for 30 minutes, as Aerial's agent does; a dApp retries every second.
+    // A RAN drops a dApp quiet for 30 minutes, as Aerial's agent does, and keeps a quiet
+    // subscribed one, as Aerial and OCUDU do; a dApp retries every second.
     ASSERT_EQ(config.dapp_idle_timeout_s, 1800u);
+    ASSERT_EQ(config.subscribed_dapp_idle_timeout_s, 0u);
+    // A RAN holds a removed dApp's id for 60 s before it reuses it, as OCUDU does.
+    ASSERT_EQ(config.dapp_id_hold_s, 60u);
     ASSERT_EQ(config.reconnect_interval_ms, 1000u);
 }
 

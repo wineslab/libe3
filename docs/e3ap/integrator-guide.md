@@ -64,7 +64,7 @@ in the connectors.
 | TCP and SCTP: the E3 Agent listens on all addresses, IPv4 and IPv6, backlog 64, unless the endpoint names a host. The dApp connects to `127.0.0.1` unless the endpoint names a host | `PosixE3Connector::listen_on`, `connect_to` |
 | SCTP is a one-to-one stream socket with two streams requested, `SCTP_NODELAY`, buffers and delayed SACK set before the association exists, a retransmission timeout of 120 ms at first and 20 to 250 ms after, payload protocol identifier `0x00E3A001` and a stream chosen from the kind of PDU. Linux's own smallest timeout, 1 s, let a burst of large PDUs stall a send past the 500 ms send timeout, and the E3 Agent then dropped the dApp (7 to 8 times in 100 runs of 2000 PDUs on either socket link; never with these values) | `tune_socket` in `socket_link.cpp`; `write_pdu`, `read_one`; `UringE3Connector::prepare_send`, `consume_into` |
 | The dApp retries its connection 10 times at 200 ms intervals, and opens a new connection for each setup attempt | `PosixE3Connector::setup_initial_connection_client`, `send_setup_request_client` |
-| Lowest free dApp identifier and subscription identifier | `src/core/subscription_manager.cpp:58-82`, `211` |
+| Lowest free dApp identifier and subscription identifier. A removed dApp's identifier is held for `dapp_id_hold_s` (default 60 s, 0 is off) before it is assigned again; `stop()` forgets the held ones | `SubscriptionManager::register_dapp`, `unregister_dapp`, `clear` (`held_dapp_ids_`); `lowest_free_id` for subscriptions |
 
 ### Procedures (chapter 03)
 
@@ -92,7 +92,7 @@ in the connectors.
 | A report with `sequence_id` 0 is refused with `INVALID_PARAM` | `e3_interface.cpp:2157` |
 | xApp control from the E3 Agent has no check of `sequence_id`. It returns the message identifier, which is the `requestId` of the answer | `src/core/e3_agent.cpp:238-267` |
 | Release from the dApp: unregister, free identifiers, stop service models | `e3_interface.cpp:1411-1442`; `subscription_manager.cpp:84-138` |
-| RELEASE from the E3 Agent to a dApp that sent nothing for `dapp_idle_timeout_s` (default 1800 s, 0 is off): queued first, then the removal a release from the dApp gets. Only what the dApp sends resets the time | `e3_interface.cpp:1540-1560`; `subscription_manager.cpp:403-410`, `422-434` |
+| RELEASE from the E3 Agent to a dApp with no subscription that sent nothing for `dapp_idle_timeout_s` (default 1800 s, 0 is off), and to a dApp with a subscription that sent nothing for `subscribed_dapp_idle_timeout_s` (default 0, off): queued first, then the removal a release from the dApp gets. Only what the dApp sends resets the time, and so does the end of its last subscription | `E3Interface::remove_idle_dapps`; `SubscriptionManager::touch_dapp`, `idle_dapps`, `has_live_subscription`, `expire_subscriptions` |
 | RELEASE from the E3 Agent: the dApp clears its session | `e3_interface.cpp:1782-1815` |
 | Message identifiers: one counter, 1 to 4294967295 | `e3_interface.cpp:171-178` |
 | A request identifier of 0 is replaced | `e3_interface.cpp:193-200` |
