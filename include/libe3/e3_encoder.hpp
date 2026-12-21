@@ -241,7 +241,8 @@ public:
     /**
      * @brief Create and encode a Message Acknowledgment PDU
      *
-     * DEPRECATED TO BE REMOVED. libe3 does not send one; use encode_control_response().
+     * A RAN sends one, negative, only to refuse a message that has no response of its
+     * own. The answer to a control is encode_control_response().
      * @param message_id Unique message ID
      * @param request_id Message ID of the request being acknowledged
      * @param response_code Positive or negative

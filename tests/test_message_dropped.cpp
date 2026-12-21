@@ -130,12 +130,16 @@ struct RawRan {
     void publish_bytes(const std::vector<uint8_t>& bytes) {
         zmq_send(pub, bytes.data(), bytes.size(), 0);
     }
-    void publish_ack() {
-        Pdu pdu(PduType::MESSAGE_ACK);
-        MessageAck ack;
-        ack.request_id = 9;
-        ack.response_code = ResponseCode::POSITIVE;
-        pdu.choice = ack;
+    /// A ControlResponse for @p dapp_id: an ordinary message that the dApp hands to its handler.
+    void publish_control_response(uint32_t dapp_id) {
+        Pdu pdu(PduType::CONTROL_RESPONSE);
+        ControlResponse r;
+        r.request_id = 9;
+        r.dapp_identifier = dapp_id;
+        r.ran_function_identifier = 1;
+        r.control_identifier = 1;
+        r.response_code = ResponseCode::POSITIVE;
+        pdu.choice = r;
         pdu.message_id = 6;
         auto enc = encoder->encode(pdu);
         if (enc) zmq_send(pub, enc->buffer.data(), enc->buffer.size(), 0);
@@ -165,10 +169,10 @@ void run_zmq() {
     cfg.reconnect_interval_ms = 0;
 
     DroppedLog log;
-    std::atomic<int> acks{0};
+    std::atomic<int> responses{0};
     E3Agent dapp(std::move(cfg));
     dapp.set_message_dropped_handler([&](const DroppedMessage& d) { log.record(d); });
-    dapp.set_message_ack_handler([&](const MessageAck&) { ++acks; });
+    dapp.set_control_response_handler([&](const ControlResponse&) { ++responses; });
     ASSERT_EQ(static_cast<int>(dapp.start()), static_cast<int>(ErrorCode::SUCCESS));
     ASSERT_EQ(static_cast<int>(dapp.wait_for_setup(5000ms)), static_cast<int>(ErrorCode::SUCCESS));
 
@@ -189,11 +193,11 @@ void run_zmq() {
     }
 
     // The link is not cut: an ordinary message after the long one arrives.
-    for (int i = 0; i < 50 && acks.load() == 0; ++i) {
-        ran.publish_ack();
+    for (int i = 0; i < 50 && responses.load() == 0; ++i) {
+        ran.publish_control_response(kOurId);
         std::this_thread::sleep_for(100ms);
     }
-    ASSERT_TRUE(acks.load() > 0);
+    ASSERT_TRUE(responses.load() > 0);
     ASSERT_TRUE(dapp.dapp_id().has_value());
     dapp.stop();
 }

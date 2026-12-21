@@ -170,8 +170,7 @@
       }
     },
     "messageAck": {
-      "description": "Deprecated: libe3 does not send it.",
-      "deprecated": true,
+      "description": "The RAN's refusal of a message that has no response of its own: negative, with cause and detail. requestId is the id of the refused message.",
       "required": ["requestId", "responseCode"],
       "properties": {
         "requestId": { "$ref": "#/$defs/messageId" },

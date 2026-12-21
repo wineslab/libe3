@@ -182,7 +182,7 @@ bool ProtobufE3Encoder::pdu_to_proto(const Pdu& pdu, pb::E3Pdu& out) const {
             m->set_dapp_identifier(s->dapp_identifier);
             return true;
         }
-        case PduType::MESSAGE_ACK: {  // DEPRECATED TO BE REMOVED
+        case PduType::MESSAGE_ACK: {
             const auto* s = pdu.get_if<MessageAck>();
             if (!s) return false;
             auto* m = out.mutable_message_ack();
@@ -351,7 +351,7 @@ Pdu ProtobufE3Encoder::proto_to_pdu(const pb::E3Pdu& proto) const {
             pdu.choice = std::move(s);
             break;
         }
-        case pb::E3Pdu::kMessageAck: {  // DEPRECATED TO BE REMOVED
+        case pb::E3Pdu::kMessageAck: {
             const auto& m = proto.message_ack();
             MessageAck s;
             s.request_id = m.request_id();

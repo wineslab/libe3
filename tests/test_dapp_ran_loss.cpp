@@ -15,7 +15,8 @@
  *
  * And against a raw ZMQ peer standing in for the RAN, a ReleaseMessage is acted
  * on only when it names this dApp: the RAN's PUB reaches every dApp, so a release
- * for another one must leave this dApp running.
+ * for another one must leave this dApp running. A MessageAck that names no message
+ * this dApp sent does not reach its handler either.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2026 Northeastern University
  * SPDX-License-Identifier: Apache-2.0
@@ -210,13 +211,29 @@ struct RawRan {
         pdu.message_id = 5;
         return pdu;
     }
-    Pdu ack() {
+    /// A ControlResponse for this dApp: the probe that shows the SUB has joined.
+    Pdu control_response_for(uint32_t dapp_id) {
+        Pdu pdu(PduType::CONTROL_RESPONSE);
+        ControlResponse r;
+        r.request_id = 9;
+        r.dapp_identifier = dapp_id;
+        r.ran_function_identifier = 1;
+        r.control_identifier = 1;
+        r.response_code = ResponseCode::POSITIVE;
+        pdu.choice = r;
+        pdu.message_id = 6;
+        return pdu;
+    }
+    /// A refusal of a message that this dApp did not send.
+    Pdu ack_for_another_message() {
         Pdu pdu(PduType::MESSAGE_ACK);
         MessageAck a;
-        a.request_id = 9;
-        a.response_code = ResponseCode::POSITIVE;
+        a.request_id = 0x7FFFFFF0u;
+        a.response_code = ResponseCode::NEGATIVE;
+        a.cause = Cause::INVALID_REQUEST;
+        a.detail = "the report names another dApp";
         pdu.choice = a;
-        pdu.message_id = 6;
+        pdu.message_id = 7;
         return pdu;
     }
 };
@@ -229,9 +246,11 @@ void run_release(EncodingFormat enc) {
     auto cfg = make_config(E3Role::DAPP, E3LinkLayer::ZMQ, ep);
     cfg.encoding = enc;
     DisconnectLog log;
+    std::atomic<int> responses{0};
     std::atomic<int> acks{0};
     E3Agent dapp(std::move(cfg));
     dapp.set_disconnect_handler([&](DisconnectReason r) { log.record(r); });
+    dapp.set_control_response_handler([&](const ControlResponse&) { ++responses; });
     dapp.set_message_ack_handler([&](const MessageAck&) { ++acks; });
     ASSERT_EQ(static_cast<int>(dapp.start()), static_cast<int>(ErrorCode::SUCCESS));
     ASSERT_EQ(static_cast<int>(dapp.wait_for_setup(5000ms)),
@@ -239,11 +258,19 @@ void run_release(EncodingFormat enc) {
     ASSERT_EQ(*dapp.dapp_id(), kOurId);
 
     // Publish until the dApp has seen one: a PUB drops what it sends before the SUB joined.
-    for (int i = 0; i < 50 && acks.load() == 0; ++i) {
-        ran.publish(ran.ack());
+    for (int i = 0; i < 50 && responses.load() == 0; ++i) {
+        ran.publish(ran.control_response_for(kOurId));
         std::this_thread::sleep_for(100ms);
     }
-    ASSERT_TRUE(acks.load() > 0);
+    ASSERT_TRUE(responses.load() > 0);
+
+    // A refusal of a message that this dApp did not send is for another dApp.
+    ran.publish(ran.ack_for_another_message());
+    ran.publish(ran.control_response_for(kOurId));
+    const int seen = responses.load();
+    for (int i = 0; i < 50 && responses.load() == seen; ++i) std::this_thread::sleep_for(20ms);
+    std::this_thread::sleep_for(100ms);
+    ASSERT_EQ(acks.load(), 0);
 
     // A release for another dApp changes nothing.
     ran.publish(ran.release_for(kOurId + 1));

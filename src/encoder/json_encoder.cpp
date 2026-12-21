@@ -202,7 +202,7 @@ std::optional<PduType> JsonE3Encoder::string_to_pdu_type(const std::string& s) c
     if (s == "dAppReport")            return PduType::DAPP_REPORT;
     if (s == "xAppControlAction")     return PduType::XAPP_CONTROL_ACTION;
     if (s == "releaseMessage")        return PduType::RELEASE_MESSAGE;
-    if (s == "messageAck")            return PduType::MESSAGE_ACK;  // DEPRECATED TO BE REMOVED
+    if (s == "messageAck")            return PduType::MESSAGE_ACK;
     if (s == "controlResponse")       return PduType::CONTROL_RESPONSE;
     return std::nullopt;
 }
@@ -404,7 +404,6 @@ nlohmann::json JsonE3Encoder::encode_xapp_control_action(const XAppControlAction
     return j;
 }
 
-// DEPRECATED TO BE REMOVED: libe3 does not send a messageAck; it reads one.
 nlohmann::json JsonE3Encoder::encode_message_ack(const MessageAck& ack) const {
     nlohmann::json j;
     j["requestId"] = ack.request_id;
@@ -578,7 +577,6 @@ XAppControlAction JsonE3Encoder::decode_xapp_control_action(const nlohmann::json
     return action;
 }
 
-// DEPRECATED TO BE REMOVED.
 MessageAck JsonE3Encoder::decode_message_ack(const nlohmann::json& j) const {
     MessageAck ack;
     ack.request_id = j.value("requestId", 0u);

@@ -14,10 +14,8 @@
  *               → handle_dapp_report()
  *                 → user-registered DAppReportHandler
  *
- * The E3-SETUP handshake is deliberately skipped: libe3's subscriber
- * loop dispatches DAPP_REPORT PDUs to the report queue without
- * validating that the dApp ID was registered, so the handshake is not
- * relevant to the properties being verified here.
+ * The fake dApp completes the E3-SETUP handshake first: the RAN refuses
+ * a report that names a dApp ID it did not register.
  *
  * Properties verified:
  *
@@ -139,8 +137,40 @@ public:
     {}
 
     ~FakeDappPub() {
+        if (req_) zmq_close(req_);
         if (pub_) zmq_close(pub_);
         if (ctx_) zmq_ctx_destroy(ctx_);
+    }
+
+    /// Registers with the RAN on its setup endpoint and returns the dApp ID, 0 on failure.
+    uint32_t setup(const std::string& setup_endpoint) {
+        req_ = zmq_socket(ctx_, ZMQ_REQ);
+        if (!req_) return 0;
+        int linger = 0;
+        int timeout_ms = 5000;
+        zmq_setsockopt(req_, ZMQ_LINGER, &linger, sizeof(linger));
+        zmq_setsockopt(req_, ZMQ_RCVTIMEO, &timeout_ms, sizeof(timeout_ms));
+        if (zmq_connect(req_, setup_endpoint.c_str()) != 0) return 0;
+
+        Pdu pdu(PduType::SETUP_REQUEST);
+        pdu.message_id = 1;
+        SetupRequest req;
+        req.e3ap_protocol_version = "1.0.0";
+        req.dapp_name = "FakeDapp";
+        req.dapp_version = "1.0.0";
+        req.vendor = "test";
+        pdu.choice = req;
+        auto enc = encoder_->encode(pdu);
+        if (!enc || zmq_send(req_, enc->buffer.data(), enc->buffer.size(), 0) < 0) return 0;
+
+        std::vector<uint8_t> buf(4096);
+        const int n = zmq_recv(req_, buf.data(), buf.size(), 0);
+        if (n <= 0) return 0;
+        auto dec = encoder_->decode(buf.data(), static_cast<size_t>(n));
+        if (!dec) return 0;
+        const auto* resp = std::get_if<SetupResponse>(&dec->choice);
+        if (!resp || resp->response_code != ResponseCode::POSITIVE || !resp->dapp_identifier) return 0;
+        return *resp->dapp_identifier;
     }
 
     bool connect(const std::string& subscriber_endpoint) {
@@ -181,6 +211,7 @@ public:
 
 private:
     void* ctx_ = nullptr;
+    void* req_ = nullptr;
     void* pub_ = nullptr;
     std::unique_ptr<E3Encoder> encoder_;
 };
@@ -197,7 +228,6 @@ private:
 TEST(E2EReportPath_burst_AllReportsArriveExactlyOnce) {
     constexpr uint32_t N = 1000;
     constexpr uint32_t RAN_FUNC_ID = 100;
-    constexpr uint32_t FAKE_DAPP_ID = 1;
 
     const std::string setup_ep = unique_ipc("setup");
     const std::string sub_ep   = unique_ipc("inbound");
@@ -248,6 +278,8 @@ TEST(E2EReportPath_burst_AllReportsArriveExactlyOnce) {
     std::this_thread::sleep_for(100ms);
 
     FakeDappPub pub;
+    const uint32_t dapp_id = pub.setup(setup_ep);
+    ASSERT_TRUE(dapp_id != 0);
     ASSERT_TRUE(pub.connect(sub_ep));
 
     // ZMQ slow-joiner: SUB needs a moment to register the subscription
@@ -255,7 +287,7 @@ TEST(E2EReportPath_burst_AllReportsArriveExactlyOnce) {
     std::this_thread::sleep_for(300ms);
 
     for (uint32_t i = 0; i < N; ++i) {
-        ASSERT_TRUE(pub.send_report(i, FAKE_DAPP_ID, RAN_FUNC_ID));
+        ASSERT_TRUE(pub.send_report(i, dapp_id, RAN_FUNC_ID));
     }
 
     auto deadline = std::chrono::steady_clock::now() + 30s;
@@ -281,7 +313,6 @@ TEST(E2EReportPath_burst_AllReportsArriveExactlyOnce) {
 TEST(E2EReportPath_slowHandler_doesNotBlockSubscriber) {
     constexpr uint32_t N = 200;
     constexpr uint32_t RAN_FUNC_ID = 100;   // E3-RanFunctionIdentifier has a bounded range
-    constexpr uint32_t FAKE_DAPP_ID = 1;
     constexpr auto HANDLER_DELAY = std::chrono::microseconds(200);
 
     const std::string setup_ep = unique_ipc("setup");
@@ -311,6 +342,8 @@ TEST(E2EReportPath_slowHandler_doesNotBlockSubscriber) {
     std::this_thread::sleep_for(100ms);
 
     FakeDappPub pub;
+    const uint32_t dapp_id = pub.setup(setup_ep);
+    ASSERT_TRUE(dapp_id != 0);
     ASSERT_TRUE(pub.connect(sub_ep));
     std::this_thread::sleep_for(300ms);
 
@@ -319,7 +352,7 @@ TEST(E2EReportPath_slowHandler_doesNotBlockSubscriber) {
     // socket at I/O speed and the rate gap must be absorbed by the
     // internal dispatch queue, not by silently dropping at the socket.
     for (uint32_t i = 0; i < N; ++i) {
-        ASSERT_TRUE(pub.send_report(i, FAKE_DAPP_ID, RAN_FUNC_ID));
+        ASSERT_TRUE(pub.send_report(i, dapp_id, RAN_FUNC_ID));
         std::this_thread::sleep_for(std::chrono::microseconds(50));
     }
 

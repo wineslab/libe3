@@ -25,7 +25,7 @@ Table: Messages of E3AP
 | E3-DAppReport | 7 | dApp to E3 Agent | dApp Report |
 | E3-XAppControlAction | 8 | E3 Agent to dApp | xApp Control |
 | E3-ReleaseMessage | 9 | either | Release |
-| E3-MessageAck | 10 | E3 Agent to dApp | deprecated, see below. No E3 Agent of this version sends it |
+| E3-MessageAck | 10 | E3 Agent to dApp | the refusal of a message that has no response of its own |
 | E3-ControlResponse | 11 | E3 Agent to dApp for a dApp control, dApp to E3 Agent for an xApp control | the answer to a dApp control action or to an xApp control action |
 
 ## Common types
@@ -241,15 +241,15 @@ Table: E3-ReleaseMessage
 
 ## E3-MessageAck
 
-DEPRECATED TO BE REMOVED. An E3 Agent of this version does not send it: the answer to a control action is the E3-ControlResponse. The message stays in the grammar so that E3-ControlResponse has the index that it has in OCUDU's grammar, and so that a dApp can read the one that another E3 Agent sends. It has no dApp identifier. An E3 Agent shall drop one that a dApp sends.
+The refusal of a message that has no response of its own: a dApp report or a release that the E3 Agent cannot take, a message that a dApp does not send, or a message that does not decode. The E3 Agent sends it, always negative. The answer to a control action is the E3-ControlResponse. The message has no dApp identifier, so a dApp compares `requestId` with the messages that it sent. An E3 Agent shall ignore one that a dApp sends. See [05-semantics-and-constraints.md](05-semantics-and-constraints.md#messages-that-have-no-response-of-their-own).
 
 Table: E3-MessageAck
 
 | IE/Group Name | Presence | Range | IE type and reference | Semantics description |
 |---|---|---|---|---|
-| `requestId` | M | | E3-MessageID | The `id` of the E3-PDU of the request that it answers. |
-| `responseCode` | M | | E3-ResponseCode | The result. |
-| `cause` | O | | E3-Cause | Why the request was refused. It is present only when the response code is "negative". This field is an extension addition. |
+| `requestId` | M | | E3-MessageID | The `id` of the E3-PDU of the message that it refuses. A new message identifier when that `id` cannot be read or is 0. |
+| `responseCode` | M | | E3-ResponseCode | "negative". An E3 Agent does not send "positive". |
+| `cause` | O | | E3-Cause | Why the message was refused. An E3 Agent always sends it. This field is an extension addition. |
 | `detail` | O | | E3-Text | Text for the cause. This field is an extension addition. |
 
 ## E3-ControlResponse
