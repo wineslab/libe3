@@ -86,6 +86,7 @@ public:
      * @param dapp_name Name of the dApp (1..64 bytes over ASN.1)
      * @param dapp_version Version of the dApp (e.g., "0.0.0"; 1..32 bytes over ASN.1)
      * @param vendor Vendor name (1..64 bytes over ASN.1)
+     * @param dapp_instance The dApp's dAppInstance, the same at every setup (optional)
      * @return Encoded message on success, error code on failure
      */
     EncodeResult<EncodedMessage> encode_setup_request(
@@ -93,7 +94,8 @@ public:
         const std::string& e3ap_protocol_version,
         const std::string& dapp_name,
         const std::string& dapp_version,
-        const std::string& vendor
+        const std::string& vendor,
+        const std::optional<E3Instance>& dapp_instance = std::nullopt
     );
 
     /**
@@ -109,6 +111,7 @@ public:
      *        ranFunctionList absent on the wire.
      * @param cause Why the setup was refused (optional, negative only)
      * @param detail Text for the cause, up to MAX_DETAIL_SIZE bytes (optional)
+     * @param ran_instance The RAN's ranInstance, which changes when it restarts (optional)
      * @return Encoded message on success, error code on failure
      */
     EncodeResult<EncodedMessage> encode_setup_response(
@@ -120,7 +123,8 @@ public:
         const std::string& ran_identifier = "",
         const std::optional<std::vector<RanFunctionDef>>& ran_function_list = std::nullopt,
         const std::optional<Cause>& cause = std::nullopt,
-        const std::optional<std::string>& detail = std::nullopt
+        const std::optional<std::string>& detail = std::nullopt,
+        const std::optional<E3Instance>& ran_instance = std::nullopt
     );
 
     /**

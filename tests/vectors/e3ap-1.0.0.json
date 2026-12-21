@@ -176,7 +176,7 @@
   {
    "name": "SetupResponseRefused",
    "type": "setupResponse",
-   "aper": "4029081861684accc3cd150c002992766563746f722d72616e03800120150013756e737570706f727465642076657273696f6e",
+   "aper": "4029081861684accc3cd150c002992766563746f722d72616e07800120150013756e737570706f727465642076657273696f6e",
    "protobuf": "082a10959a8fe6ac89dab0182227082a10012a0a766563746f722d72616e38044213756e737570706f727465642076657273696f6e",
    "json": {
     "cause": "unsupportedProtocolVersion",
@@ -261,6 +261,22 @@
    }
   },
   {
+   "name": "SetupRequestDAppInstance",
+   "type": "setupRequest",
+   "aper": "4029081861684accc3cd150480312e302e3028766563746f722d6461707020302e312e331c77696e65736c6162028010000102030405060708090a0b0c0d0e0f",
+   "protobuf": "082a10959a8fe6ac89dab0181a380a05312e302e30120b766563746f722d646170701a05302e312e33220877696e65736c6162aa0610000102030405060708090a0b0c0d0e0f",
+   "json": {
+    "dAppInstance": "000102030405060708090a0b0c0d0e0f",
+    "dAppName": "vector-dapp",
+    "dAppVersion": "0.1.3",
+    "e3apProtocolVersion": "1.0.0",
+    "id": 42,
+    "timestamp": 1756800000123456789,
+    "type": "setupRequest",
+    "vendor": "wineslab"
+   }
+  },
+  {
    "name": "SetupResponseJsonPayload",
    "type": "setupResponse",
    "aper": "4029081861684accc3cd150b802912766563746f722d72616e20312e302e30000602000000020000000100010000147b226e616d65223a22766563746f722d736d227d",
@@ -285,6 +301,38 @@
      }
     ],
     "ranIdentifier": "vector-ran",
+    "requestId": 42,
+    "responseCode": "positive",
+    "timestamp": 1756800000123456789,
+    "type": "setupResponse"
+   }
+  },
+  {
+   "name": "SetupResponseRanInstance",
+   "type": "setupResponse",
+   "aper": "4029081861684accc3cd150f802912766563746f722d72616e20312e302e30000602000000020000000100010000147b226e616d65223a22766563746f722d736d227d062010f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+   "protobuf": "082a10959a8fe6ac89dab018224b082a1a05312e302e3020072a0a766563746f722d72616e321f0801120201021a010122147b226e616d65223a22766563746f722d736d227daa0610f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+   "json": {
+    "dAppIdentifier": 7,
+    "e3apProtocolVersion": "1.0.0",
+    "id": 42,
+    "ranFunctionList": [
+     {
+      "controlIdentifierList": [
+       1
+      ],
+      "ranFunctionData": {
+       "name": "vector-sm"
+      },
+      "ranFunctionIdentifier": 1,
+      "telemetryIdentifierList": [
+       1,
+       2
+      ]
+     }
+    ],
+    "ranIdentifier": "vector-ran",
+    "ranInstance": "f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
     "requestId": 42,
     "responseCode": "positive",
     "timestamp": 1756800000123456789,

@@ -77,7 +77,7 @@
  {
   "name": "SetupResponseRefused",
   "type": "setupResponse",
-  "hex": "4029081861684accc3cd150c002992766563746f722d72616e03800120150013756e737570706f727465642076657273696f6e"
+  "hex": "4029081861684accc3cd150c002992766563746f722d72616e07800120150013756e737570706f727465642076657273696f6e"
  },
  {
   "name": "SubscriptionResponseRefused",
@@ -98,5 +98,45 @@
   "name": "ControlResponseRefused",
   "type": "controlResponse",
   "hex": "4029081861684accc3cd155b0029000600000000a000246e6f20737562736372697074696f6e20746f20746869732052414e2066756e6374696f6e"
+ },
+ {
+  "name": "SetupRequestDAppInstance",
+  "type": "setupRequest",
+  "hex": "4029081861684accc3cd150480312e302e3028766563746f722d6461707020302e312e331c77696e65736c6162028010000102030405060708090a0b0c0d0e0f"
+ },
+ {
+  "name": "SetupResponseJsonPayload",
+  "type": "setupResponse",
+  "hex": "4029081861684accc3cd150b802912766563746f722d72616e20312e302e30000602000000020000000100010000147b226e616d65223a22766563746f722d736d227d"
+ },
+ {
+  "name": "SetupResponseRanInstance",
+  "type": "setupResponse",
+  "hex": "4029081861684accc3cd150f802912766563746f722d72616e20312e302e30000602000000020000000100010000147b226e616d65223a22766563746f722d736d227d062010f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"
+ },
+ {
+  "name": "IndicationMessageJsonPayload",
+  "type": "indicationMessage",
+  "hex": "4029081861684accc3cd15280006000000137b2273666e223a3531322c22736c6f74223a357d"
+ },
+ {
+  "name": "DAppControlActionJsonPayload",
+  "type": "dAppControlAction",
+  "hex": "4029081861684accc3cd1530000600000000000d7b2270726273223a5b312c325d7d"
+ },
+ {
+  "name": "DAppReportJsonPayload",
+  "type": "dAppReport",
+  "hex": "4029081861684accc3cd153800060000000800097b226c6f6164223a377d"
+ },
+ {
+  "name": "XAppControlActionJsonPayload",
+  "type": "xAppControlAction",
+  "hex": "4029081861684accc3cd1540000600000008000e7b22706f6c696379223a226f6e227d"
+ },
+ {
+  "name": "ControlResponseJsonPayload",
+  "type": "controlResponse",
+  "hex": "4029081861684accc3cd155880290006000000000000117b22696e7374616c6c6564223a747275657d"
  }
 ]

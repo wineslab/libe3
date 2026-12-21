@@ -10,6 +10,7 @@
 #include "libe3/e3_encoder.hpp"
 #include "libe3/types.hpp"
 
+#include <algorithm>
 #include <vector>
 
 using namespace libe3;
@@ -505,6 +506,37 @@ TEST(ProtobufEncoder_decode_refuses_bytes_above_the_limit_without_parsing_them) 
     auto result = make_encoder()->decode(bytes.data(), bytes.size());
     ASSERT_FALSE(result.has_value());
     ASSERT_EQ(static_cast<int>(result.error()), static_cast<int>(ErrorCode::DECODE_FAILED));
+}
+
+// dAppInstance (field 101 of SetupRequest) is 16 bytes: a value of another length does not decode.
+TEST(ProtobufEncoder_instance_that_is_not_16_bytes_does_not_decode) {
+    const E3Instance id{0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77,
+                        0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff};
+    auto encoded = make_encoder()->encode_setup_request(1, "1.0.0", "d", "1", "v", id);
+    ASSERT_TRUE(encoded.has_value());
+    auto decoded = make_encoder()->decode(*encoded);
+    ASSERT_TRUE(decoded.has_value());
+    ASSERT_TRUE(std::get<SetupRequest>(decoded->choice).dapp_instance == id);
+
+    // The setup request (E3Pdu field 3) is the last field, and dAppInstance the last field in it.
+    // Cut one byte from the instance and from both lengths.
+    std::vector<uint8_t> bytes = encoded->buffer;
+    const std::vector<uint8_t> tag = {0xaa, 0x06, 0x10};  // field 101, length-delimited, 16 bytes
+    auto at = std::search(bytes.begin(), bytes.end(), tag.begin(), tag.end());
+    ASSERT_TRUE(at != bytes.end());
+    ASSERT_TRUE(at + 3 + 16 == bytes.end());
+    // The tag of field 3 whose one-byte length runs to the end.
+    size_t message = 0;
+    while (message + 2 < bytes.size() &&
+           !(bytes[message] == 0x1a && static_cast<size_t>(bytes[message + 1]) == bytes.size() - message - 2)) {
+        ++message;
+    }
+    ASSERT_TRUE(message + 2 < bytes.size());
+    bytes[message + 1] = static_cast<uint8_t>(bytes[message + 1] - 1);
+    *(at + 2) = 0x0f;
+    bytes.pop_back();
+    auto refused = make_encoder()->decode(bytes.data(), bytes.size());
+    ASSERT_FALSE(refused.has_value());
 }
 
 int main() {

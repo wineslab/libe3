@@ -163,7 +163,7 @@ inline std::vector<Golden> goldens() {
     setup_refused.ran_identifier = "vector-ran";
     setup_refused.cause = Cause::UNSUPPORTED_PROTOCOL_VERSION;
     setup_refused.detail = "unsupported version";
-    out.push_back({"SetupResponseRefused", make(PduType::SETUP_RESPONSE, setup_refused), "4029081861684accc3cd150c002992766563746f722d72616e03800120150013756e737570706f727465642076657273696f6e"});
+    out.push_back({"SetupResponseRefused", make(PduType::SETUP_RESPONSE, setup_refused), "4029081861684accc3cd150c002992766563746f722d72616e07800120150013756e737570706f727465642076657273696f6e"});
 
     SubscriptionResponse subscription_refused;
     subscription_refused.request_id = kMessageId;
@@ -206,12 +206,24 @@ inline std::vector<Golden> goldens() {
     response_refused.detail = "no subscription to this RAN function";
     out.push_back({"ControlResponseRefused", make(PduType::CONTROL_RESPONSE, response_refused), "4029081861684accc3cd155b0029000600000000a000246e6f20737562736372697074696f6e20746f20746869732052414e2066756e6374696f6e"});
 
+    // dAppInstance and ranInstance, OCUDU's extension additions (issue #187), after
+    // OCUDU's capabilities, which libe3 does not send.
+    SetupRequest setup_request_instance = setup_request;
+    setup_request_instance.dapp_instance = E3Instance{0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
+                                                      0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f};
+    out.push_back({"SetupRequestDAppInstance", make(PduType::SETUP_REQUEST, setup_request_instance), "4029081861684accc3cd150480312e302e3028766563746f722d6461707020302e312e331c77696e65736c6162028010000102030405060708090a0b0c0d0e0f"});
+
     // The same messages with payloads that are JSON text. The JSON encoding
     // carries a payload only as nested JSON, so it cannot write the raw payloads
     // above; these give every message type a JSON form in the vector file.
     SetupResponse setup_response_json = setup_response;
     setup_response_json.ran_function_list[0].ran_function_data = json_payload(R"({"name":"vector-sm"})");
     out.push_back({"SetupResponseJsonPayload", make(PduType::SETUP_RESPONSE, setup_response_json), "4029081861684accc3cd150b802912766563746f722d72616e20312e302e30000602000000020000000100010000147b226e616d65223a22766563746f722d736d227d"});
+
+    SetupResponse setup_response_instance = setup_response_json;
+    setup_response_instance.ran_instance = E3Instance{0xf0, 0xf1, 0xf2, 0xf3, 0xf4, 0xf5, 0xf6, 0xf7,
+                                                      0xf8, 0xf9, 0xfa, 0xfb, 0xfc, 0xfd, 0xfe, 0xff};
+    out.push_back({"SetupResponseRanInstance", make(PduType::SETUP_RESPONSE, setup_response_instance), "4029081861684accc3cd150f802912766563746f722d72616e20312e302e30000602000000020000000100010000147b226e616d65223a22766563746f722d736d227d062010f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"});
 
     IndicationMessage indication_json = indication;
     indication_json.protocol_data = json_payload(R"({"sfn":512,"slot":5})");
