@@ -849,6 +849,202 @@ TEST(SubscriptionManager_generation_of_an_unknown_dapp_is_nothing) {
     ASSERT_FALSE(mgr.dapp_generation(5).has_value());
 }
 
+// A dApp whose link closed without a release keeps its ids for its return (#189).
+namespace {
+E3Instance instance_of(uint8_t first) {
+    E3Instance instance{};
+    instance[0] = first;
+    return instance;
+}
+}  // namespace
+
+TEST(SubscriptionManager_a_parked_dapp_gets_its_id_back_within_the_grace) {
+    FakeClock clock;
+    SubscriptionManager mgr(clock.fn(), 60s);
+    auto [r1, a] = mgr.register_dapp();
+    auto [r2, b] = mgr.register_dapp();
+    const auto old_generation = mgr.dapp_generation(a);
+    ASSERT_TRUE(mgr.park_dapp(a, instance_of(1), 10s) == ErrorCode::SUCCESS);
+    ASSERT_FALSE(mgr.is_dapp_registered(a));
+    ASSERT_EQ(mgr.dapp_count(), 1u);
+    ASSERT_EQ(mgr.parked_dapp_count(), 1u);
+
+    // A new dApp does not get the kept id.
+    auto [r3, c] = mgr.register_dapp();
+    ASSERT_TRUE(c != a);
+
+    clock.advance(9s);
+    const auto back = mgr.restore_dapp(instance_of(1));
+    ASSERT_TRUE(back.has_value());
+    ASSERT_EQ(*back, a);
+    ASSERT_TRUE(mgr.is_dapp_registered(a));
+    ASSERT_TRUE(mgr.dapp_generation(a) != old_generation);
+    ASSERT_EQ(mgr.parked_dapp_count(), 0u);
+    // Only once.
+    ASSERT_FALSE(mgr.restore_dapp(instance_of(1)).has_value());
+    (void)b;
+}
+
+TEST(SubscriptionManager_another_instance_gets_nothing_back) {
+    FakeClock clock;
+    SubscriptionManager mgr(clock.fn(), 60s);
+    auto [r, a] = mgr.register_dapp();
+    ASSERT_TRUE(mgr.park_dapp(a, instance_of(1), 10s) == ErrorCode::SUCCESS);
+    ASSERT_FALSE(mgr.restore_dapp(instance_of(2)).has_value());
+    ASSERT_EQ(mgr.parked_dapp_count(), 1u);
+}
+
+TEST(SubscriptionManager_an_equal_request_gets_the_kept_subscription_id) {
+    FakeClock clock;
+    SubscriptionManager mgr(clock.fn(), 60s);
+    auto [r1, a] = mgr.register_dapp();
+    auto [r2, b] = mgr.register_dapp();
+    auto [s1r, s1] = mgr.add_subscription(a, 1, {1, 2}, {3}, 1000);
+    auto [s2r, s2] = mgr.add_subscription(a, 2, {4}, {}, 0);
+    ASSERT_TRUE(mgr.park_dapp(a, instance_of(1), 10s) == ErrorCode::SUCCESS);
+    ASSERT_EQ(mgr.subscription_count(), 0u);
+
+    // Another dApp does not get a kept subscription id.
+    auto [s3r, s3] = mgr.add_subscription(b, 1);
+    ASSERT_TRUE(s3 != s1 && s3 != s2);
+
+    ASSERT_EQ(*mgr.restore_dapp(instance_of(1)), a);
+    // No subscription comes back by itself: the dApp subscribes again.
+    ASSERT_EQ(mgr.get_dapp_subscriptions(a).size(), 0u);
+    auto [again2r, again2] = mgr.add_subscription(a, 2, {4}, {}, 0);
+    ASSERT_TRUE(again2r == ErrorCode::SUCCESS);
+    ASSERT_EQ(again2, s2);
+    auto [again1r, again1] = mgr.add_subscription(a, 1, {1, 2}, {3}, 1000);
+    ASSERT_TRUE(again1r == ErrorCode::SUCCESS);
+    ASSERT_EQ(again1, s1);
+}
+
+TEST(SubscriptionManager_a_different_request_gets_a_new_id_and_the_kept_one_stays_reserved) {
+    FakeClock clock;
+    SubscriptionManager mgr(clock.fn(), 60s);
+    auto [r1, a] = mgr.register_dapp();
+    auto [r2, b] = mgr.register_dapp();
+    auto [s1r, s1] = mgr.add_subscription(a, 1, {1, 2}, {3}, 1000);
+    ASSERT_TRUE(mgr.park_dapp(a, instance_of(1), 10s) == ErrorCode::SUCCESS);
+    ASSERT_EQ(*mgr.restore_dapp(instance_of(1)), a);
+
+    // Another periodicity is another request.
+    auto [d1r, d1] = mgr.add_subscription(a, 1, {1, 2}, {3}, 2000);
+    ASSERT_TRUE(d1r == ErrorCode::SUCCESS);
+    ASSERT_TRUE(d1 != s1);
+    // The kept id stays reserved while the dApp is there, also after the grace.
+    clock.advance(30s);
+    auto [o1r, o1] = mgr.add_subscription(b, 1);
+    ASSERT_TRUE(o1 != s1);
+    // Once the dApp is gone, the id is free.
+    ASSERT_TRUE(mgr.unregister_dapp(a) == ErrorCode::SUCCESS);
+    auto [o2r, o2] = mgr.add_subscription(b, 2);
+    ASSERT_EQ(o2, s1);
+}
+
+TEST(SubscriptionManager_after_the_grace_the_dapp_id_is_held_then_free) {
+    FakeClock clock;
+    SubscriptionManager mgr(clock.fn(), 60s);
+    auto [r1, a] = mgr.register_dapp();
+    auto [s1r, s1] = mgr.add_subscription(a, 1);
+    ASSERT_TRUE(mgr.park_dapp(a, instance_of(1), 10s) == ErrorCode::SUCCESS);
+
+    clock.advance(10s);
+    ASSERT_FALSE(mgr.restore_dapp(instance_of(1)).has_value());
+    ASSERT_EQ(mgr.parked_dapp_count(), 0u);
+    // The hold starts when the grace ends.
+    clock.advance(59s);
+    auto [r2, b] = mgr.register_dapp();
+    ASSERT_TRUE(b != a);
+    // The subscription ids are free at the end of the grace.
+    auto [s2r, s2] = mgr.add_subscription(b, 1);
+    ASSERT_EQ(s2, s1);
+    clock.advance(1s);
+    auto [r3, c] = mgr.register_dapp();
+    ASSERT_EQ(c, a);
+}
+
+TEST(SubscriptionManager_a_grace_of_zero_is_an_unregistration) {
+    FakeClock clock;
+    SubscriptionManager mgr(clock.fn(), 0s);
+    auto [r1, a] = mgr.register_dapp();
+    ASSERT_TRUE(mgr.park_dapp(a, instance_of(1), 0s) == ErrorCode::SUCCESS);
+    ASSERT_EQ(mgr.parked_dapp_count(), 0u);
+    ASSERT_FALSE(mgr.restore_dapp(instance_of(1)).has_value());
+    auto [r2, b] = mgr.register_dapp();
+    ASSERT_EQ(b, a);
+}
+
+TEST(SubscriptionManager_parking_another_registration_does_nothing) {
+    FakeClock clock;
+    SubscriptionManager mgr(clock.fn(), 60s);
+    auto [r1, a] = mgr.register_dapp();
+    const uint64_t stale = *mgr.dapp_generation(a) + 1;
+    ASSERT_TRUE(mgr.park_dapp(a, instance_of(1), 10s, stale) == ErrorCode::DAPP_NOT_REGISTERED);
+    ASSERT_TRUE(mgr.park_dapp(a, instance_of(1), 0s, stale) == ErrorCode::DAPP_NOT_REGISTERED);
+    ASSERT_TRUE(mgr.is_dapp_registered(a));
+    ASSERT_TRUE(mgr.park_dapp(7, instance_of(1), 10s) == ErrorCode::DAPP_NOT_REGISTERED);
+}
+
+TEST(SubscriptionManager_a_subscription_past_its_time_is_not_kept) {
+    FakeClock clock;
+    SubscriptionManager mgr(clock.fn(), 60s);
+    auto [r1, a] = mgr.register_dapp();
+    auto [r2, b] = mgr.register_dapp();
+    auto [s1r, s1] = mgr.add_subscription(a, 1, {}, {}, 0, 5);
+    clock.advance(6s);  // ran out, not swept yet
+    ASSERT_TRUE(mgr.park_dapp(a, instance_of(1), 10s) == ErrorCode::SUCCESS);
+    auto [s2r, s2] = mgr.add_subscription(b, 1);
+    ASSERT_EQ(s2, s1);
+}
+
+TEST(SubscriptionManager_kept_ids_survive_a_second_loss) {
+    FakeClock clock;
+    SubscriptionManager mgr(clock.fn(), 60s);
+    auto [r1, a] = mgr.register_dapp();
+    auto [s1r, s1] = mgr.add_subscription(a, 1);
+    auto [s2r, s2] = mgr.add_subscription(a, 2);
+    ASSERT_TRUE(mgr.park_dapp(a, instance_of(1), 10s) == ErrorCode::SUCCESS);
+    ASSERT_EQ(*mgr.restore_dapp(instance_of(1)), a);
+    auto [again1r, again1] = mgr.add_subscription(a, 1);
+    ASSERT_EQ(again1, s1);
+    // Lost again before it asked for the second one.
+    ASSERT_TRUE(mgr.park_dapp(a, instance_of(1), 10s) == ErrorCode::SUCCESS);
+    ASSERT_EQ(*mgr.restore_dapp(instance_of(1)), a);
+    auto [b2r, b2] = mgr.add_subscription(a, 2);
+    auto [b1r, b1] = mgr.add_subscription(a, 1);
+    ASSERT_EQ(b2, s2);
+    ASSERT_EQ(b1, s1);
+}
+
+TEST(SubscriptionManager_parking_stops_a_service_model_that_loses_its_last_subscriber) {
+    FakeClock clock;
+    SubscriptionManager mgr(clock.fn(), 60s);
+    std::vector<std::pair<uint32_t, bool>> events;
+    mgr.set_sm_lifecycle_callback([&](uint32_t rf, bool start) { events.emplace_back(rf, start); });
+    auto [r1, a] = mgr.register_dapp();
+    mgr.add_subscription(a, 4);
+    ASSERT_TRUE(mgr.park_dapp(a, instance_of(1), 10s) == ErrorCode::SUCCESS);
+    ASSERT_EQ(events.size(), 2u);
+    ASSERT_TRUE(events[1] == std::make_pair(4u, false));
+    ASSERT_FALSE(mgr.has_subscribers(4));
+}
+
+TEST(SubscriptionManager_clear_forgets_the_parked_dapps) {
+    FakeClock clock;
+    SubscriptionManager mgr(clock.fn(), 60s);
+    auto [r1, a] = mgr.register_dapp();
+    mgr.add_subscription(a, 1);
+    ASSERT_TRUE(mgr.park_dapp(a, instance_of(1), 10s) == ErrorCode::SUCCESS);
+    mgr.clear();
+    ASSERT_EQ(mgr.parked_dapp_count(), 0u);
+    ASSERT_FALSE(mgr.restore_dapp(instance_of(1)).has_value());
+    auto [r2, b] = mgr.register_dapp();
+    ASSERT_EQ(b, 1u);
+    auto [s1r, s1] = mgr.add_subscription(b, 1);
+    ASSERT_EQ(s1, 1u);
+}
+
 int main() {
     return RUN_ALL_TESTS();
 }

@@ -674,13 +674,34 @@ struct E3Config {
     uint32_t dapp_id_hold_s{60};
 
     /**
+     * @brief Seconds a RAN keeps the ids of a dApp whose link closed without a release, for its return.
+     *
+     * RAN role only, as OCUDU's restore_grace. It applies to a dApp that
+     * presented a dAppInstance at its setup. When its POSIX connection closes
+     * without a release, the RAN removes the dApp and its subscriptions, and
+     * keeps its dApp id and its subscription ids for this long. A setup with
+     * the same dAppInstance in that time gets the same dApp id. A subscription
+     * request equal to one the dApp held (RAN function, telemetry and control
+     * ids, periodicity) gets the same subscription id. The dApp subscribes
+     * again: the subscriptions are not kept. When the time ends, the dApp id is
+     * held for dapp_id_hold_s. A setup with the dAppInstance of a registered
+     * dApp removes that dApp and closes its POSIX or io_uring connection, as
+     * OCUDU does, and the new setup gets a new id. This is how a ZeroMQ RAN,
+     * which cannot see a closed connection, removes a dApp that registers again.
+     * 0 turns the grace off. The default is OCUDU's 10 s.
+     * stop() forgets the kept ids.
+     */
+    uint32_t dapp_restore_grace_s{10};
+
+    /**
      * @brief Milliseconds a dApp waits before it registers with the RAN again (dApp role).
      *
      * When the RAN releases the dApp or the connection to it is lost, or setup
      * did not complete, a dApp that was started with start() stops and starts
      * itself again after this long, and again every this long until the RAN
-     * answers. The new session has a new dApp id and none of the subscriptions
-     * of the old one: the application subscribes again, and learns that the
+     * answers. The new session has none of the subscriptions of the old one,
+     * and a new dApp id unless the RAN gives back the old one (see
+     * dapp_restore_grace_s): the application subscribes again, and learns that the
      * dApp is back from the setup response handler. A dApp that called
      * release(), or stop(), is not restarted. 0 turns it off, so a dApp stays
      * down until the program calls stop() and start(). The default is

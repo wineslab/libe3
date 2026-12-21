@@ -331,8 +331,9 @@ public:
      * Set callback for the end of the dApp's session with the RAN: a release for
      * this dApp, or a closed or failed connection. Fires once, after dapp_id()
      * has been cleared. Unless E3Config::reconnect_interval_ms is 0 the dApp then
-     * registers again by itself, with a new dapp_id() and no subscriptions: subscribe
-     * again from the setup response handler. It does not after release() or stop().
+     * registers again by itself, with no subscriptions and a dapp_id() that can be new
+     * (a libe3 RAN gives back the old one within E3Config::dapp_restore_grace_s):
+     * subscribe again from the setup response handler. It does not after release() or stop().
      * @param handler Called once per ended session, with the reason
      */
     void set_disconnect_handler(DisconnectHandler handler);

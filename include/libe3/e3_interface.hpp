@@ -527,7 +527,15 @@ private:
                                uint64_t latrec_seq);
     void handle_dapp_report(const DAppReport& report);
     void handle_release_message(const ReleaseMessage &release);
-    void handle_dapp_disconnection(uint32_t dapp_id);
+    /**
+     * @brief Remove a dApp and its subscriptions
+     *
+     * @param dapp_id The dApp
+     * @param link_lost true when its connection closed without a release. A dApp that
+     *        presented a dAppInstance then keeps its ids for dapp_restore_grace_s, see
+     *        SubscriptionManager::park_dapp().
+     */
+    void handle_dapp_disconnection(uint32_t dapp_id, bool link_lost = false);
     void handle_control_response_from_dapp(const ControlResponse& response);
     /// Queue a negative ControlResponse for a dApp control the RAN refuses itself.
     void refuse_control(const DAppControlAction& action, uint32_t request_message_id,
@@ -579,6 +587,23 @@ private:
     std::mutex bindings_mu_;
     /// The connection of each registered dApp, on a connector that names its peers.
     PeerBindings peer_bindings_;
+
+    /// The dAppInstance a registered dApp presented, with the generation of its registration.
+    struct InstanceBinding {
+        E3Instance instance{};  ///< The dAppInstance of its setup request
+        uint64_t generation{0}; ///< See SubscriptionManager::dapp_generation()
+    };
+    /// Guards dapp_instances_.
+    std::mutex instances_mu_;
+    /// dApp id, then the dAppInstance it presented. A dApp that presented none has no entry.
+    std::unordered_map<uint32_t, InstanceBinding> dapp_instances_;
+
+    /**
+     * @brief The registered dApps that presented @p instance at their setup
+     * @param instance A dAppInstance
+     * @return The dApp ids whose registration is still the one that presented it
+     */
+    std::vector<uint32_t> dapps_with_instance(const E3Instance& instance);
 
     /**
      * @brief Bind a dApp that has just registered to the connection that sent its setup request
