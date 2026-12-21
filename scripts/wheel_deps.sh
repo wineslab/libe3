@@ -50,7 +50,7 @@ cmake --build /tmp/protobuf-build -j"$(nproc)"
 cmake --install /tmp/protobuf-build
 rm -rf /tmp/protobuf-3.21.12 /tmp/protobuf-build
 
-# asn1c, at the commit build_libe3 pins (one place for the pin).
+# asn1c, at the commit build_libe3 pins (one place for the pin), with libe3's patches.
 pinned="$(sed -n 's/^ *local pinned_commit="\(.*\)"/\1/p' "${HERE}/build_libe3" | head -1)"
 [ -n "${pinned}" ] || { echo "no asn1c pin found in build_libe3" >&2; exit 1; }
 prefix="$(sed -n 's/^ *local asn1c_prefix="\(.*\)"/\1/p' "${HERE}/build_libe3" | head -1)"
@@ -58,6 +58,9 @@ prefix="$(sed -n 's/^ *local asn1c_prefix="\(.*\)"/\1/p' "${HERE}/build_libe3" |
 git clone https://github.com/mouse07410/asn1c /tmp/asn1c
 cd /tmp/asn1c
 git checkout "${pinned}"
+for patch in "${HERE}"/scripts/asn1c-patches/*.patch; do
+    git apply --verbose "${patch}"
+done
 autoreconf -iv
 CFLAGS="-O2 -fno-strict-aliasing" ./configure --prefix "${prefix}"
 make -j"$(nproc)"
