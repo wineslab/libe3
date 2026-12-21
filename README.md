@@ -403,7 +403,7 @@ The single entry-point class for both roles. Configure `E3Config.role = E3Role::
 |--------|-------------|
 | `init()` | Initialize the agent |
 | `start()` | Start processing threads. Also restarts a stopped agent |
-| `stop()` | Stop the agent. `state()` reads `Stopped` afterwards, and a second `stop()` does nothing. A RAN agent removes the Service Models it registered, and no others |
+| `stop()` | Stop the agent. A RAN agent first sends a `ReleaseMessage` to every dApp that is set up and waits up to 500 ms for them to leave. `state()` reads `Stopped` afterwards, and a second `stop()` does nothing. A RAN agent removes the Service Models it registered, and no others |
 | `state()` | Get current state |
 | `is_running()` | Check if agent is running |
 | `register_sm(sm)` | Register a Service Model |
