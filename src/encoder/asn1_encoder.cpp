@@ -588,8 +588,7 @@ E3_PDU* Asn1E3Encoder::pdu_to_asn1(const Pdu& pdu) const {
         }
         
         case PduType::MESSAGE_ACK: {
-            // DEPRECATED TO BE REMOVED: libe3 does not send one; kept so the index of
-            // controlResponse is OCUDU's and a message from another RAN is read.
+            // A RAN's refusal of a message that has no response of its own.
             const auto* ack = std::get_if<MessageAck>(&pdu.choice);
             if (!ack) { free(asn1_pdu); return nullptr; }
 

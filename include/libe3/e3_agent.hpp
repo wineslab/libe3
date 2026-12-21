@@ -41,7 +41,7 @@ using SubscriptionResponseHandler = std::function<void(const SubscriptionRespons
 using IndicationHandler = std::function<void(const IndicationMessage&)>;
 /** Callback for an XAppControlAction (xApp → dApp via the RAN). */
 using XAppControlHandler = std::function<void(const XAppControlAction&)>;
-/** Callback for a MessageAck (RAN → dApp). DEPRECATED TO BE REMOVED: libe3 does not send one. */
+/** Callback for a MessageAck (RAN → dApp): the RAN refused a message of this dApp that has no response of its own. */
 using MessageAckHandler = std::function<void(const MessageAck&)>;
 /** Callback for a ControlResponse: the RAN's answer to a dApp control (RAN → dApp), or a dApp's answer to an xApp control (dApp → RAN). */
 using ControlResponseHandler = std::function<void(const ControlResponse&)>;
@@ -258,8 +258,9 @@ public:
      * @brief Send a message acknowledgment.
      *
      * DEPRECATED TO BE REMOVED. The answer to a control is a ControlResponse, which a
-     * Service Model sends with ServiceModel::respond_to_control(). A libe3 RAN does not
-     * read a MessageAck from a dApp.
+     * Service Model sends with ServiceModel::respond_to_control(). A RAN sends a
+     * MessageAck only to refuse a message, and it sends that itself. A RAN ignores a
+     * MessageAck from a dApp.
      * @param request_id ID of the request being acknowledged
      * @param response_code ResponseCode::POSITIVE (0) or NEGATIVE (1)
      * @return ErrorCode::SUCCESS on success
@@ -295,8 +296,14 @@ public:
      */
     void set_xapp_control_handler(XAppControlHandler handler);
     /**
-     * Set callback for incoming MessageAck (RAN → dApp). DEPRECATED TO BE REMOVED:
-     * libe3 does not send one; another RAN may.
+     * Set callback for incoming MessageAck (RAN → dApp).
+     *
+     * A RAN sends a negative MessageAck, with a cause and a detail, to refuse a message
+     * that has no response of its own: a report or a release that it cannot take, a
+     * message that a dApp does not send, a PDU that does not decode. Its `request_id` is
+     * the `out_message_id` of the refused send. The dApp calls the handler only for an
+     * ack whose `request_id` names one of the last messages it sent: on a link that
+     * broadcasts, it ignores the acks for other dApps.
      * @param handler Called with each acknowledgement
      */
     void set_message_ack_handler(MessageAckHandler handler);

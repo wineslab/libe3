@@ -33,7 +33,10 @@ carries `request_id` (the id `send_control` returned), `ran_function_id`, `contr
 `has_outcome` with the bytes in `get_payload()`. The RAN also answers a control that it
 refuses itself, with a negative response, whether the control asked or not.
 
-`E3_EVENT_MESSAGE_ACK` (5) and `send_message_ack` are DEPRECATED TO BE REMOVED: libe3 sends no `MessageAck`, and the event reports one that another RAN sends.
+`E3_EVENT_MESSAGE_ACK` (5) reports a RAN's refusal of a message that has no response of its own, such as a
+report: `request_id` is the id that `send_report` returned, `response_code` is 1 (negative), and `cause` and
+`detail` say why. The dApp reports only an ack whose `request_id` names one of the last messages it sent.
+`send_message_ack` is DEPRECATED TO BE REMOVED: a RAN ignores a `MessageAck` from a dApp.
 
 An `E3_EVENT_XAPP_CONTROL` event carries `request_ack`. When it is true, answer with
 `send_control_response(request_id, ran_function_id, control_id, response_code, cause, detail, outcome)`,

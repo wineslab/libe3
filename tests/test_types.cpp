@@ -271,7 +271,7 @@ TEST(A_control_does_not_ask_for_an_answer_by_default) {
     ASSERT_FALSE(XAppControlAction{}.request_ack);
 }
 
-TEST(ControlResponse_is_the_pdu_type_after_the_deprecated_message_ack) {
+TEST(ControlResponse_is_the_pdu_type_after_the_message_ack) {
     ASSERT_EQ(static_cast<int>(PduType::MESSAGE_ACK), 10);
     ASSERT_EQ(static_cast<int>(PduType::CONTROL_RESPONSE), 11);
     ASSERT_STREQ(pdu_type_to_string(PduType::CONTROL_RESPONSE), "ControlResponse");

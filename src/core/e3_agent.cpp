@@ -33,7 +33,7 @@ struct E3Agent::Impl {
     SubscriptionResponseHandler subscription_response_handler;  ///< Called with each subscription response
     IndicationHandler indication_handler;                       ///< Called with each indication
     XAppControlHandler xapp_control_handler;                    ///< Called with each xApp control action
-    MessageAckHandler message_ack_handler;                      ///< Called with each message ack (DEPRECATED TO BE REMOVED)
+    MessageAckHandler message_ack_handler;                      ///< Called with each message ack for a message this dApp sent
     ControlResponseHandler control_response_handler;            ///< Called with each control response
     DisconnectHandler disconnect_handler;                       ///< Called when the session with the RAN ends
     DroppedMessageHandler message_dropped_handler;              ///< Called when a message is dropped for its length
@@ -404,7 +404,7 @@ void E3Agent::set_xapp_control_handler(XAppControlHandler handler) {
     }
 }
 
-void E3Agent::set_message_ack_handler(MessageAckHandler handler) {  // DEPRECATED TO BE REMOVED
+void E3Agent::set_message_ack_handler(MessageAckHandler handler) {
     impl_->message_ack_handler = std::move(handler);
     if (impl_->interface && impl_->message_ack_handler) {
         impl_->interface->set_message_ack_handler(impl_->message_ack_handler);
