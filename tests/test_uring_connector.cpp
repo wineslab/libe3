@@ -379,6 +379,42 @@ TEST(uring_a_stalled_peer_does_not_delay_the_others) {
     ran->dispose();
 }
 
+TEST(uring_close_peer_closes_that_connection_alone) {
+    // The RAN closes the connection of a dApp that a new setup replaced, as OCUDU does.
+    const Endpoint where = endpoint_for(E3TransportLayer::TCP);
+    auto ran = make(where, E3Role::RAN);
+    ASSERT_TRUE(ran->setup_initial_connection() == ErrorCode::SUCCESS);
+    uint64_t stale_token = 0;
+    auto stale = registered_dapp(*ran, where, &stale_token);
+    auto kept = registered_dapp(*ran, where);
+    ASSERT_TRUE(stale != nullptr && kept != nullptr);
+
+    ran->close_peer(stale_token);
+    ran->close_peer(stale_token + 1000);  // names no connection: ignored
+    std::vector<uint64_t> closed;
+    for (int i = 0; i < 10 && closed.empty(); ++i) {
+        std::vector<uint8_t> buf;
+        ran->receive(buf);
+        closed = ran->take_closed_peers();
+    }
+    ASSERT_EQ(closed.size(), size_t{1});
+    ASSERT_EQ(closed[0], stale_token);
+
+    // The dApp sees the end of its connection.
+    bool ended = false;
+    for (int i = 0; i < 20 && !ended; ++i) {
+        std::vector<uint8_t> buf;
+        ended = stale->receive(buf) < 0;
+    }
+    ASSERT_TRUE(ended);
+
+    ASSERT_TRUE(kept->send(bytes("STILL-SERVED")) == ErrorCode::SUCCESS);
+    ASSERT_EQ(text(receive_pdu(*ran)), std::string("STILL-SERVED"));
+    stale->dispose();
+    kept->dispose();
+    ran->dispose();
+}
+
 TEST(uring_a_peer_that_resets_is_dropped_alone_and_reported_once) {
     const Endpoint where = endpoint_for(E3TransportLayer::TCP);
     auto ran = make(where, E3Role::RAN);

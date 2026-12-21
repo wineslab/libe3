@@ -14,6 +14,7 @@
 
 #include "types.hpp"
 #include <chrono>
+#include <map>
 #include <mutex>
 #include <optional>
 #include <shared_mutex>
@@ -44,6 +45,17 @@ struct ExpiredSubscription {
     uint32_t dapp_id{0};          ///< dApp whose subscription ended
     uint32_t ran_function_id{0};  ///< RAN function it was for
     uint32_t subscription_id{0};  ///< Id of the subscription that ended
+};
+
+/**
+ * @brief A subscription of a dApp whose link closed, kept for the dApp's return.
+ */
+struct KeptSubscription {
+    uint32_t subscription_id{0};          ///< The id the subscription had
+    uint32_t ran_function_id{0};          ///< RAN function it was for
+    std::vector<uint32_t> telemetry_ids;  ///< Telemetry identifiers it asked for
+    std::vector<uint32_t> control_ids;    ///< Control identifiers it asked for
+    uint32_t periodicity_us{0};           ///< Periodicity it asked for, 0 = SM default
 };
 
 /// Source of "now" for subscription expiry. Empty means std::chrono::steady_clock.
@@ -132,6 +144,43 @@ public:
      * @return ErrorCode::DAPP_NOT_REGISTERED if dApp not found
      */
     ErrorCode unregister_dapp(uint32_t dapp_id);
+
+    /**
+     * @brief Remove a dApp whose link closed without a release, and keep its ids for its return
+     *
+     * Removes the registration and the subscriptions as unregister_dapp() does. The dApp ID
+     * and the subscription IDs stay reserved under @p instance for @p grace, and
+     * restore_dapp() gives them back to a setup with the same dAppInstance. When the grace
+     * ends, the dApp ID is held for the hold time, as for a removed dApp, and the
+     * subscription IDs are free. A grace of 0 is unregister_dapp().
+     *
+     * @param dapp_id dApp identifier
+     * @param instance The dAppInstance that the dApp presented at its setup
+     * @param grace How long the IDs are kept
+     * @param generation The registration to remove (see dapp_generation()); std::nullopt for any
+     * @return ErrorCode::SUCCESS on success
+     * @return ErrorCode::DAPP_NOT_REGISTERED if the dApp, or that registration of it, is not registered
+     */
+    ErrorCode park_dapp(uint32_t dapp_id, const E3Instance& instance, std::chrono::milliseconds grace,
+                        std::optional<uint64_t> generation = std::nullopt);
+
+    /**
+     * @brief Register a dApp that returns with the dAppInstance of a parked dApp
+     *
+     * The dApp gets the dApp ID that it had. An add_subscription() for it that is equal to a
+     * kept subscription in the RAN function, the identifier lists and the periodicity gets the
+     * subscription ID that it had. The other kept IDs stay reserved until the dApp is removed.
+     *
+     * @param instance The dAppInstance of the setup request
+     * @return The dApp ID, or std::nullopt when nothing is kept for @p instance
+     */
+    std::optional<uint32_t> restore_dapp(const E3Instance& instance);
+
+    /**
+     * @brief Number of dApps whose IDs are kept for their return
+     * @return The number of parked dApps whose grace has not ended
+     */
+    size_t parked_dapp_count() const;
 
     /**
      * @brief Check if a dApp is registered
@@ -332,7 +381,7 @@ public:
     /**
      * @brief Clear all registrations and subscriptions
      *
-     * Also forgets the held dApp IDs, so the next registration starts from 1.
+     * Also forgets the held dApp IDs and the parked dApps, so the next registration starts from 1.
      */
     void clear();
 
@@ -347,6 +396,18 @@ private:
     // dApp ID of a removed dApp -> when it was removed; not handed out until dapp_id_hold_ has passed
     std::unordered_map<uint32_t, std::chrono::steady_clock::time_point> held_dapp_ids_;
     
+    /// A dApp whose link closed without a release, kept for its return under its dAppInstance.
+    struct ParkedDApp {
+        uint32_t dapp_id{0};                                ///< The dApp ID, reserved until the deadline
+        std::vector<KeptSubscription> subscriptions;        ///< Its subscriptions, their IDs reserved
+        std::chrono::steady_clock::time_point deadline;     ///< When the grace ends
+    };
+    std::map<E3Instance, ParkedDApp> parked_dapps_;         ///< By dAppInstance
+    std::unordered_set<uint32_t> parked_dapp_ids_;          ///< The dApp IDs of parked_dapps_
+    /// A returned dApp's kept subscriptions that no request took yet, by dApp ID; their IDs stay reserved.
+    std::unordered_map<uint32_t, std::vector<KeptSubscription>> restorable_;
+    std::unordered_set<uint32_t> reserved_subscription_ids_;  ///< Subscription IDs of parked and restorable entries
+
     // dApp ID -> set of subscribed RAN function IDs
     std::unordered_map<uint32_t, std::unordered_set<uint32_t>> dapp_subscriptions_;
     
@@ -371,6 +432,19 @@ private:
     std::chrono::steady_clock::time_point now() const {
         return clock_ ? clock_() : std::chrono::steady_clock::now();
     }
+
+    /// End the grace of every parked dApp whose deadline is past. Call under a unique lock of mutex_.
+    void expire_parked_locked(std::chrono::steady_clock::time_point at);
+
+    /**
+     * @brief Remove a registration and its subscriptions. Call under a unique lock of mutex_.
+     * @param dapp_id A registered dApp
+     * @return The RAN functions that had a subscription of the dApp, for check_sm_lifecycle()
+     */
+    std::vector<uint32_t> remove_registration_locked(uint32_t dapp_id);
+
+    /// Give up the reserved subscription IDs of @p kept. Call under a unique lock of mutex_.
+    void free_kept_locked(const std::vector<KeptSubscription>& kept);
 
     /// Whether the dApp holds a subscription whose time has not run out. Call under mutex_.
     bool has_live_subscription(uint32_t dapp_id, std::chrono::steady_clock::time_point at) const;

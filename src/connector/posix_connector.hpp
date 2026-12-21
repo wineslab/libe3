@@ -84,6 +84,7 @@ public:
     uint64_t last_peer_token() const override;
     uint64_t last_setup_peer_token() const override;
     std::vector<uint64_t> take_closed_peers() override;
+    void close_peer(uint64_t peer_token) override;
     std::vector<size_t> take_refused_sizes() override;
 
     E3LinkLayer link_layer() const noexcept override {

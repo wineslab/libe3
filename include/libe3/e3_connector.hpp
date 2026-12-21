@@ -254,6 +254,18 @@ public:
     virtual std::vector<uint64_t> take_closed_peers() { return {}; }
 
     /**
+     * @brief Close the connection of one peer (RAN role)
+     *
+     * Safe to call on any thread. The connection is shut down; the thread that calls
+     * receive() then drops it and returns its token from take_closed_peers(), as for a
+     * peer that closed. A token that names no open connection is ignored. The default
+     * does nothing: a connector that cannot tell its peers apart has no connection to close.
+     *
+     * @param peer_token The peer, as last_peer_token() or last_setup_peer_token() named it
+     */
+    virtual void close_peer(uint64_t peer_token) { (void)peer_token; }
+
+    /**
      * @brief Lengths of the PDUs this connector refused for being above MAX_E3_PDU_SIZE
      *
      * Call it on the thread that calls receive(). Each length is returned once, oldest first.

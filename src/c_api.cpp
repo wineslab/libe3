@@ -277,6 +277,9 @@ e3_agent_handle_t* e3_agent_create_with_config(const e3_config_t* config) {
             // Gated by the flag, not a sentinel: 0 means "reuse an id at once".
             if (config->set_dapp_id_hold)
                 cfg.dapp_id_hold_s = config->dapp_id_hold_s;
+            // Gated by the flag, not a sentinel: 0 means "keep nothing for a return".
+            if (config->set_dapp_restore_grace)
+                cfg.dapp_restore_grace_s = config->dapp_restore_grace_s;
         }
         e3_agent_handle_t* h = new e3_agent_handle_s();
         h->agent = std::make_unique<E3Agent>(std::move(cfg));

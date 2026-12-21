@@ -171,6 +171,8 @@ TEST(E3Config_defaults) {
     ASSERT_EQ(config.subscribed_dapp_idle_timeout_s, 0u);
     // A RAN holds a removed dApp's id for 60 s before it reuses it, as OCUDU does.
     ASSERT_EQ(config.dapp_id_hold_s, 60u);
+    // It keeps the ids of a dApp whose link closed for 10 s, for its return, as OCUDU does.
+    ASSERT_EQ(config.dapp_restore_grace_s, 10u);
     ASSERT_EQ(config.reconnect_interval_ms, 1000u);
 }
 

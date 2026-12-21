@@ -1037,6 +1037,21 @@ std::vector<size_t> UringE3Connector::take_refused_sizes() {
     return refused;
 }
 
+void UringE3Connector::close_peer(uint64_t peer_token) {
+    if (role_ != E3Role::RAN || peer_token == 0) {
+        return;
+    }
+    // The reader drops it and reports it closed, as for a failed send. peers_ holds the
+    // connection while it is shut down, so its descriptor cannot be closed and reused meanwhile.
+    std::lock_guard<std::mutex> lock(peers_mutex_);
+    for (const auto& conn : peers_) {
+        if (conn->token == peer_token) {
+            ::shutdown(conn->fd, SHUT_RDWR);
+            return;
+        }
+    }
+}
+
 std::vector<uint64_t> UringE3Connector::take_closed_peers() {
     std::lock_guard<std::mutex> lock(closed_mutex_);
     std::vector<uint64_t> closed;
