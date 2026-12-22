@@ -45,6 +45,11 @@ message SetupRequest {
   string dapp_name = 2;
   string dapp_version = 3;
   string vendor = 4;
+  // OCUDU's numbers, from 100. libe3 reads capabilities (bits of OCUDU's
+  // Capability), does not act on it and does not send it.
+  optional uint64 capabilities = 100;
+  // The identity that the dApp presents again at every setup, 16 bytes.
+  optional bytes dapp_instance = 101;
 }
 
 // RAN function advertised in a Setup Response.
@@ -66,6 +71,11 @@ message SetupResponse {
   // Why the setup was refused, and a text for it of up to 512 bytes.
   optional Cause cause = 7;
   optional string detail = 8;
+  // OCUDU's numbers, from 100. libe3 reads capabilities, does not act on it and
+  // does not send it.
+  optional uint64 capabilities = 100;
+  // Changes when the RAN restarts, 16 bytes.
+  optional bytes ran_instance = 101;
 }
 
 // Subscription Request (dApp -> RAN).

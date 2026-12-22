@@ -53,6 +53,8 @@ Table: Identifiers in E3AP
 | Telemetry identifier, control identifier | 1 to 65535 | the service model of the RAN function | fixed for the life of the E3 Agent |
 | Message identifier | 1 to 4294967295 | the sender of each message | one message |
 | Sequence identifier | 1 to 4294967295 | the component that starts a procedure | one detection-to-mitigation procedure |
+| dApp instance (`dAppInstance`) | 16 octets | the dApp, at random | for as long as the dApp runs |
+| RAN instance (`ranInstance`) | 16 octets | the E3 Agent, at random | from one start of the E3 Agent to its next stop |
 
 The E3 Agent assigns the lowest free number for a dApp identifier. A late message or an
 xApp control can still name a dApp after the dApp goes away. So the E3 Agent should
@@ -119,6 +121,22 @@ Until the dApp has a dApp identifier, it shall not send any message on the other
 channels. On a POSIX link the SETUP REQUEST is the first message of the connection, and
 the dApp identifier belongs to that connection.
 
+### dApp instance and RAN instance
+
+The dApp identifier changes when a dApp registers again. Two identities of 16 octets do
+not change, so that each side can recognize the other:
+
+* The dApp puts its `dAppInstance` in every SETUP REQUEST message. The dApp makes it at
+  random and keeps it for as long as it runs, across every new setup. Two dApps do not
+  share one. The E3 Agent can use it to tell a dApp that returns from a new one.
+* The E3 Agent puts its `ranInstance` in every positive SETUP RESPONSE message. The E3
+  Agent makes a new one at random each time it starts. When the `ranInstance` of a setup
+  differs from the one of the previous setup, the E3 Agent restarted. It lost the
+  registration and the subscriptions of the dApp, and the dApp subscribes again.
+
+Both fields are optional extension additions. A dApp compares two values only when both
+setups carry one.
+
 ### What the RAN function list holds
 
 For each RAN function the E3 Agent lists:
@@ -138,7 +156,7 @@ An implementation of the E3 Agent shall:
 
 1. open its channels (on a POSIX link, one endpoint) and answer the Setup procedure before it accepts any other message,
 2. assign a dApp identifier that no other registered dApp holds,
-3. return its RAN identifier in every SETUP RESPONSE message,
+3. return its RAN identifier in every SETUP RESPONSE message, and a `ranInstance` that it makes again at each start in every positive one,
 4. list only RAN functions whose data is 1 to 262144 octets and whose identifier lists fit in 256 entries,
 5. keep a subscription for each pair of dApp and RAN function, and
 6. remove the registration and all subscriptions of a dApp when it receives a RELEASE message from that dApp.
@@ -147,8 +165,9 @@ An implementation of the dApp shall:
 
 1. send the SETUP REQUEST message first and wait for the response,
 2. keep the dApp identifier from the response and put it in every later message,
-3. ignore a message that names another dApp, and
-4. retry the Setup procedure when no response arrives.
+3. ignore a message that names another dApp,
+4. retry the Setup procedure when no response arrives, and
+5. present the same `dAppInstance` at every setup, and subscribe again when the `ranInstance` changed.
 
 ## Related
 

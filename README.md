@@ -418,6 +418,7 @@ The single entry-point class for both roles. Configure `E3Config.role = E3Role::
 | `set_indication_handler(handler)` | (dApp) Callback for incoming `IndicationMessage` |
 | `set_subscription_response_handler(handler)` | (dApp) Callback for incoming `SubscriptionResponse` |
 | `set_setup_response_handler(handler)` | (dApp) Callback for incoming `SetupResponse` |
+| `set_ran_restart_handler(handler)` | (dApp) Callback for a RAN that restarted: the `ranInstance` of a setup differs from the previous one |
 | `set_xapp_control_handler(handler)` | (dApp) Callback for incoming `XAppControlAction` |
 | `send_message_ack(request_id, response_code)` | DEPRECATED TO BE REMOVED. A RAN sends a `MessageAck` itself, only to refuse a message, and ignores one from a dApp. The answer to a control is the `ControlResponse` |
 | `set_message_ack_handler(handler)` | (dApp) Callback for a negative `MessageAck`: the RAN refused a report, a release or another message that has no response of its own. `request_id` is the `out_message_id` of the refused send |

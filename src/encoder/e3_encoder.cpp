@@ -18,7 +18,8 @@ EncodeResult<EncodedMessage> E3Encoder::encode_setup_request(
     const std::string& e3ap_protocol_version,
     const std::string& dapp_name,
     const std::string& dapp_version,
-    const std::string& vendor
+    const std::string& vendor,
+    const std::optional<E3Instance>& dapp_instance
 ) {
     Pdu pdu(PduType::SETUP_REQUEST);
     SetupRequest req;
@@ -26,6 +27,7 @@ EncodeResult<EncodedMessage> E3Encoder::encode_setup_request(
     req.dapp_name = dapp_name;
     req.dapp_version = dapp_version;
     req.vendor = vendor;
+    req.dapp_instance = dapp_instance;
     pdu.message_id = message_id;
     pdu.choice = req;
     return encode(pdu);
@@ -40,7 +42,8 @@ EncodeResult<EncodedMessage> E3Encoder::encode_setup_response(
     const std::string& ran_identifier,
     const std::optional<std::vector<RanFunctionDef>>& ran_function_list,
     const std::optional<Cause>& cause,
-    const std::optional<std::string>& detail
+    const std::optional<std::string>& detail,
+    const std::optional<E3Instance>& ran_instance
 ) {
     Pdu pdu(PduType::SETUP_RESPONSE);
     SetupResponse resp;
@@ -54,6 +57,7 @@ EncodeResult<EncodedMessage> E3Encoder::encode_setup_response(
     }
     resp.cause = cause;
     resp.detail = detail;
+    resp.ran_instance = ran_instance;
     pdu.message_id = message_id;
     pdu.choice = resp;
     return encode(pdu);

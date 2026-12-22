@@ -117,6 +117,8 @@ def range_of(t, key):
     r = t.get(key)
     if not r:
         return None, None
+    if len(r) == 1 and isinstance(r[0], (int, str)):  # a single value: SIZE (16)
+        return bound(r[0]), bound(r[0])
     if len(r) != 1 or not isinstance(r[0], (list, tuple)) or len(r[0]) != 2:
         raise SystemExit("unsupported constraint %r: %r" % (key, r))
     lo, hi = r[0]
@@ -167,6 +169,11 @@ def conv(t, where):
     if ty == "OCTET STRING":
         lo, hi = range_of(t, "size")
         return {"k": "oct", "lo": lo, "hi": hi}
+    if ty == "BIT STRING":
+        if any(x == "..." for x in (t.get("size") or [])):
+            raise SystemExit("%s: extensible SIZE constraint is not supported" % where)
+        lo, hi = range_of(t, "size")
+        return {"k": "bits", "lo": lo, "hi": hi}
     if ty == "BOOLEAN":
         return {"k": "bool"}
     if ty == "ENUMERATED":

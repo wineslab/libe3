@@ -30,6 +30,7 @@ struct E3Agent::Impl {
     // dApp-side handlers stored before init() so they can be forwarded
     // to E3Interface after construction.
     SetupResponseHandler setup_response_handler;                ///< Called with each setup response
+    RanRestartHandler ran_restart_handler;                      ///< Called when the RAN restarted
     SubscriptionResponseHandler subscription_response_handler;  ///< Called with each subscription response
     IndicationHandler indication_handler;                       ///< Called with each indication
     XAppControlHandler xapp_control_handler;                    ///< Called with each xApp control action
@@ -91,6 +92,9 @@ ErrorCode E3Agent::init() {
 
     if (impl_->setup_response_handler) {
         impl_->interface->set_setup_response_handler(impl_->setup_response_handler);
+    }
+    if (impl_->ran_restart_handler) {
+        impl_->interface->set_ran_restart_handler(impl_->ran_restart_handler);
     }
     if (impl_->subscription_response_handler) {
         impl_->interface->set_subscription_response_handler(impl_->subscription_response_handler);
@@ -380,6 +384,13 @@ void E3Agent::set_setup_response_handler(SetupResponseHandler handler) {
     impl_->setup_response_handler = std::move(handler);
     if (impl_->interface && impl_->setup_response_handler) {
         impl_->interface->set_setup_response_handler(impl_->setup_response_handler);
+    }
+}
+
+void E3Agent::set_ran_restart_handler(RanRestartHandler handler) {
+    impl_->ran_restart_handler = std::move(handler);
+    if (impl_->interface && impl_->ran_restart_handler) {
+        impl_->interface->set_ran_restart_handler(impl_->ran_restart_handler);
     }
 }
 

@@ -11,7 +11,9 @@ return {
       [1] = {n="e3ap_protocol_version", t="string"},
       [2] = {n="dapp_name", t="string"},
       [3] = {n="dapp_version", t="string"},
-      [4] = {n="vendor", t="string"}
+      [4] = {n="vendor", t="string"},
+      [100] = {n="capabilities", t="uint64"},
+      [101] = {n="dapp_instance", t="bytes"}
     },
     RanFunctionDef = {
       [1] = {n="ran_function_identifier", t="uint32"},
@@ -27,7 +29,9 @@ return {
       [5] = {n="ran_identifier", t="string"},
       [6] = {n="ran_function_list", t="msg", m="RanFunctionDef", r=true},
       [7] = {n="cause", t="enum", m="Cause"},
-      [8] = {n="detail", t="string"}
+      [8] = {n="detail", t="string"},
+      [100] = {n="capabilities", t="uint64"},
+      [101] = {n="ran_instance", t="bytes"}
     },
     SubscriptionRequest = {
       [1] = {n="dapp_identifier", t="uint32"},

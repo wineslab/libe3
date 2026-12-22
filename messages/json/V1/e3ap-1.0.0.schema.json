@@ -44,6 +44,7 @@
     "name": { "description": "E3-Name, 1 to 64 octets", "type": "string", "minLength": 1, "maxLength": 64 },
     "version": { "description": "E3-Version, 1 to 32 octets", "type": "string", "minLength": 1, "maxLength": 32 },
     "text": { "description": "E3-Text, 0 to 512 octets of UTF-8", "type": "string", "maxLength": 512 },
+    "identifier": { "description": "E3-Identifier: 16 octets as 32 lowercase hexadecimal digits", "type": "string", "pattern": "^[0-9a-f]{32}$" },
     "responseCode": { "description": "E3-ResponseCode", "enum": ["positive", "negative"] },
     "cause": {
       "description": "E3-Cause, by name. A receiver reads a name it does not know as unspecified.",
@@ -76,7 +77,8 @@
         "e3apProtocolVersion": { "$ref": "#/$defs/version" },
         "dAppName": { "$ref": "#/$defs/name" },
         "dAppVersion": { "$ref": "#/$defs/version" },
-        "vendor": { "$ref": "#/$defs/name" }
+        "vendor": { "$ref": "#/$defs/name" },
+        "dAppInstance": { "$ref": "#/$defs/identifier" }
       }
     },
     "setupResponse": {
@@ -89,7 +91,8 @@
         "dAppIdentifier": { "$ref": "#/$defs/dAppId" },
         "ranFunctionList": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/ranFunctionDefinition" } },
         "cause": { "$ref": "#/$defs/cause" },
-        "detail": { "$ref": "#/$defs/text" }
+        "detail": { "$ref": "#/$defs/text" },
+        "ranInstance": { "$ref": "#/$defs/identifier" }
       }
     },
     "subscriptionRequest": {

@@ -43,6 +43,8 @@ Table: Types shared by the messages
 | E3-Cause | ENUMERATED | see below | Why the E3 Agent refused a request. It is sent with a negative response code. The type has an extension marker. |
 | E3-Text | OCTET STRING | 0 to 512 octets | Text in UTF-8 for a person who reads a log. A receiver shall drop a text that is not UTF-8. |
 | E3-Timestamp | INTEGER | not constrained | Nanoseconds since the Unix epoch on the realtime (UTC) clock. |
+| E3-Identifier | OCTET STRING | 16 octets | An identity of a dApp or of an E3 Agent: `dAppInstance` and `ranInstance`. |
+| E3-Capabilities | BIT STRING | 1 to 64 bits | Optional features: fragmentation (0), byReference (1), radioTime (2), dataChannel (3), subscriptionModification (4), serviceUpdate (5). A receiver ignores a bit that it does not know. This specification defines none of these features. |
 | RAN function identifier | INTEGER | 1 to 65535 | The number of a RAN function. It is the same number in every message that names the function. |
 | Telemetry identifier, control identifier | INTEGER | 1 to 65535 | The number of one telemetry stream or one control action of a RAN function. |
 | Subscription identifier | INTEGER | 1 to 65535 | The number that the E3 Agent assigns to a subscription. |
@@ -99,6 +101,8 @@ Table: E3-SetupRequest
 | `dAppName` | M | | E3-Name | The name of the dApp. |
 | `dAppVersion` | M | | E3-Version | The version of the dApp. |
 | `vendor` | M | | E3-Name | The name of the vendor of the dApp. |
+| `capabilities` | O | | E3-Capabilities | The optional features that the dApp implements. A dApp that implements none omits it. This field is an extension addition. |
+| `dAppInstance` | O | | E3-Identifier | An identity that the dApp presents again at every setup, so that the E3 Agent can tell a dApp that returns from a new one. A dApp shall make it at random, keep it for as long as it runs, and not share it with another dApp. This field is an extension addition. |
 
 ## E3-SetupResponse
 
@@ -116,6 +120,8 @@ Table: E3-SetupResponse
 | `ranFunctionList` | O | 0 to 64 | SEQUENCE OF E3-RanFunctionDefinition | The RAN functions that the dApp can use. It is present when the response code is "positive". |
 | `cause` | O | | E3-Cause | Why the E3 Agent refused the dApp. It is present only when the response code is "negative". This field is an extension addition. |
 | `detail` | O | | E3-Text | Text for the cause. This field is an extension addition. |
+| `capabilities` | O | | E3-Capabilities | The features of the request that the E3 Agent grants. A feature is in use only when both lists have it. This field is an extension addition. |
+| `ranInstance` | O | | E3-Identifier | An identity of the E3 Agent that changes when it restarts, so that a dApp can tell a restart from a link that was only interrupted. The E3 Agent shall make a new one at random each time it starts. It is present only when the response code is "positive". This field is an extension addition. |
 
 ## E3-RanFunctionDefinition
 
