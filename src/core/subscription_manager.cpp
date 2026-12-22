@@ -20,15 +20,6 @@ constexpr const char* LOG_TAG = "SubMgr";
 // E3-DAppID and the subscription id are both INTEGER (1..65535).
 constexpr uint32_t MIN_ID = 1;
 constexpr uint32_t MAX_ID = 65535;
-
-// Lowest id in MIN_ID..MAX_ID that `taken` does not hold, 0 when all are in use.
-template <typename Map>
-uint32_t lowest_free_id(const Map& taken) {
-    for (uint32_t id = MIN_ID; id <= MAX_ID; ++id) {
-        if (taken.count(id) == 0) return id;
-    }
-    return 0;
-}
 }
 
 SubscriptionManager::SubscriptionManager(SubscriptionClock clock, std::chrono::seconds dapp_id_hold)
@@ -61,13 +52,16 @@ std::pair<ErrorCode, uint32_t> SubscriptionManager::register_dapp() {
     // Hand out the lowest id that is neither in use nor held. A live id is never
     // reused, and the id of a dApp that went away stays unused for dapp_id_hold_,
     // so a late message or an xApp control that names it finds nobody.
+    // The id of a parked dApp is kept for its return, see park_dapp().
     const auto at = now();
+    expire_parked_locked(at);
     for (auto it = held_dapp_ids_.begin(); it != held_dapp_ids_.end();) {
         it = at - it->second >= dapp_id_hold_ ? held_dapp_ids_.erase(it) : std::next(it);
     }
     uint32_t assigned_id = 0;
     for (uint32_t id = MIN_ID; id <= MAX_ID; ++id) {
-        if (registered_dapps_.count(id) == 0 && held_dapp_ids_.count(id) == 0) {
+        if (registered_dapps_.count(id) == 0 && held_dapp_ids_.count(id) == 0 &&
+            parked_dapp_ids_.count(id) == 0) {
             assigned_id = id;
             break;
         }
@@ -75,7 +69,8 @@ std::pair<ErrorCode, uint32_t> SubscriptionManager::register_dapp() {
     if (assigned_id == 0) {
         E3_LOG_ERROR(LOG_TAG) << "No available dApp IDs (range " << MIN_ID
                               << ".." << MAX_ID << ", " << held_dapp_ids_.size()
-                              << " held after their dApp went away)";
+                              << " held after their dApp went away, " << parked_dapp_ids_.size()
+                              << " kept for their dApp's return)";
         return {ErrorCode::INTERNAL_ERROR, 0};
     }
 
@@ -96,60 +91,138 @@ std::pair<ErrorCode, uint32_t> SubscriptionManager::register_dapp() {
 ErrorCode SubscriptionManager::unregister_dapp(uint32_t dapp_id) {
     std::unique_lock lock(mutex_);
 
-    auto it = registered_dapps_.find(dapp_id);
-    if (it == registered_dapps_.end()) {
+    if (registered_dapps_.count(dapp_id) == 0) {
         E3_LOG_WARN(LOG_TAG) << "dApp " << dapp_id << " not found for unregistration";
         return ErrorCode::DAPP_NOT_REGISTERED;
     }
 
-    // Track affected RAN functions before removing subscriptions
-    std::vector<std::pair<uint32_t, bool>> affected_ran_functions;
-    
-    auto sub_it = dapp_subscriptions_.find(dapp_id);
-    if (sub_it != dapp_subscriptions_.end()) {
-        for (uint32_t ran_func : sub_it->second) {
-            // Check if it currently has subscribers (before we remove this dApp)
-            auto& subscribers = ran_function_subscribers_[ran_func];
-            bool had_subscribers = !subscribers.empty();
-            
-            // Remove this dApp from the RAN function's subscriber list
-            subscribers.erase(dapp_id);
-            
-            // Track whether this RAN function still has subscribers
-            bool still_has_subscribers = !subscribers.empty();
-            if (had_subscribers && !still_has_subscribers) {
-                affected_ran_functions.emplace_back(ran_func, false); // should_start = false
-            }
-            
-            // Remove subscription ID mapping and details
-            uint64_t sub_key = make_sub_key(dapp_id, ran_func);
-            auto sub_id_it = subscription_id_reverse_.find(sub_key);
-            if (sub_id_it != subscription_id_reverse_.end()) {
-                subscription_ids_.erase(sub_id_it->second);
-                subscription_id_reverse_.erase(sub_id_it);
-            }
-            subscription_details_.erase(sub_key);
-        }
-        dapp_subscriptions_.erase(sub_it);
+    const std::vector<uint32_t> affected_ran_functions = remove_registration_locked(dapp_id);
+    // The kept ids of a dApp that came back are of no use once it is gone.
+    if (auto kept = restorable_.find(dapp_id); kept != restorable_.end()) {
+        free_kept_locked(kept->second);
+        restorable_.erase(kept);
     }
-
-    // Remove the dApp registration. Its id is not handed out again for dapp_id_hold_.
-    registered_dapps_.erase(it);
+    // Its id is not handed out again for dapp_id_hold_.
     if (dapp_id_hold_.count() > 0) {
         held_dapp_ids_[dapp_id] = now();
     }
 
-    size_t subscriptions_removed = affected_ran_functions.size();
-    E3_LOG_INFO(LOG_TAG) << "dApp " << dapp_id << " unregistered, " 
-                         << subscriptions_removed << " subscriptions removed";
+    E3_LOG_INFO(LOG_TAG) << "dApp " << dapp_id << " unregistered, "
+                         << affected_ran_functions.size() << " subscriptions removed";
 
     // Notify about SM lifecycle changes (outside the lock to avoid deadlock)
     lock.unlock();
-    for (const auto& [ran_func, should_start] : affected_ran_functions) {
+    for (uint32_t ran_func : affected_ran_functions) {
         check_sm_lifecycle(ran_func, true); // had_subscribers = true
     }
 
     return ErrorCode::SUCCESS;
+}
+
+ErrorCode SubscriptionManager::park_dapp(uint32_t dapp_id, const E3Instance& instance,
+                                         std::chrono::milliseconds grace,
+                                         std::optional<uint64_t> generation) {
+    if (grace.count() <= 0) {
+        if (generation && dapp_generation(dapp_id) != generation) {
+            return ErrorCode::DAPP_NOT_REGISTERED;
+        }
+        return unregister_dapp(dapp_id);
+    }
+    std::unique_lock lock(mutex_);
+
+    auto entry = registered_dapps_.find(dapp_id);
+    if (entry == registered_dapps_.end() || (generation && entry->second.generation != *generation)) {
+        E3_LOG_WARN(LOG_TAG) << "dApp " << dapp_id << " not found for parking";
+        return ErrorCode::DAPP_NOT_REGISTERED;
+    }
+    const auto at = now();
+    expire_parked_locked(at);
+
+    ParkedDApp record;
+    record.dapp_id = dapp_id;
+    record.deadline = at + grace;
+    if (auto subs = dapp_subscriptions_.find(dapp_id); subs != dapp_subscriptions_.end()) {
+        for (uint32_t ran_func : subs->second) {
+            const uint64_t sub_key = make_sub_key(dapp_id, ran_func);
+            auto id = subscription_id_reverse_.find(sub_key);
+            auto details = subscription_details_.find(sub_key);
+            if (id == subscription_id_reverse_.end() || details == subscription_details_.end() ||
+                is_expired(details->second, at)) {
+                continue;  // a subscription whose time ran out is not given back
+            }
+            record.subscriptions.push_back(KeptSubscription{id->second, ran_func, details->second.telemetry_ids,
+                                                            details->second.control_ids,
+                                                            details->second.periodicity_us});
+            reserved_subscription_ids_.insert(id->second);
+        }
+    }
+    // What it kept from an earlier return and has not asked for again is kept too.
+    if (auto kept = restorable_.find(dapp_id); kept != restorable_.end()) {
+        for (auto& sub : kept->second) record.subscriptions.push_back(std::move(sub));
+        restorable_.erase(kept);
+    }
+
+    const std::vector<uint32_t> affected_ran_functions = remove_registration_locked(dapp_id);
+    if (auto old = parked_dapps_.find(instance); old != parked_dapps_.end()) {
+        // Not expected: one instance is one registration. The older record ends now.
+        free_kept_locked(old->second.subscriptions);
+        parked_dapp_ids_.erase(old->second.dapp_id);
+        if (dapp_id_hold_.count() > 0) held_dapp_ids_[old->second.dapp_id] = at;
+        parked_dapps_.erase(old);
+    }
+    const size_t kept_count = record.subscriptions.size();
+    parked_dapp_ids_.insert(dapp_id);
+    parked_dapps_[instance] = std::move(record);
+
+    E3_LOG_INFO(LOG_TAG) << "dApp " << dapp_id << " removed; its id and " << kept_count
+                         << " subscription ids are kept for its return for " << grace.count() << " ms";
+
+    lock.unlock();
+    for (uint32_t ran_func : affected_ran_functions) {
+        check_sm_lifecycle(ran_func, true);
+    }
+    return ErrorCode::SUCCESS;
+}
+
+std::optional<uint32_t> SubscriptionManager::restore_dapp(const E3Instance& instance) {
+    std::unique_lock lock(mutex_);
+    const auto at = now();
+    expire_parked_locked(at);
+
+    auto found = parked_dapps_.find(instance);
+    if (found == parked_dapps_.end()) {
+        return std::nullopt;
+    }
+    const uint32_t dapp_id = found->second.dapp_id;
+    if (registered_dapps_.count(dapp_id) != 0) {
+        return std::nullopt;  // cannot happen: a parked id is not handed out
+    }
+
+    DAppEntry entry;
+    entry.dapp_identifier = dapp_id;
+    entry.registered_time = at;
+    entry.last_seen = at;
+    entry.generation = ++last_generation_;
+    registered_dapps_[dapp_id] = entry;
+    dapp_subscriptions_[dapp_id] = {};
+
+    const size_t kept_count = found->second.subscriptions.size();
+    if (kept_count > 0) {
+        restorable_[dapp_id] = std::move(found->second.subscriptions);
+    }
+    parked_dapp_ids_.erase(dapp_id);
+    parked_dapps_.erase(found);
+
+    E3_LOG_INFO(LOG_TAG) << "dApp " << dapp_id << " returned and has its id again; "
+                         << kept_count << " subscription ids are kept for its requests";
+    return dapp_id;
+}
+
+size_t SubscriptionManager::parked_dapp_count() const {
+    std::shared_lock lock(mutex_);
+    const auto at = now();
+    return static_cast<size_t>(std::count_if(parked_dapps_.begin(), parked_dapps_.end(),
+                                             [at](const auto& p) { return at < p.second.deadline; }));
 }
 
 bool SubscriptionManager::is_dapp_registered(uint32_t dapp_id) const {
@@ -222,11 +295,35 @@ std::pair<ErrorCode, uint32_t> SubscriptionManager::add_subscription(
     // Check if this is the first subscriber for this RAN function
     bool had_subscribers = !ran_function_subscribers_[ran_function_id].empty();
 
-    // Assign subscription ID
-    const uint32_t subscription_id = lowest_free_id(subscription_ids_);
+    // Assign subscription ID. A returned dApp that asks again for a subscription it had gets
+    // its id back. Otherwise the lowest id that is not in use and not kept for a return.
+    expire_parked_locked(started);
+    uint32_t subscription_id = 0;
+    if (auto kept = restorable_.find(dapp_id); kept != restorable_.end()) {
+        auto& subs = kept->second;
+        auto same = std::find_if(subs.begin(), subs.end(), [&](const KeptSubscription& k) {
+            return k.ran_function_id == ran_function_id && k.telemetry_ids == telemetry_ids &&
+                   k.control_ids == control_ids && k.periodicity_us == periodicity_us;
+        });
+        if (same != subs.end() && subscription_ids_.count(same->subscription_id) == 0) {
+            subscription_id = same->subscription_id;
+            reserved_subscription_ids_.erase(subscription_id);
+            subs.erase(same);
+            if (subs.empty()) restorable_.erase(kept);
+        }
+    }
+    if (subscription_id == 0) {
+        for (uint32_t id = MIN_ID; id <= MAX_ID; ++id) {
+            if (subscription_ids_.count(id) == 0 && reserved_subscription_ids_.count(id) == 0) {
+                subscription_id = id;
+                break;
+            }
+        }
+    }
     if (subscription_id == 0) {
         E3_LOG_ERROR(LOG_TAG) << "No available subscription IDs (range " << MIN_ID
-                              << ".." << MAX_ID << ")";
+                              << ".." << MAX_ID << ", " << reserved_subscription_ids_.size()
+                              << " kept for their dApp's return)";
         return {ErrorCode::INTERNAL_ERROR, 0};
     }
     
@@ -550,12 +647,68 @@ void SubscriptionManager::clear() {
     subscription_ids_.clear();
     subscription_id_reverse_.clear();
     subscription_details_.clear();
+    parked_dapps_.clear();
+    parked_dapp_ids_.clear();
+    restorable_.clear();
+    reserved_subscription_ids_.clear();
     E3_LOG_INFO(LOG_TAG) << "All registrations and subscriptions cleared";
 }
 
 // =========================================================================
 // Private Methods
 // =========================================================================
+
+void SubscriptionManager::expire_parked_locked(std::chrono::steady_clock::time_point at) {
+    for (auto it = parked_dapps_.begin(); it != parked_dapps_.end();) {
+        if (at < it->second.deadline) {
+            ++it;
+            continue;
+        }
+        // The dApp did not return. From now on its id is that of a removed dApp.
+        const uint32_t dapp_id = it->second.dapp_id;
+        if (dapp_id_hold_.count() > 0) {
+            held_dapp_ids_[dapp_id] = it->second.deadline;
+        }
+        free_kept_locked(it->second.subscriptions);
+        parked_dapp_ids_.erase(dapp_id);
+        E3_LOG_INFO(LOG_TAG) << "dApp " << dapp_id << " did not return in time; its ids are free";
+        it = parked_dapps_.erase(it);
+    }
+}
+
+std::vector<uint32_t> SubscriptionManager::remove_registration_locked(uint32_t dapp_id) {
+    // RAN functions that lose their last subscriber
+    std::vector<uint32_t> emptied;
+    auto sub_it = dapp_subscriptions_.find(dapp_id);
+    if (sub_it != dapp_subscriptions_.end()) {
+        for (uint32_t ran_func : sub_it->second) {
+            auto& subscribers = ran_function_subscribers_[ran_func];
+            const bool had_subscribers = !subscribers.empty();
+            subscribers.erase(dapp_id);
+            if (had_subscribers && subscribers.empty()) {
+                emptied.push_back(ran_func);
+            }
+
+            // Remove subscription ID mapping and details
+            const uint64_t sub_key = make_sub_key(dapp_id, ran_func);
+            auto sub_id_it = subscription_id_reverse_.find(sub_key);
+            if (sub_id_it != subscription_id_reverse_.end()) {
+                subscription_ids_.erase(sub_id_it->second);
+                subscription_id_reverse_.erase(sub_id_it);
+            }
+            subscription_details_.erase(sub_key);
+        }
+        dapp_subscriptions_.erase(sub_it);
+    }
+    registered_dapps_.erase(dapp_id);
+    return emptied;
+}
+
+void SubscriptionManager::free_kept_locked(const std::vector<KeptSubscription>& kept) {
+    for (const auto& sub : kept) {
+        reserved_subscription_ids_.erase(sub.subscription_id);
+    }
+}
 
 bool SubscriptionManager::has_live_subscription(
         uint32_t dapp_id, std::chrono::steady_clock::time_point at) const {

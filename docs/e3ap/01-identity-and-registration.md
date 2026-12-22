@@ -59,7 +59,8 @@ Table: Identifiers in E3AP
 The E3 Agent assigns the lowest free number for a dApp identifier. A late message or an
 xApp control can still name a dApp after the dApp goes away. So the E3 Agent should
 hold the dApp identifier for a time, for example 60 seconds, before it assigns the
-identifier again. A held dApp identifier is not free.
+identifier again. A held dApp identifier is not free. A dApp identifier that the E3 Agent
+keeps for the return of its dApp is not free either (see "A dApp that returns" below).
 
 A subscription identifier is unique within its dApp. The dApp identifier and the
 subscription identifier together identify a subscription, and two dApps can hold the
@@ -137,6 +138,32 @@ not change, so that each side can recognize the other:
 Both fields are optional extension additions. A dApp compares two values only when both
 setups carry one.
 
+### A dApp that returns
+
+A dApp whose link closes without a RELEASE message can set up again soon after. The E3
+Agent can recognize it by its `dAppInstance` and give it the identifiers that it had:
+
+* When the link of a dApp that presented a `dAppInstance` closes without a RELEASE
+  message, the E3 Agent removes the registration and the subscriptions of the dApp. It
+  should keep the dApp identifier and the subscription identifiers of the dApp for a
+  grace time, for example 10 seconds. It does not keep the subscriptions.
+* A setup with the same `dAppInstance` within the grace time gets the same dApp
+  identifier. The dApp subscribes again. A SUBSCRIPTION REQUEST message that is equal to
+  a subscription that the dApp held gets the same subscription identifier. Two requests
+  are equal when they name the same RAN function, list the same telemetry identifiers
+  and control identifiers, and ask for the same interval. The time limit does not count.
+* When the grace time ends, the E3 Agent holds the dApp identifier as for any dApp that
+  went away, then frees it. The kept subscription identifiers are free.
+* A setup with the `dAppInstance` of a dApp that is still registered shows that the old
+  registration is stale. The E3 Agent removes the old registration and its
+  subscriptions, as for a RELEASE message, and closes the connection of the old
+  registration where the link has one. It keeps nothing of the old registration. The
+  new setup gets a new dApp identifier. On a link that cannot see a closed connection,
+  this is how the E3 Agent removes the registration that a returning dApp left behind.
+
+A dApp that released, or that the E3 Agent removed, keeps nothing. Neither does a dApp
+that presented no `dAppInstance`.
+
 ### What the RAN function list holds
 
 For each RAN function the E3 Agent lists:
@@ -158,8 +185,9 @@ An implementation of the E3 Agent shall:
 2. assign a dApp identifier that no other registered dApp holds,
 3. return its RAN identifier in every SETUP RESPONSE message, and a `ranInstance` that it makes again at each start in every positive one,
 4. list only RAN functions whose data is 1 to 262144 octets and whose identifier lists fit in 256 entries,
-5. keep a subscription for each pair of dApp and RAN function, and
-6. remove the registration and all subscriptions of a dApp when it receives a RELEASE message from that dApp.
+5. keep a subscription for each pair of dApp and RAN function,
+6. remove the registration and all subscriptions of a dApp when it receives a RELEASE message from that dApp, and
+7. remove a registered dApp, and close its connection, when a new setup presents its `dAppInstance`.
 
 An implementation of the dApp shall:
 
@@ -167,7 +195,7 @@ An implementation of the dApp shall:
 2. keep the dApp identifier from the response and put it in every later message,
 3. ignore a message that names another dApp,
 4. retry the Setup procedure when no response arrives, and
-5. present the same `dAppInstance` at every setup, and subscribe again when the `ranInstance` changed.
+5. present the same `dAppInstance` at every setup, and subscribe again after every new setup. The E3 Agent keeps no subscription of an earlier setup, also when the `ranInstance` did not change.
 
 ## Related
 

@@ -173,9 +173,11 @@ side.
 ### Lost links
 
 A dApp that loses its link reports the reason "connection lost". It may run the Setup
-procedure again by itself, and then has a new dApp identifier and no subscriptions. It
-presents the same `dAppInstance` again, and a changed `ranInstance` in the response tells
-it that the E3 Agent restarted. An E3 Agent that loses a dApp, or that has heard nothing from it for a long
+procedure again by itself, and then has no subscriptions. It presents the same
+`dAppInstance` again. Within the grace time the E3 Agent gives it the dApp identifier that
+it had, otherwise a new one (see
+[01-identity-and-registration.md](01-identity-and-registration.md#a-dapp-that-returns)). A
+changed `ranInstance` in the response tells it that the E3 Agent restarted. An E3 Agent that loses a dApp, or that has heard nothing from it for a long
 time, should send a RELEASE message where the link is still there, and should remove the
 registration and the subscriptions of that dApp. An E3 Agent that stops should send a RELEASE message to every dApp that completed setup before it closes the links. Some implementations do not detect this, so the
 registration stays. A dApp that holds a subscription can listen and send nothing for a long time.
@@ -183,7 +185,8 @@ An E3 Agent should not remove such a dApp only because it has sent nothing.
 
 ## Identifiers over time
 
-* A dApp identifier is free again when the E3 Agent stops holding it, a time after the dApp goes away. A new dApp can then get the same number. An E3 Agent that holds nothing makes it free at once.
+* A dApp identifier is free again when the E3 Agent stops holding it, a time after the dApp goes away. A new dApp can then get the same number. An E3 Agent that holds nothing makes it free at once. When the link of a dApp closes without a RELEASE message, the hold starts at the end of the grace time in which the dApp can return with its `dAppInstance`.
+* A dApp that returns within the grace time has the dApp identifier that it had, and a subscription identifier that it had for each equal request.
 * A subscription identifier is unique within its dApp. A receiver identifies a subscription by the dApp identifier and the subscription identifier together. A subscription identifier alone can name subscriptions of several dApps.
 * A subscription identifier is free again as soon as the subscription ends. A new subscription can get the same number.
 * A message identifier is not reused in a realistic run. A 32-bit counter does not wrap.

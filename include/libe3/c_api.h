@@ -273,8 +273,9 @@ e3_error_t e3_service_model_emit_control_response(
  * Enum values: link_layer: 0=ZMQ, 1=POSIX, 2=URING. transport_layer: 0=SCTP, 1=TCP, 2=IPC.
  * encoding: 0=ASN1, 1=JSON. Use -1 for link_layer, transport_layer, encoding, log_level
  * to keep defaults. Use 0 for setup_port, subscriber_port, publisher_port to keep defaults.
- * Set `set_dapp_idle_timeout` to apply `dapp_idle_timeout_s`, and `set_dapp_id_hold` to apply
- * `dapp_id_hold_s`; a zeroed struct keeps the defaults.
+ * Set `set_dapp_idle_timeout` to apply `dapp_idle_timeout_s`, `set_dapp_id_hold` to apply
+ * `dapp_id_hold_s`, and `set_dapp_restore_grace` to apply `dapp_restore_grace_s`; a zeroed
+ * struct keeps the defaults.
  */
 typedef struct {
     const char* ran_identifier;  ///< RAN identifier; NULL keeps the default
@@ -301,6 +302,9 @@ typedef struct {
     /* A flag, because 0 is a legitimate hold: it reuses an id at once. */
     int set_dapp_id_hold;    ///< Apply `dapp_id_hold_s` when non-zero; 0=keep the library default (60 s)
     uint32_t dapp_id_hold_s; ///< Seconds the id of a removed dApp stays unused before a new dApp gets it; 0=reuse at once
+    /* A flag, because 0 is a legitimate grace: it keeps nothing. */
+    int set_dapp_restore_grace;    ///< Apply `dapp_restore_grace_s` when non-zero; 0=keep the library default (10 s)
+    uint32_t dapp_restore_grace_s; ///< Seconds the ids of a dApp whose link closed without a release are kept for its return; 0=off
 } e3_config_t;
 
 /**

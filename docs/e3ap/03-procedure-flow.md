@@ -66,7 +66,7 @@ identifier and tells it which RAN functions exist.
 ### Procedure
 
 1. The dApp sends a SETUP REQUEST message on the setup channel. The message holds the protocol version, the name of the dApp, the version of the dApp and the vendor. It can also hold the `dAppInstance` of the dApp, the same at every setup.
-2. The E3 Agent decodes the message and assigns the lowest free dApp identifier. A dApp identifier that the E3 Agent holds after its dApp went away is not free (see [01-identity-and-registration.md](01-identity-and-registration.md#identifiers)).
+2. The E3 Agent decodes the message and assigns the lowest free dApp identifier. A dApp identifier that the E3 Agent holds after its dApp went away is not free (see [01-identity-and-registration.md](01-identity-and-registration.md#identifiers)). When the request holds a `dAppInstance` for which the E3 Agent keeps a dApp identifier, the E3 Agent assigns that identifier. When a registered dApp presented the same `dAppInstance`, the E3 Agent first removes that dApp and its subscriptions and closes its connection, then assigns a new identifier (see [01-identity-and-registration.md](01-identity-and-registration.md#a-dapp-that-returns)).
 3. The E3 Agent builds the RAN function list from its service models. It leaves out a RAN function that does not fit the limits in [01-identity-and-registration.md](01-identity-and-registration.md#what-the-ran-function-list-holds).
 4. The E3 Agent sends a SETUP RESPONSE message. It sets `requestId` to the message identifier of the request.
 
@@ -103,7 +103,7 @@ request.
 
 ### Abnormal conditions
 
-* The dApp gets no response. It shall send the request again. On a new association the E3 Agent has no memory of the first attempt, so each attempt that reaches it registers a new dApp. A late response to an earlier attempt leaves one identifier registered with no owner. The E3 Agent frees it only when a RELEASE message names it. A request that is sent again on the same association is refused with setupAlreadyComplete, where the E3 Agent can tell the association.
+* The dApp gets no response. It shall send the request again. On a new association the E3 Agent has no memory of the first attempt, so each attempt that reaches it registers a new dApp. A late response to an earlier attempt leaves one identifier registered with no owner. The E3 Agent frees it when a RELEASE message names it, or when a later attempt presents the same `dAppInstance`. A request that is sent again on the same association is refused with setupAlreadyComplete, where the E3 Agent can tell the association.
 * The E3 Agent receives a version string that it does not support. It may answer with "negative". An implementation that does not check the version answers "positive".
 * The message identifier of the request is 0. The E3 Agent shall put a new message identifier in `requestId`, because 0 is not a valid value.
 
@@ -118,7 +118,7 @@ starts the service model of the RAN function if the dApp is its first subscriber
 
 1. The dApp sends a SUBSCRIPTION REQUEST message on the inbound channel. It names the RAN function and lists the telemetry identifiers and the control identifiers that it wants. It may add a time limit and an interval.
 2. The E3 Agent checks that the dApp is registered.
-3. The E3 Agent adds the subscription. The key of a subscription is the pair of dApp and RAN function. It assigns a subscription identifier that the dApp does not hold (see [01-identity-and-registration.md](01-identity-and-registration.md#identifiers)).
+3. The E3 Agent adds the subscription. The key of a subscription is the pair of dApp and RAN function. It assigns a subscription identifier that the dApp does not hold (see [01-identity-and-registration.md](01-identity-and-registration.md#identifiers)). A dApp that returned gets the subscription identifier that it had for an equal request (see [01-identity-and-registration.md](01-identity-and-registration.md#a-dapp-that-returns)).
 4. If this is the first subscriber of the RAN function, the E3 Agent starts the service model.
 5. The E3 Agent sends a SUBSCRIPTION RESPONSE message.
 
@@ -397,7 +397,7 @@ association with a negative MESSAGE ACK message with the cause invalidRequest.
 ### Abnormal conditions
 
 * The link is lost with no RELEASE message. The dApp reports the reason "connection lost".
-* After a RELEASE message from the E3 Agent or a lost link, a dApp may run the Setup procedure again by itself. It gets a new dApp identifier and none of its earlier subscriptions. The application subscribes again. A dApp that sent its own RELEASE message does not.
+* After a RELEASE message from the E3 Agent or a lost link, a dApp may run the Setup procedure again by itself. It gets none of its earlier subscriptions, and a new dApp identifier unless the E3 Agent gives back the one that it had (see [01-identity-and-registration.md](01-identity-and-registration.md#a-dapp-that-returns)). The application subscribes again. A dApp that sent its own RELEASE message does not.
 * An E3 Agent that does not detect the end of a dApp keeps its dApp identifier, its subscriptions and its running service models. An E3 Agent detects it from a closed connection, or from a dApp with no subscription that has sent nothing for a long time. Only what the dApp sends shows that the dApp is there: a message the E3 Agent sends to a dApp proves nothing. A dApp that holds a subscription can listen and send nothing, so silence alone does not show that it is gone. On a POSIX link the dApp is tied to its connection when it registers, so a dApp that never sent anything after its SETUP REQUEST is removed as soon as its connection closes.
 * A RELEASE message from a dApp that names another dApp identifier is not authenticated by the protocol. An E3 Agent that can tell its connections apart should bind each dApp identifier to the connection of the SETUP REQUEST that was answered with it, and drop a message that names the identifier on another connection. It refuses a dApp REPORT or a RELEASE message of that kind with a MESSAGE ACK message. An E3 Agent that does not bind removes the named dApp.
 

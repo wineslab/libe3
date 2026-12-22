@@ -585,6 +585,10 @@ void E3Interface::stop_locked() {
     if (subscription_manager_) {
         subscription_manager_->clear();
     }
+    {
+        std::lock_guard<std::mutex> lock(instances_mu_);
+        dapp_instances_.clear();
+    }
 
     // Dispose connector
     if (connector_) {
@@ -1269,8 +1273,33 @@ void E3Interface::handle_setup_request(const SetupRequest& request, uint32_t req
     // Register the dApp
     ErrorCode result = ErrorCode::SUCCESS;
     uint32_t dapp_id = 0;
+    bool restored = false;
     if (!already_set_up) {
-        std::tie(result, dapp_id) = subscription_manager_->register_dapp();
+        if (request.dapp_instance) {
+            // As OCUDU: a dApp that returns within dapp_restore_grace_s after its link
+            // closed gets the dApp id it had.
+            if (auto kept = subscription_manager_->restore_dapp(*request.dapp_instance)) {
+                dapp_id = *kept;
+                restored = true;
+            } else {
+                // As OCUDU: a registered dApp with the same dAppInstance is stale. It is
+                // removed as if it had released, its connection is closed, and the new
+                // setup gets a new id. ZeroMQ has no connection to close.
+                for (uint32_t stale : dapps_with_instance(*request.dapp_instance)) {
+                    const uint64_t old_peer = connection_of(stale);
+                    E3_LOG_INFO(LOG_TAG) << "dApp '" << request.dapp_name
+                                         << "' sets up again with the dAppInstance of dApp " << stale
+                                         << "; removing dApp " << stale << " and closing its connection";
+                    handle_dapp_disconnection(stale);
+                    if (old_peer != 0 && old_peer != setup_peer) {
+                        connector_->close_peer(old_peer);
+                    }
+                }
+            }
+        }
+        if (!restored) {
+            std::tie(result, dapp_id) = subscription_manager_->register_dapp();
+        }
     }
     assigned_dapp_id = dapp_id;
     
@@ -1283,7 +1312,14 @@ void E3Interface::handle_setup_request(const SetupRequest& request, uint32_t req
         response_code = ResponseCode::POSITIVE;
         // The connection that sent the request is the dApp's, from now on.
         bind_dapp_to_connection(assigned_dapp_id, setup_peer);
-        E3_LOG_INFO(LOG_TAG) << "dApp '" << request.dapp_name << "' registered with assigned ID " << assigned_dapp_id;
+        if (request.dapp_instance) {
+            if (const auto generation = subscription_manager_->dapp_generation(assigned_dapp_id)) {
+                std::lock_guard<std::mutex> lock(instances_mu_);
+                dapp_instances_[assigned_dapp_id] = InstanceBinding{*request.dapp_instance, *generation};
+            }
+        }
+        E3_LOG_INFO(LOG_TAG) << "dApp '" << request.dapp_name << "' registered with assigned ID " << assigned_dapp_id
+                             << (restored ? ", the id it had before its link closed" : "");
         notify_dapp_status_changed();
     } else {
         E3_LOG_ERROR(LOG_TAG) << "Failed to register dApp '" << request.dapp_name << "': " << error_code_to_string(result);
@@ -1745,7 +1781,7 @@ void E3Interface::handle_release_message(const ReleaseMessage& release) {
     handle_dapp_disconnection(release.dapp_identifier);
 }
 
-void E3Interface::handle_dapp_disconnection(uint32_t dapp_id) {
+void E3Interface::handle_dapp_disconnection(uint32_t dapp_id, bool link_lost) {
     E3_LOG_INFO(LOG_TAG) << "Handling dApp disconnection: " << dapp_id;
     
     // Nobody is left to answer to.
@@ -1756,15 +1792,37 @@ void E3Interface::handle_dapp_disconnection(uint32_t dapp_id) {
         }
     }
 
+    // The dAppInstance it presented, if this registration presented one.
+    const auto generation = subscription_manager_->dapp_generation(dapp_id);
+    std::optional<E3Instance> instance;
+    {
+        std::lock_guard<std::mutex> lock(instances_mu_);
+        if (auto bound = dapp_instances_.find(dapp_id); bound != dapp_instances_.end()) {
+            if (generation && bound->second.generation == *generation) {
+                instance = bound->second.instance;
+            }
+            dapp_instances_.erase(bound);
+        }
+    }
+
     // Get subscriptions before unregistering
     auto subscriptions = subscription_manager_->get_dapp_subscriptions(dapp_id);
-    
-    // Unregister dApp (this will also clean up subscriptions)
-    ErrorCode result = subscription_manager_->unregister_dapp(dapp_id);
-    
+
+    // As OCUDU: a dApp whose link closed without a release keeps its ids for its return.
+    // A release, an idle removal or a newer setup with its dAppInstance keeps nothing.
+    const bool keep = link_lost && instance && generation && config_.dapp_restore_grace_s > 0;
+    ErrorCode result = keep
+        ? subscription_manager_->park_dapp(dapp_id, *instance,
+                                           std::chrono::seconds(config_.dapp_restore_grace_s), generation)
+        : subscription_manager_->unregister_dapp(dapp_id);
+
     if (result == ErrorCode::SUCCESS) {
-        E3_LOG_INFO(LOG_TAG) << "dApp " << dapp_id << " unregistered, " 
+        E3_LOG_INFO(LOG_TAG) << "dApp " << dapp_id << " unregistered, "
                              << subscriptions.size() << " subscriptions removed";
+        if (keep) {
+            E3_LOG_INFO(LOG_TAG) << "dApp " << dapp_id << " keeps its ids for "
+                                 << config_.dapp_restore_grace_s << " s, for a setup with its dAppInstance";
+        }
         notify_dapp_status_changed();
     } else {
         E3_LOG_ERROR(LOG_TAG) << "Failed to unregister dApp " << dapp_id << ": "
@@ -1789,6 +1847,26 @@ void E3Interface::bind_dapp_to_connection(uint32_t dapp_id, uint64_t peer) {
     }
     peer_bindings_.owner[dapp_id] = {peer, *generation};
     peer_bindings_.by_peer[peer][dapp_id] = *generation;
+}
+
+std::vector<uint32_t> E3Interface::dapps_with_instance(const E3Instance& instance) {
+    std::vector<std::pair<uint32_t, uint64_t>> candidates;  // dApp id, generation
+    {
+        std::lock_guard<std::mutex> lock(instances_mu_);
+        for (const auto& [dapp_id, bound] : dapp_instances_) {
+            if (bound.instance == instance) {
+                candidates.emplace_back(dapp_id, bound.generation);
+            }
+        }
+    }
+    // Outside instances_mu_: the subscription manager has its own lock.
+    std::vector<uint32_t> registered;
+    for (const auto& [dapp_id, generation] : candidates) {
+        if (subscription_manager_->dapp_generation(dapp_id) == generation) {
+            registered.push_back(dapp_id);
+        }
+    }
+    return registered;
 }
 
 bool E3Interface::connection_has_registered_dapp(uint64_t peer) {
@@ -1875,7 +1953,7 @@ void E3Interface::remove_dapps_of_closed_peers() {
             continue;  // released, removed as idle, or the id is someone else's now
         }
         E3_LOG_INFO(LOG_TAG) << "Connection of dApp " << dapp_id << " closed without a release";
-        handle_dapp_disconnection(dapp_id);
+        handle_dapp_disconnection(dapp_id, true);
     }
 }
 
