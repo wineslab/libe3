@@ -132,7 +132,7 @@ TEST(Asn1Golden_libe3_0_1_3_pdusAreRefused) {
 }
 
 TEST(Asn1Golden_aMessageAckIsStillReadAndIsNotAControlResponse) {
-    // E3-MessageAck is deprecated and stays at index 10, so controlResponse is at 11 as
+    // E3-MessageAck is at index 10, so controlResponse is at 11 as
     // in OCUDU's grammar. The bytes of an ack decode as an ack, and the bytes of a
     // response as a response: neither can be read as the other.
     auto encoder = create_encoder(EncodingFormat::ASN1);

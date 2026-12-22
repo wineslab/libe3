@@ -608,6 +608,7 @@ ErrorCode E3Interface::queue_outbound(Pdu pdu) {
     // stop() waits for the releases that are still in the queue.
     const bool is_release = pdu.type == PduType::RELEASE_MESSAGE;
     if (is_release) releases_in_flight_.fetch_add(1, std::memory_order_acq_rel);
+    if (config_.role == E3Role::DAPP) remember_sent_message(pdu.message_id);
     const ErrorCode rc = response_queue_->push(std::move(pdu));
     if (rc != ErrorCode::SUCCESS) {
         if (is_release) releases_in_flight_.fetch_sub(1, std::memory_order_acq_rel);
@@ -764,12 +765,19 @@ void E3Interface::inbound_loop_ran() {
         if (!decode_result) {
             E3_LOG_ERROR(LOG_TAG) << "Failed to decode PDU in subscriber";
             latrec_tstamp(seq, LATREC_DROP, 0, LATREC_DROP_DECODE);
+            // The link stays open: the connector still has the frame boundaries.
+            send_refusal(connector_->last_peer_token(), 0, Cause::PROTOCOL_ERROR, "not a decodable E3-PDU");
             continue;
         }
         
         Pdu& pdu = *decode_result;
         latrec_tstamp(seq, LATREC_DECODE_E3AP_DONE, pdu.message_id, static_cast<uint64_t>(pdu.type));
         
+        if (refused_before_dispatch(pdu, connector_->last_peer_token())) {
+            latrec_tstamp(seq, LATREC_DROP, 0, LATREC_DROP_FILTERED);
+            continue;
+        }
+
         // Before the dispatch, so a report that the queue then drops still counts.
         if (const uint32_t sender = dapp_id_of(pdu); sender != 0) {
             if (!admit_dapp_message(connector_->last_peer_token(), sender)) {
@@ -869,6 +877,7 @@ void E3Interface::inbound_loop_ran() {
             }
 
             default:
+                // refused_before_dispatch() took every other type.
                 E3_LOG_WARN(LOG_TAG) << "Received unexpected PDU type: "
                                      << pdu_type_to_string(pdu.type);
                 latrec_tstamp(seq, LATREC_DROP, 0, LATREC_DROP_NO_HANDLER);
@@ -877,6 +886,95 @@ void E3Interface::inbound_loop_ran() {
     }
     
     E3_LOG_INFO(LOG_TAG) << "Inbound loop (RAN) stopped";
+}
+
+bool E3Interface::refused_before_dispatch(const Pdu& pdu, uint64_t peer) {
+    switch (pdu.type) {
+        case PduType::MESSAGE_ACK:
+            // A dApp has nothing to acknowledge, and an answer to an answer could loop.
+            E3_LOG_DEBUG(LOG_TAG) << "Ignoring a MessageAck from a dApp";
+            return true;
+
+        case PduType::SETUP_RESPONSE:
+        case PduType::SUBSCRIPTION_RESPONSE:
+        case PduType::INDICATION_MESSAGE:
+        case PduType::XAPP_CONTROL_ACTION:
+            E3_LOG_WARN(LOG_TAG) << "Refusing a " << pdu_type_to_string(pdu.type)
+                                 << ", which a dApp does not send";
+            send_refusal(peer, pdu.message_id, Cause::PROTOCOL_ERROR, "message is not valid from a dApp");
+            return true;
+
+        case PduType::DAPP_REPORT: {
+            const auto* report = std::get_if<DAppReport>(&pdu.choice);
+            if (!report) return false;
+            const uint32_t dapp_id = report->dapp_identifier;
+            const bool registered = subscription_manager_->dapp_generation(dapp_id).has_value();
+            // A connector that cannot tell its peers apart knows only the identifier.
+            const bool set_up = peer != 0 ? connection_has_registered_dapp(peer) : registered;
+            if (!set_up) {
+                E3_LOG_WARN(LOG_TAG) << "Refusing a report from a dApp that did not complete setup (it names "
+                                     << dapp_id << ")";
+                send_refusal(peer, pdu.message_id, Cause::SETUP_REQUIRED, "complete E3 setup first");
+                return true;
+            }
+            if (!registered || !admit_dapp_message(peer, dapp_id)) {
+                E3_LOG_WARN(LOG_TAG) << "Refusing a report that names dApp " << dapp_id
+                                     << ", which is not the dApp of its connection";
+                send_refusal(peer, pdu.message_id, Cause::INVALID_REQUEST, "the report names another dApp");
+                return true;
+            }
+            return false;
+        }
+
+        case PduType::RELEASE_MESSAGE: {
+            const auto* release = std::get_if<ReleaseMessage>(&pdu.choice);
+            if (!release) return false;
+            const uint32_t dapp_id = release->dapp_identifier;
+            if (!subscription_manager_->dapp_generation(dapp_id).has_value() ||
+                !admit_dapp_message(peer, dapp_id)) {
+                E3_LOG_WARN(LOG_TAG) << "Refusing a release that names dApp " << dapp_id
+                                     << ", which is not the dApp of its connection";
+                send_refusal(peer, pdu.message_id, Cause::INVALID_REQUEST, "the release names another dApp");
+                return true;
+            }
+            return false;
+        }
+
+        default:
+            return false;
+    }
+}
+
+void E3Interface::send_refusal(uint64_t peer, uint32_t request_id, Cause cause, std::string detail) {
+    Pdu pdu(PduType::MESSAGE_ACK);
+    pdu.message_id = generate_message_id();
+    MessageAck ack;
+    // 0 is the id of a PDU that did not decode, and it is not a valid E3-MessageID.
+    ack.request_id = sanitize_request_message_id(request_id);
+    ack.response_code = ResponseCode::NEGATIVE;
+    ack.cause = cause;
+    ack.detail = std::move(detail);
+    pdu.choice = std::move(ack);
+
+    if (peer == 0) {
+        // The connector cannot tell its peers apart (ZeroMQ). The outbound thread, which owns
+        // the socket, sends the refusal to every dApp, and each one keeps it only when
+        // requestId names a message that it sent.
+        if (queue_outbound(std::move(pdu)) != ErrorCode::SUCCESS) {
+            E3_LOG_WARN(LOG_TAG) << "Failed to queue a refusal for request " << request_id;
+        }
+        return;
+    }
+    auto encoded = encoder_->encode(pdu);
+    if (!encoded) {
+        E3_LOG_ERROR(LOG_TAG) << "Failed to encode a refusal for request " << request_id;
+        return;
+    }
+    const ErrorCode sent = connector_->send_to(peer, encoded->buffer, PduClass::PROCEDURE);
+    if (sent != ErrorCode::SUCCESS) {
+        E3_LOG_WARN(LOG_TAG) << "Failed to send a refusal for request " << request_id << ": "
+                             << error_code_to_string(sent);
+    }
 }
 
 void E3Interface::outbound_loop_ran() {
@@ -1982,7 +2080,7 @@ void E3Interface::inbound_loop_dapp() {
                 }
                 break;
             }
-            case PduType::MESSAGE_ACK: {  // DEPRECATED TO BE REMOVED
+            case PduType::MESSAGE_ACK: {
                 auto* a = std::get_if<MessageAck>(&pdu.choice);
                 if (a) handle_message_ack(*a);
                 break;
@@ -2218,9 +2316,28 @@ void E3Interface::handle_xapp_control_action(const XAppControlAction& action,
     latrec_tstamp(latrec_seq, LATREC_DELIVER_DONE, action.sequence_id, 0);
 }
 
-// DEPRECATED TO BE REMOVED. libe3 sends no MessageAck; another RAN may, and the
-// handler hears it. It names no dApp, so on a link that broadcasts every dApp hears it.
+void E3Interface::remember_sent_message(uint32_t message_id) {
+    const uint32_t slot = sent_messages_next_.fetch_add(1, std::memory_order_relaxed);
+    sent_messages_[slot % sent_messages_.size()].store(message_id, std::memory_order_relaxed);
+}
+
+bool E3Interface::sent_by_this_dapp(uint32_t message_id) const {
+    if (message_id == 0) return false;  // an empty slot
+    for (const auto& sent : sent_messages_) {
+        if (sent.load(std::memory_order_relaxed) == message_id) return true;
+    }
+    return false;
+}
+
+// A RAN sends a MessageAck to refuse a message that has no response of its own: a report,
+// a release, a message that a dApp does not send, a PDU that does not decode. It names no
+// dApp, so on a link that broadcasts every dApp gets it, and requestId tells whose it is.
 void E3Interface::handle_message_ack(const MessageAck& ack) {
+    if (!sent_by_this_dapp(ack.request_id)) {
+        E3_LOG_DEBUG(LOG_TAG) << "Ignoring a MessageAck for request " << ack.request_id
+                              << ", which is not a message this dApp sent";
+        return;
+    }
     if (ack.response_code == ResponseCode::NEGATIVE) {
         E3_LOG_WARN(LOG_TAG) << "MessageAck for request " << ack.request_id << " is negative"
                              << reason_suffix(ack);

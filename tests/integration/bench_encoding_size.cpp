@@ -275,7 +275,7 @@ std::vector<Sample> make_samples(bool json_payloads) {
         samples.push_back(std::move(s));
     }
 
-    // 11. MessageAck (deprecated)
+    // 11. MessageAck
     {
         Sample s("MessageAck", PduType::MESSAGE_ACK);
         MessageAck ack;

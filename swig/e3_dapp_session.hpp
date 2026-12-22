@@ -62,7 +62,7 @@ enum E3EventKind {
     E3_EVENT_XAPP_CONTROL = 2,          ///< xApp → dApp XAppControlAction
     E3_EVENT_SUBSCRIPTION_RESPONSE = 3, ///< RAN → dApp SubscriptionResponse
     E3_EVENT_SETUP_RESPONSE = 4,        ///< RAN → dApp SetupResponse
-    E3_EVENT_MESSAGE_ACK = 5,           ///< RAN → dApp MessageAck. DEPRECATED TO BE REMOVED: libe3 does not send one
+    E3_EVENT_MESSAGE_ACK = 5,           ///< RAN → dApp MessageAck: the RAN refused a message of this dApp that has no response of its own
     E3_EVENT_DISCONNECT = 6,            ///< the RAN is gone; see E3Event::disconnect_reason
     E3_EVENT_CONTROL_RESPONSE = 7,      ///< RAN → dApp ControlResponse
     E3_EVENT_MESSAGE_DROPPED = 8        ///< a message was dropped for its length; see E3Event::dropped_size

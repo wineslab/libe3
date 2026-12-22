@@ -97,7 +97,7 @@ Table: Channels between a dApp and an E3 Agent
 |---|---|---|---|
 | Setup | dApp to E3 Agent, then back | the SETUP REQUEST and SETUP RESPONSE messages | REQ on the dApp, REP on the E3 Agent |
 | Inbound to the E3 Agent | dApp to E3 Agent | SUBSCRIPTION REQUEST, SUBSCRIPTION DELETE, dApp CONTROL ACTION, dApp REPORT, CONTROL RESPONSE (the answer to an xApp CONTROL ACTION) and RELEASE messages | PUB on the dApp, SUB on the E3 Agent |
-| Outbound from the E3 Agent | E3 Agent to dApp | SUBSCRIPTION RESPONSE, INDICATION, xApp CONTROL ACTION, CONTROL RESPONSE (the answer to a dApp CONTROL ACTION) and RELEASE messages. A deprecated MESSAGE ACK message is no longer sent | PUB on the E3 Agent, SUB on the dApp |
+| Outbound from the E3 Agent | E3 Agent to dApp | SUBSCRIPTION RESPONSE, INDICATION, xApp CONTROL ACTION, CONTROL RESPONSE (the answer to a dApp CONTROL ACTION), MESSAGE ACK (the refusal of a message that has no response of its own) and RELEASE messages | PUB on the E3 Agent, SUB on the dApp |
 
 The E3 Agent opens its endpoints and waits. The dApp connects to them. On a ZeroMQ link
 the E3 Agent binds all three sockets. On a POSIX link it listens on one endpoint.
