@@ -110,24 +110,43 @@ def head_sha(repo: str, pr: int) -> str:
     return (api(f"repos/{repo}/pulls/{pr}") or {})["head"]["sha"]
 
 
+def counts_before(run: dict) -> tuple[bool, int]:
+    """Which of two runs of one workflow for one commit the report counts: the larger.
+
+    A run that was not cancelled comes before a cancelled one, and then the newer
+    run, the one with the larger id.
+    """
+    return (run.get("conclusion") != "cancelled", run["id"])
+
+
 def workflow_runs(repo: str, sha: str, self_run_id: str | None) -> list[dict]:
-    """Newest attempt of each workflow that ran for `sha`, excluding this report.
+    """The run that counts for each workflow that ran for `sha`, excluding this report.
 
     Every run of the report's own workflow is left out, not only this one: one
     push can start two report runs for the same commit, and the concurrency group
     cancels one of them. Counting that run would fail every later report.
+
+    One push can start two runs of any other workflow too, and the concurrency
+    group cancels one of them. So of the runs of one workflow, a cancelled run
+    counts only when every run was cancelled, and of the others the newest counts.
+    Of each run, its newest attempt counts.
     """
     runs = api_paged(f"repos/{repo}/actions/runs?head_sha={sha}", "workflow_runs")
-    newest: dict[int, dict] = {}
+    attempts: dict[int, dict] = {}
     for run in runs:
         if self_run_id and str(run["id"]) == str(self_run_id):
             continue
         if run.get("name") == SELF_CONTEXT:
             continue
-        current = newest.get(run["workflow_id"])
+        current = attempts.get(run["id"])
         if current is None or run["run_attempt"] > current["run_attempt"]:
-            newest[run["workflow_id"]] = run
-    return sorted(newest.values(), key=lambda r: r["name"].lower())
+            attempts[run["id"]] = run
+    counted: dict[int, dict] = {}
+    for run in attempts.values():
+        current = counted.get(run["workflow_id"])
+        if current is None or counts_before(run) > counts_before(current):
+            counted[run["workflow_id"]] = run
+    return sorted(counted.values(), key=lambda r: r["name"].lower())
 
 
 def check_runs(repo: str, sha: str) -> list[dict]:
