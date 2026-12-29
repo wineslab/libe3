@@ -114,7 +114,7 @@ endif()
 
 set_target_properties(libe3 PROPERTIES
     VERSION ${PROJECT_VERSION}
-    SOVERSION ${PROJECT_VERSION_MAJOR}
+    SOVERSION ${LIBE3_SOVERSION}
     PUBLIC_HEADER "${LIBE3_PUBLIC_HEADERS}"
 )
 
@@ -196,7 +196,7 @@ endif()
 
 set_target_properties(libe3_shared PROPERTIES
     VERSION ${PROJECT_VERSION}
-    SOVERSION ${PROJECT_VERSION_MAJOR}
+    SOVERSION ${LIBE3_SOVERSION}
     OUTPUT_NAME libe3
 )
 
@@ -241,7 +241,7 @@ if(LIBE3_ENABLE_E2SM_DAPP)
         set_target_properties(${_e2sm_tgt} PROPERTIES
             POSITION_INDEPENDENT_CODE ON
             VERSION ${PROJECT_VERSION}
-            SOVERSION ${PROJECT_VERSION_MAJOR})
+            SOVERSION ${LIBE3_SOVERSION})
     endforeach()
 
     # Export only the public API from the shared library; the asn1c runtime inside
