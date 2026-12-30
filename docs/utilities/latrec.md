@@ -115,7 +115,12 @@ not gates: they cannot switch recording off.
 
 Per-thread rings, opened on first stamp via `latrec_tls_open_as(role)` (or
 `latrec_tls_open()`, which uses the program name as role), are named
-`<output-dir>/<role>.<tid>.latrec`, unique per writer thread. libe3's own
+`<output-dir>/<role>.<tid>.latrec`, unique per writer thread. The system
+reuses thread IDs, so when that file exists the new ring is
+`<role>.<tid>.<n>.latrec` and the earlier one is kept. A thread gets no ring,
+and one line on stderr says why, when its name cannot be claimed in the
+directory, when the path is longer than 511 characters, or when the ring could
+not be closed at the end of the thread. libe3's own
 threads use the roles `libe3.setup`, `libe3.inbound`, `libe3.outbound`,
 `libe3.report`, and (when the recorder is enabled) `libe3.context` for the
 slow-lane sampler.
@@ -141,11 +146,14 @@ LATREC_ENTRIES_LOG2_LIBE3_INBOUND=24 ./my_benchmark   # 512 MiB for that role
 A ring that wrapped keeps counting past its capacity in `rec_count`, so the
 converter can tell you it happened even though the oldest records are gone.
 
-Rings are not cleaned up on exit: a process that opened one leaves the file
-behind for the converter to read. A long-running enabled build accumulates one
-file per thread per run, so point `latrec_set_output_dir()` at a directory you
-are willing to clear, and do not leave `LATREC_DEFAULT_DIR` pointing somewhere
-space-constrained.
+When a thread ends, its ring gets its final header and is unmapped, so the
+process keeps the memory of running threads only. The file stays for the
+converter to read, also after the process exits, and nothing in libe3 deletes
+it. A long-running enabled build accumulates one file per thread, on a tmpfs in
+memory. A closed ring is mapped by no process and never written again, so it
+can be moved away while the program runs. Point `latrec_set_output_dir()` at a
+directory you are willing to clear, and do not leave `LATREC_DEFAULT_DIR`
+pointing somewhere space-constrained.
 
 ## Stage catalog
 

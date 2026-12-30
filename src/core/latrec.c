@@ -4,9 +4,9 @@
  *
  * latrec.h is usable on its own with an explicitly owned latrec_t. This file
  * backs the convenience API on top of it: one ring per calling thread, opened
- * on first stamp and named `<prefix>.<tid>`, plus the process-wide sequence
- * counter. Keeping the storage in one translation unit gives a single ring per
- * thread rather than one per includer.
+ * on first stamp, named `<prefix>.<tid>` and closed when the thread ends, plus
+ * the process-wide sequence counter. Keeping the storage in one translation unit
+ * gives a single ring per thread rather than one per includer.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2026 Northeastern University
  * SPDX-License-Identifier: Apache-2.0
@@ -41,17 +41,23 @@
  * enabled == 0 and a stamp from a thread that never called latrec_tls_open()
  * is discarded at the same check that disables tracing globally. */
 static latrec_t           disabled_ring;
+/** Where a thread refers after its ring was closed at its end, or could not be
+ * opened. Also zeroed, and not disabled_ring, so the thread tries no second time. */
+static latrec_t           no_ring;
 
 __thread latrec_t* latrec_tls = &disabled_ring;
 
-static latrec_t*          open_rings[LATREC_MAX_RINGS];   /**< rings to flush at exit */
+static latrec_t*          open_rings[LATREC_MAX_RINGS];   /**< rings of running threads, to flush at exit */
 static int                n_open_rings;                   /**< entries used in open_rings */
 static pthread_mutex_t    rings_mu = PTHREAD_MUTEX_INITIALIZER; /**< guards open_rings and output_dir */
-static pthread_once_t     atexit_once = PTHREAD_ONCE_INIT;      /**< installs the exit handler once */
+static pthread_once_t     hooks_once = PTHREAD_ONCE_INIT;       /**< installs the hooks below once */
+static pthread_key_t      ring_key;                       /**< its destructor closes a thread's ring */
+static int                ring_key_made;                  /**< nonzero once ring_key exists */
 
-/** Threads do not close their rings, so rec_count and the closing clock pair
- * are refreshed at exit. Records are valid without this (t_ns != 0); it only
- * fills in the header counts. */
+/** Threads that are still running at exit, the main thread among them, have not
+ * closed their rings, so their rec_count and closing clock pair are refreshed
+ * here. Records are valid without this (t_ns != 0); it only fills in the header
+ * counts. */
 static void flush_open_rings(void)
 {
     pthread_mutex_lock(&rings_mu);
@@ -59,8 +65,76 @@ static void flush_open_rings(void)
     pthread_mutex_unlock(&rings_mu);
 }
 
-/** Register flush_open_rings() to run at process exit. */
-static void install_atexit(void) { atexit(flush_open_rings); }
+/** Close the ending thread's ring: final header, then unmap. The file stays.
+ * No msync(): it can block the thread for the whole ring on a disk, and the
+ * file has the records without it.
+ * @param arg the thread's ring */
+static void close_ring(void* arg)
+{
+    latrec_t* r = (latrec_t*)arg;
+    latrec_tls = &no_ring;
+    pthread_mutex_lock(&rings_mu);
+    for (int i = 0; i < n_open_rings; i++) {
+        if (open_rings[i] == r) {
+            open_rings[i] = open_rings[--n_open_rings];
+            break;
+        }
+    }
+    pthread_mutex_unlock(&rings_mu);
+    if (r->enabled) {
+        latrec_heartbeat(r);
+        munmap(r->map, r->map_len);
+    }
+    free(r);
+}
+
+/** Install the flush at process exit and the close at thread end. */
+static void install_hooks(void)
+{
+    atexit(flush_open_rings);
+    ring_key_made = pthread_key_create(&ring_key, close_ring) == 0;
+}
+
+/** A thread that ends after dlclose() must not call close_ring(). */
+__attribute__((destructor)) static void remove_key(void)
+{
+    if (ring_key_made) pthread_key_delete(ring_key);
+}
+
+/** Claim a ring name that no file in `dir` has. The kernel gives a thread ID
+ * out again, and latrec_open_in() replaces a file of the same name, so a used
+ * `<role>.<tid>` gets a number appended.
+ * @param dir ring directory, created if missing (one level only)
+ * @param role ring role, at most 40 characters are used
+ * @param name receives the name
+ * @return 0 on success, -1 with errno when no name could be claimed */
+static int claim_name(const char* dir, const char* role, char name[64])
+{
+    const long tid = (long)syscall(SYS_gettid);
+    snprintf(name, 64, "%.40s.%ld", role, tid);
+    mkdir(dir, 0755);                /* EEXIST is the normal case; ignore */
+    for (unsigned n = 1;; n++) {
+        char path[512], part[520];   /* as in latrec_open_in() */
+        const int len = snprintf(path, sizeof(path), "%s/%s.latrec", dir, name);
+        if (len < 0 || (size_t)len >= sizeof(path)) {
+            errno = ENAMETOOLONG;
+            return -1;
+        }
+        snprintf(part, sizeof(part), "%s.part", path);
+        /* The .part file claims the name, against a process in another PID
+         * namespace that shares the directory. latrec_open_in() uses it next. */
+        const int fd = open(part, O_CREAT | O_EXCL | O_RDWR, 0644);
+        if (fd >= 0) {
+            close(fd);
+            const int err = access(path, F_OK) == 0 ? EEXIST : errno;
+            if (err == ENOENT) return 0;
+            unlink(part);
+            errno = err;
+        }
+        if (errno != EEXIST) return -1;
+        snprintf(name, 64, "%.40s.%ld.%u", role, tid, n);
+    }
+}
 
 /** LATREC_ENTRIES_LOG2 overrides the compiled-in capacity; out-of-range and
  * unparseable values fall back to it.
@@ -122,12 +196,7 @@ void latrec_set_output_dir(const char* dir)
 latrec_t* latrec_tls_open_as(const char* role)
 {
     if (latrec_tls != &disabled_ring) return latrec_tls;   /* already opened */
-
-    /* Heap, not TLS: flush_open_rings() and the mapping are still live at
-     * process exit, while a thread's TLS is released when it exits. Not
-     * freed, like the mapping. */
-    latrec_t* r = (latrec_t*)calloc(1, sizeof(*r));
-    if (!r) return latrec_tls;                             /* stays disabled */
+    latrec_tls = &no_ring;                                 /* until it is open */
 
     if (!role || !*role) {
 #ifdef __GLIBC__
@@ -136,26 +205,35 @@ latrec_t* latrec_tls_open_as(const char* role)
         role = "latrec";
 #endif
     }
-    char name[64];
-    snprintf(name, sizeof(name), "%s.%ld", role, (long)syscall(SYS_gettid));
-
     char dir[sizeof(output_dir)];
     pthread_mutex_lock(&rings_mu);
     memcpy(dir, output_dir, sizeof(dir));
     pthread_mutex_unlock(&rings_mu);
+    if (!dir[0]) snprintf(dir, sizeof(dir), "%s", LATREC_DEFAULT_DIR);
 
-    /* A failed open leaves a disabled ring, which every later latrec_stamp()
-     * skips at the enabled check. */
-    latrec_open_in(r, dir, name, entries_log2(role));
-    latrec_tls = r;
-
-    if (r->enabled) {
-        pthread_once(&atexit_once, install_atexit);
-        pthread_mutex_lock(&rings_mu);
-        /* Beyond the cap a ring still records; it gets no exit flush. */
-        if (n_open_rings < LATREC_MAX_RINGS) open_rings[n_open_rings++] = r;
-        pthread_mutex_unlock(&rings_mu);
+    /* The close at thread end is set up first: a ring that nobody closes would
+     * stay mapped. Heap, not TLS: flush_open_rings() may read the ring while
+     * the thread exits. */
+    pthread_once(&hooks_once, install_hooks);
+    latrec_t* r = (latrec_t*)calloc(1, sizeof(*r));
+    int err = !r ? ENOMEM : !ring_key_made ? EAGAIN : pthread_setspecific(ring_key, r);
+    if (err != 0) {
+        free(r);
+        fprintf(stderr, "[latrec] no ring for a %s thread: %s\n", role, strerror(err));
+        return latrec_tls;
     }
+
+    char name[64];
+    if (claim_name(dir, role, name) != 0 || latrec_open_in(r, dir, name, entries_log2(role)) != 1) {
+        fprintf(stderr, "[latrec] no ring for a %s thread in %s: %s\n", role, dir, strerror(errno));
+        return latrec_tls;           /* close_ring() frees r */
+    }
+    latrec_tls = r;
+    pthread_mutex_lock(&rings_mu);
+    /* Beyond the cap a ring still records and is closed at its thread's end; it
+     * gets no exit flush. */
+    if (n_open_rings < LATREC_MAX_RINGS) open_rings[n_open_rings++] = r;
+    pthread_mutex_unlock(&rings_mu);
     return latrec_tls;
 }
 
