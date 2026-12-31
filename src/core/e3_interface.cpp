@@ -417,7 +417,6 @@ ErrorCode E3Interface::start_locked() {
         // RAN receives dApp reports; drain them off the inbound thread.
         report_worker_thread_ = std::make_unique<std::thread>(&E3Interface::report_worker_loop, this);
     } else {
-        setup_thread_ = std::make_unique<std::thread>(&E3Interface::setup_loop_dapp, this);
         inbound_thread_ = std::make_unique<std::thread>(&E3Interface::inbound_loop_dapp, this);
         outbound_thread_ = std::make_unique<std::thread>(&E3Interface::outbound_loop_dapp, this);
     }
@@ -428,6 +427,16 @@ ErrorCode E3Interface::start_locked() {
 #endif
 
     state_.store(AgentState::RUNNING);
+    if (config_.role == E3Role::DAPP) {
+        // After RUNNING: this thread calls the setup response handler, which may
+        // subscribe at once, and subscribe() needs RUNNING.
+        try {
+            setup_thread_ = std::make_unique<std::thread>(&E3Interface::setup_loop_dapp, this);
+        } catch (...) {
+            state_.store(AgentState::CONNECTED);
+            throw;
+        }
+    }
     E3_LOG_INFO(LOG_TAG) << "E3Interface started successfully";
 
     return ErrorCode::SUCCESS;
