@@ -502,7 +502,8 @@ static inline uint32_t latrec_measure_clock_ns(void)
  * `<dir>/<name>.latrec` and must be unique per writer thread across every
  * process sharing the directory: the file is opened O_TRUNC, so a collision
  * discards the other writer's ring. entries_log2 sets the capacity (22 = 4 M
- * records = 128 MiB). `dir` is created if missing (one level only).
+ * records = 128 MiB). `dir` is created if missing (one level only). The path
+ * is limited to 511 characters.
  *
  * There is no "tracing disabled" return: in a build with LIBE3_ENABLE_LATREC
  * the recorder records. Whether it exists at all is the build's decision.
@@ -524,7 +525,8 @@ static inline int latrec_open_in(latrec_t* r, const char* dir, const char* name,
     /* Built under a temporary name and renamed once the header is written:
      * rename() is atomic, so a <name>.latrec always carries a valid header. */
     char path[512], tmp[520];
-    snprintf(path, sizeof(path), "%s/%s.latrec", dir, name);
+    const int n = snprintf(path, sizeof(path), "%s/%s.latrec", dir, name);
+    if (n < 0 || (size_t)n >= sizeof(path)) return -1;   /* cut, it could name another ring */
     snprintf(tmp, sizeof(tmp), "%s.part", path);
     int fd = open(tmp, O_CREAT | O_RDWR | O_TRUNC, 0644);
     if (fd < 0) return -1;
@@ -676,7 +678,9 @@ extern __thread latrec_t* latrec_tls;
 void latrec_set_output_dir(const char* dir);
 
 /** Opens the calling thread's ring as `<role>.<tid>`, or `<program>.<tid>` when
- * role is NULL or empty; idempotent. Capacity comes from
+ * role is NULL or empty; idempotent. When the directory already has a ring of
+ * that name, from an earlier thread with the same ID, a number is appended. The
+ * ring is closed when the thread ends; its file stays. Capacity comes from
  * LATREC_ENTRIES_LOG2_<ROLE> (role uppercased, non-alphanumerics as '_'),
  * else LATREC_ENTRIES_LOG2, else the compiled-in default. The open
  * pre-faults the whole mapping, which takes tens of ms; the stamp path does

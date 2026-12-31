@@ -14,12 +14,22 @@
 #include "latrec_ring_reader.hpp"
 #include "test_framework.hpp"
 
+#include <dlfcn.h>
+#include <pthread.h>
+#include <sys/stat.h>
+#include <sys/syscall.h>
 #include <sys/wait.h>
+#include <unistd.h>
 
+#include <algorithm>
 #include <atomic>
+#include <condition_variable>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <mutex>
 #include <set>
 #include <string>
 #include <thread>
@@ -62,11 +72,69 @@ public:
         pclose(p);
         return static_cast<size_t>(atoi(buf));
     }
+    /* Rings of this directory that the process still has mapped. */
+    size_t count_mapped() const {
+        size_t n = 0;
+        std::ifstream maps("/proc/self/maps");
+        for (std::string line; std::getline(maps, line);)
+            if (line.find(path_ + "/") != std::string::npos) n++;
+        return n;
+    }
 private:
     std::string path_;
 };
 
+long thread_id() { return static_cast<long>(syscall(SYS_gettid)); }
+
+/* A directory below base whose path has exactly len characters. */
+std::string deep_dir(std::string base, size_t len) {
+    mkdir(base.c_str(), 0755);
+    while (base.size() < len) {
+        const size_t left = len - base.size() - 1;
+        const size_t k = std::min<size_t>(left, 200);
+        base += "/" + std::string(left - k == 1 ? k - 1 : k, 'd');
+        mkdir(base.c_str(), 0755);
+    }
+    return base;
+}
+
+/* Opens and stamps a ring in a thread of its own; returns if there was one. */
+bool records_in_thread(const char* role) {
+    bool enabled = false;
+    std::thread([&] {
+        const latrec_t* r = latrec_tls_open_as(role);
+        latrec_tstamp(1, LATREC_RECV, 0, 0);
+        enabled = r->enabled && latrec_tls_open_as(role) == r;
+    }).join();
+    return enabled;
+}
+
+/* Started again by a test with this variable set: no thread key is left when the
+ * first ring is opened, so nothing could close it. */
+const int no_key_child = [] {
+    const char* dir = std::getenv("LATREC_TEST_NO_KEY");
+    if (dir) {
+        pthread_key_t key;
+        while (pthread_key_create(&key, nullptr) == 0) {}
+        latrec_set_output_dir(dir);
+        _exit(latrec_tls_open_as("nokey")->enabled ? 1 : 0);
+    }
+    return 0;
+}();
+
+thread_local bool fail_setspecific = false;
+int (*real_setspecific)(pthread_key_t, const void*) = nullptr;
+
 }  // namespace
+
+/* Replaces the libc function in this program, to make it fail for one thread. TSan
+ * calls it before a new thread can run instrumented code. */
+extern "C" __attribute__((no_sanitize_thread))
+int pthread_setspecific(pthread_key_t key, const void* value) noexcept {
+    if (!real_setspecific)
+        real_setspecific = reinterpret_cast<decltype(real_setspecific)>(dlsym(RTLD_NEXT, "pthread_setspecific"));
+    return fail_setspecific ? ENOMEM : real_setspecific(key, value);
+}
 
 // ---------------------------------------------------------------------------
 // Format
@@ -346,6 +414,201 @@ TEST(exit_flush_publishes_rec_count) {
     RingFile f(path);
     ASSERT_TRUE(f.ok);
     ASSERT_EQ(f.rec_count, 17u);            // set by the exit flush, not by close()
+    ASSERT_EQ(f.valid.size(), 17u);
+}
+
+// ---------------------------------------------------------------------------
+// Lifetime: a ring is closed when its thread ends, and its file stays. Rings of
+// running threads get their final header at process exit.
+// ---------------------------------------------------------------------------
+
+TEST(a_thread_closes_its_ring_when_it_ends) {
+    TraceDir dir;
+    // More rings than latrec.c tracks for the exit flush, some of them open throughout.
+    constexpr int kLong = 3, kShort = 100;
+    std::mutex mu;
+    std::condition_variable cv;
+    bool done = false;
+    std::atomic<int> ready{0};
+    std::vector<std::string> names(kLong + kShort);
+    const auto body = [&names](int i, const char* role) {
+        latrec_tls_open_as((role + std::to_string(i)).c_str());
+        names[static_cast<size_t>(i)] = role + std::to_string(i) + "." + std::to_string(thread_id());
+        for (int k = 0; k <= i; k++) latrec_tstamp(static_cast<uint64_t>(i), LATREC_RECV, 0, 0);
+    };
+    std::vector<std::thread> longs;
+    for (int i = 0; i < kLong; i++) {
+        longs.emplace_back([&, i] {
+            body(i, "long");
+            ready++;
+            std::unique_lock<std::mutex> lk(mu);
+            cv.wait(lk, [&] { return done; });
+        });
+    }
+    while (ready < kLong) std::this_thread::yield();
+    for (int i = 0; i < kShort; i++) {
+        std::thread t(body, kLong + i, "short");
+        t.join();
+    }
+    const size_t mapped = dir.count_mapped();
+    { std::lock_guard<std::mutex> lk(mu); done = true; }
+    cv.notify_all();
+    for (auto& t : longs) t.join();
+    ASSERT_EQ(mapped, static_cast<size_t>(kLong));
+    ASSERT_EQ(dir.count_mapped(), 0u);
+    ASSERT_EQ(dir.count_files(), static_cast<size_t>(kLong + kShort));
+    for (size_t i = 0; i < names.size(); i++) {
+        RingFile f(dir.file(names[i]));
+        ASSERT_TRUE(f.ok);
+        ASSERT_EQ(f.rec_count, i + 1);
+        ASSERT_EQ(f.valid.size(), i + 1);
+        ASSERT_GT(f.t1_mono, f.t0_mono);
+    }
+}
+
+TEST(a_reused_thread_id_does_not_replace_a_ring) {
+    TraceDir dir;
+    std::string name;
+    std::thread t([&] {
+        name = "reused." + std::to_string(thread_id());
+        // What earlier threads with this ID left: a finished ring, and one whose open was cut short.
+        std::ofstream(dir.file(name)) << "earlier";
+        std::ofstream(dir.file(name + ".1") + ".part") << "cut short";
+        latrec_tls_open_as("reused");
+        latrec_tstamp(1, LATREC_RECV, 0, 0);
+    });
+    t.join();
+    std::string earlier;
+    std::getline(std::ifstream(dir.file(name)), earlier);
+    ASSERT_EQ(earlier, std::string("earlier"));
+    RingFile f(dir.file(name + ".2"));
+    ASSERT_TRUE(f.ok);
+    ASSERT_EQ(f.name, name + ".2");
+    ASSERT_EQ(f.rec_count, 1u);
+}
+
+TEST(a_path_that_would_be_cut_opens_no_ring) {
+    TraceDir dir;
+    // The whole path has 511 characters at most. One more, or a used name that needs a number: no ring.
+    for (const auto& [len, used] : {std::pair<size_t, bool>{511, false}, {512, false}, {600, false}, {511, true}}) {
+        std::string d, file;
+        bool enabled = false;
+        std::thread([&, len = len, used = used] {
+            const std::string name = "/r." + std::to_string(thread_id()) + ".latrec";
+            d = deep_dir(dir.path() + "/" + std::to_string(len) + (used ? "u" : ""), len - name.size());
+            file = d + name;
+            if (used) std::ofstream(file) << "earlier";
+            latrec_set_output_dir(d.c_str());
+            enabled = latrec_tls_open_as("r")->enabled;
+            latrec_tstamp(1, LATREC_RECV, 0, 0);
+        }).join();
+        ASSERT_EQ(file.size(), len);
+        const auto files = std::distance(std::filesystem::directory_iterator(d), std::filesystem::directory_iterator());
+        if (used) {
+            std::string earlier;
+            std::getline(std::ifstream(file), earlier);
+            ASSERT_EQ(earlier, std::string("earlier"));
+            ASSERT_EQ(files, 1);
+            ASSERT_FALSE(enabled);
+        } else {
+            ASSERT_EQ(enabled, len == 511);
+            ASSERT_EQ(files, len == 511 ? 1 : 0);
+        }
+    }
+    latrec_t r;
+    ASSERT_EQ(latrec_open_in(&r, deep_dir(dir.path(), 510).c_str(), "x", 12), -1);
+}
+
+TEST(no_ring_without_a_claimed_name) {
+    TraceDir dir;
+    latrec_set_output_dir((dir.path() + "/new").c_str());
+    ASSERT_TRUE(records_in_thread("made"));             // the directory is created, one level
+    latrec_set_output_dir((dir.path() + "/no/parent").c_str());
+    ASSERT_FALSE(records_in_thread("lost"));
+    std::ofstream(dir.path() + "/file") << "x";
+    latrec_set_output_dir((dir.path() + "/file").c_str());
+    ASSERT_FALSE(records_in_thread("lost"));
+    ASSERT_EQ(dir.count_mapped(), 0u);
+}
+
+TEST(no_ring_that_nobody_would_close) {
+    TraceDir dir;
+    bool enabled = true;
+    std::thread([&] {
+        fail_setspecific = true;
+        enabled = latrec_tls_open_as("nospecific")->enabled;
+        fail_setspecific = false;
+    }).join();
+    ASSERT_FALSE(enabled);
+    const pid_t pid = fork();
+    ASSERT_GE(pid, 0);
+    if (pid == 0) {
+        setenv("LATREC_TEST_NO_KEY", dir.c_path(), 1);
+        execl("/proc/self/exe", "test_latrec", static_cast<char*>(nullptr));
+        _exit(2);
+    }
+    int status = 0;
+    ASSERT_EQ(waitpid(pid, &status, 0), pid);
+    ASSERT_TRUE(WIFEXITED(status));
+    ASSERT_EQ(WEXITSTATUS(status), 0);
+    ASSERT_TRUE(std::filesystem::is_empty(dir.path()));
+}
+
+TEST(stamps_from_thread_exit_destructors) {
+    TraceDir dir;
+    // A thread_local destructor runs before the close, so its stamp is kept.
+    struct StampAtExit { ~StampAtExit() { latrec_tstamp(2, LATREC_RECV, 0, 0); } };
+    // This one runs again after every other key's destructor, so also after the close.
+    static pthread_key_t key;
+    ASSERT_EQ(pthread_key_create(&key, [](void* rounds) {
+        latrec_tls_open_as("late");
+        latrec_tstamp(3, LATREC_RECV, 0, 0);
+        const auto left = reinterpret_cast<uintptr_t>(rounds) - 1;
+        if (left) pthread_setspecific(key, reinterpret_cast<void*>(left));
+    }), 0);
+    std::string name;
+    std::thread t([&] {
+        latrec_tls_open_as("late");
+        name = "late." + std::to_string(thread_id());
+        pthread_setspecific(key, reinterpret_cast<void*>(uintptr_t{3}));
+        thread_local StampAtExit at_exit;
+        (void)at_exit;
+        latrec_tstamp(1, LATREC_RECV, 0, 0);
+    });
+    t.join();
+    pthread_key_delete(key);
+    ASSERT_EQ(dir.count_files(), 1u);       // no second ring from a late destructor
+    ASSERT_EQ(dir.count_mapped(), 0u);
+    RingFile f(dir.file(name));
+    ASSERT_TRUE(f.ok);
+    ASSERT_GE(f.valid.size(), 2u);
+    ASSERT_EQ(seq_of(f.valid[1]), 2u);
+    ASSERT_EQ(f.rec_count, f.valid.size());
+}
+
+TEST(exit_flush_publishes_rec_count_of_a_running_thread) {
+    TraceDir dir;
+    pid_t pid = fork();
+    ASSERT_GE(pid, 0);
+    if (pid == 0) {
+        latrec_tls_open_as("flushed");      // the main thread: nothing closes its ring
+        for (int i = 0; i < 17; i++) latrec_tstamp(1, LATREC_RECV, 0, 0);
+        exit(0);
+    }
+    int status = 0;
+    waitpid(pid, &status, 0);
+    ASSERT_EQ(WEXITSTATUS(status), 0);
+    // Name carries the child's tid, so find the single ring in the directory.
+    std::string cmd = "ls -1 '" + dir.path() + "'/flushed.*.latrec 2>/dev/null | head -1";
+    FILE* p = popen(cmd.c_str(), "r");
+    char buf[512] = {0};
+    if (p) { if (!fgets(buf, sizeof(buf), p)) buf[0] = 0; pclose(p); }
+    std::string path(buf);
+    while (!path.empty() && (path.back() == '\n' || path.back() == ' ')) path.pop_back();
+    ASSERT_FALSE(path.empty());
+    RingFile f(path);
+    ASSERT_TRUE(f.ok);
+    ASSERT_EQ(f.rec_count, 17u);            // set by the exit flush
     ASSERT_EQ(f.valid.size(), 17u);
 }
 
