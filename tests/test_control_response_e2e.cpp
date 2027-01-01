@@ -23,7 +23,7 @@
  *       answers it, the RAN hands the answer to its handler under the id
  *       send_xapp_control returned, and a dApp that does not act on xApp
  *       controls answers negative by itself;
- *   (7) libe3 sends no MessageAck: nothing but a ControlResponse answers a control.
+ *   (7) no MessageAck answers a control: only a ControlResponse does.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2026 Northeastern University
  * SPDX-License-Identifier: Apache-2.0

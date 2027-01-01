@@ -171,7 +171,7 @@ enum class PduType : uint8_t {
     DAPP_REPORT = 7,
     XAPP_CONTROL_ACTION = 8,
     RELEASE_MESSAGE = 9,
-    MESSAGE_ACK = 10,  ///< DEPRECATED TO BE REMOVED: libe3 no longer sends it, see CONTROL_RESPONSE
+    MESSAGE_ACK = 10,  ///< A RAN's refusal of a message that has no response of its own
     CONTROL_RESPONSE = 11
 };
 
@@ -369,8 +369,10 @@ struct DAppControlAction {
 /**
  * @brief E3AP Message Acknowledgment structure
  *
- * DEPRECATED TO BE REMOVED. libe3 no longer sends it: the answer to a control is
- * ControlResponse. It is still decoded, so a dApp reads the one that another RAN sends.
+ * A RAN sends it, negative and with a cause, to refuse a message that has no
+ * response of its own: a report, a release, a message that a dApp does not send, or
+ * a PDU that does not decode. It sends no positive one. The answer to a control is
+ * ControlResponse. A RAN ignores a MessageAck from a dApp.
  */
 struct MessageAck {
     uint32_t request_id{0};              ///< ID of the request being acknowledged

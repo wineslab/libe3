@@ -419,8 +419,8 @@ The single entry-point class for both roles. Configure `E3Config.role = E3Role::
 | `set_subscription_response_handler(handler)` | (dApp) Callback for incoming `SubscriptionResponse` |
 | `set_setup_response_handler(handler)` | (dApp) Callback for incoming `SetupResponse` |
 | `set_xapp_control_handler(handler)` | (dApp) Callback for incoming `XAppControlAction` |
-| `send_message_ack(request_id, response_code)` | DEPRECATED TO BE REMOVED. libe3 sends no `MessageAck` for a control; use the `ControlResponse` |
-| `set_message_ack_handler(handler)` | (dApp) DEPRECATED TO BE REMOVED. Callback for an incoming `MessageAck` that another RAN sends |
+| `send_message_ack(request_id, response_code)` | DEPRECATED TO BE REMOVED. A RAN sends a `MessageAck` itself, only to refuse a message, and ignores one from a dApp. The answer to a control is the `ControlResponse` |
+| `set_message_ack_handler(handler)` | (dApp) Callback for a negative `MessageAck`: the RAN refused a report, a release or another message that has no response of its own. `request_id` is the `out_message_id` of the refused send |
 | `set_control_response_handler(handler)` | Callback for incoming `ControlResponse`. (dApp) The RAN's answer to a control. (RAN) A dApp's answer to an xApp control |
 | `set_disconnect_handler(handler)` | (dApp) Callback when the RAN released the dApp or the connection to it was lost. The dApp then registers again by itself unless `reconnect_interval_ms` is 0 |
 | `e3_agent_set_message_dropped_handler(agent, cb)` | (C API, RAN) The same callback, with `reason` (`E3_DROP_TOO_LONG`), the size and the limit. The C API has no disconnect handler: it is RAN-side only |

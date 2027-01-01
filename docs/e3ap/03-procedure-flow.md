@@ -31,9 +31,9 @@ Table: Which message starts which procedure
 | Subscription delete | SUBSCRIPTION DELETE | SUBSCRIPTION RESPONSE | inbound to the E3 Agent |
 | Indication | INDICATION | none | outbound from the E3 Agent |
 | dApp Control | dApp CONTROL ACTION | CONTROL RESPONSE, when the dApp asks for it, and always for a refusal by the E3 Agent | inbound to the E3 Agent |
-| dApp Report | dApp REPORT | none | inbound to the E3 Agent |
+| dApp Report | dApp REPORT | none. MESSAGE ACK for a refusal by the E3 Agent | inbound to the E3 Agent |
 | xApp Control | xApp CONTROL ACTION | CONTROL RESPONSE from the dApp, when the E3 Agent asks for it | outbound from the E3 Agent |
-| Release | RELEASE | none | either direction |
+| Release | RELEASE | none. MESSAGE ACK for a refusal by the E3 Agent of a RELEASE from a dApp | either direction |
 
 ```mermaid
 sequenceDiagram
@@ -284,7 +284,7 @@ A message that the E3 Agent refuses does not reach the service model.
 ### Abnormal conditions
 
 * The service model takes the control and fails to apply it without an answer. If the dApp asked, the E3 Agent answers as described above. If the dApp did not ask, there is no answer.
-* A dApp may get a MESSAGE ACK message from another E3 Agent. The message is deprecated and an E3 Agent of this version sends none. It names no dApp, so on a link that broadcasts every dApp gets it, and a dApp that reads it shall compare `requestId` with the identifiers of the messages that it sent.
+* The E3 Agent does not answer a dApp CONTROL ACTION message with a MESSAGE ACK message. A MESSAGE ACK message refuses only a message that has no response of its own. See [05-semantics-and-constraints.md](05-semantics-and-constraints.md#messages-that-have-no-response-of-their-own).
 * A CONTROL RESPONSE message names its dApp. On a link that broadcasts (ZeroMQ), every dApp receives it. On a POSIX link only the dApp it names does. A dApp shall ignore a CONTROL RESPONSE message whose `dAppIdentifier` is not its own.
 * The E3 Agent keeps at most 1024 controls that wait for an answer, and forgets those of a dApp that leaves. It refuses a further control that asks for an answer with the cause resourceExhausted.
 
@@ -311,11 +311,26 @@ There is no response. The report is delivered when the RIC side receives it.
 A dApp shall not send a dApp REPORT message with `sequenceId` 0. The value is not
 valid on any encoding.
 
+The E3 Agent refuses a report that it cannot take with a negative MESSAGE ACK message.
+`requestId` holds the message identifier of the report. The report does not reach the
+RIC side.
+
+Table: Refusals of a dApp REPORT message
+
+| Condition | Cause |
+|---|---|
+| The dApp did not complete setup on the association | setupRequired |
+| The report names a dApp that is not the dApp of the association | invalidRequest |
+
+A dApp compares `requestId` with the identifiers of the reports that it sent, and gives
+the refusal to its application.
+
 ### Abnormal conditions
 
 * The report queue of the E3 Agent is full. The E3 Agent drops the message and logs it.
 * No handler is set on the E3 Agent. It drops the message.
-* The E3 Agent does not check the dApp identifier, the RAN function identifier or the sequence identifier of a report.
+* The E3 Agent does not check the RAN function identifier or the sequence identifier of a report.
+* An E3 Agent that cannot tell its associations apart (ZeroMQ) refuses a report with setupRequired when its dApp identifier is not registered. It cannot tell a report that names another registered dApp.
 
 ## xApp Control
 
@@ -363,8 +378,12 @@ The Release procedure ends the session of a dApp.
 1. The dApp sends a RELEASE message with its dApp identifier.
 2. The E3 Agent removes the dApp and all its subscriptions. The subscription identifiers become free. The dApp identifier becomes free when the E3 Agent stops holding it. A service model that lost its last subscriber stops.
 
-There is no response. The dApp does not get an event when the E3 Agent later closes
-the link.
+There is no response when the E3 Agent takes the message. The dApp does not get an
+event when the E3 Agent later closes the link.
+
+The E3 Agent refuses a RELEASE message that names a dApp that is not the dApp of the
+association with a negative MESSAGE ACK message with the cause invalidRequest.
+`requestId` holds the message identifier of the release. The E3 Agent removes nothing.
 
 ### Procedure from the E3 Agent
 
@@ -377,7 +396,7 @@ the link.
 * The link is lost with no RELEASE message. The dApp reports the reason "connection lost".
 * After a RELEASE message from the E3 Agent or a lost link, a dApp may run the Setup procedure again by itself. It gets a new dApp identifier and none of its earlier subscriptions. The application subscribes again. A dApp that sent its own RELEASE message does not.
 * An E3 Agent that does not detect the end of a dApp keeps its dApp identifier, its subscriptions and its running service models. An E3 Agent detects it from a closed connection, or from a dApp with no subscription that has sent nothing for a long time. Only what the dApp sends shows that the dApp is there: a message the E3 Agent sends to a dApp proves nothing. A dApp that holds a subscription can listen and send nothing, so silence alone does not show that it is gone. On a POSIX link the dApp is tied to its connection when it registers, so a dApp that never sent anything after its SETUP REQUEST is removed as soon as its connection closes.
-* A RELEASE message from a dApp that names another dApp identifier is not authenticated by the protocol. An E3 Agent that can tell its connections apart should bind each dApp identifier to the connection of the SETUP REQUEST that was answered with it, and ignore a message that names the identifier on another connection. An E3 Agent that does not bind removes the named dApp.
+* A RELEASE message from a dApp that names another dApp identifier is not authenticated by the protocol. An E3 Agent that can tell its connections apart should bind each dApp identifier to the connection of the SETUP REQUEST that was answered with it, and drop a message that names the identifier on another connection. It refuses a dApp REPORT or a RELEASE message of that kind with a MESSAGE ACK message. An E3 Agent that does not bind removes the named dApp.
 
 ## The sequence identifier chain
 

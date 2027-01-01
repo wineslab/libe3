@@ -20,6 +20,7 @@
 #include "lockfree_queue.hpp"
 #include "sm_interface.hpp"
 #include "dapp_subscription_state.hpp"
+#include <array>
 #include <memory>
 #include <thread>
 #include <atomic>
@@ -49,7 +50,7 @@ using SetupResponseHandler = std::function<void(const SetupResponse&)>;
 using SubscriptionResponseHandler = std::function<void(const SubscriptionResponse&)>;
 using IndicationHandler = std::function<void(const IndicationMessage&)>;
 using XAppControlHandler = std::function<void(const XAppControlAction&)>;
-/// Called for a MessageAck. DEPRECATED TO BE REMOVED: libe3 does not send one, it reads one from another RAN.
+/// Called for a MessageAck: the RAN refused a message of this dApp that has no response of its own.
 using MessageAckHandler = std::function<void(const MessageAck&)>;
 /// Called for a ControlResponse: on a dApp, the RAN's answer to its control; on a RAN, the dApp's answer to an xApp control.
 using ControlResponseHandler = std::function<void(const ControlResponse&)>;
@@ -205,7 +206,7 @@ public:
     void set_xapp_control_handler(XAppControlHandler handler) {
         xapp_control_handler_ = std::move(handler);
     }
-    /// Set the callback for a MessageAck. DEPRECATED TO BE REMOVED. @param handler Callback to call
+    /// Set the callback for a MessageAck that names a message this dApp sent. @param handler Callback to call
     void set_message_ack_handler(MessageAckHandler handler) {
         message_ack_handler_ = std::move(handler);
     }
@@ -400,7 +401,7 @@ private:
     SubscriptionResponseHandler subscription_response_handler_;
     IndicationHandler indication_handler_;
     XAppControlHandler xapp_control_handler_;
-    MessageAckHandler message_ack_handler_;  // DEPRECATED TO BE REMOVED
+    MessageAckHandler message_ack_handler_;
     ControlResponseHandler control_response_handler_;
     DisconnectHandler disconnect_handler_;
     DroppedMessageHandler message_dropped_handler_;
@@ -414,6 +415,13 @@ private:
     };
     std::mutex pending_controls_mu_;
     std::unordered_map<uint64_t, PendingControl> pending_controls_;  ///< Keyed by dApp id and request id
+
+    /// dApp role: how many of the ids it sent are kept to match a MessageAck with.
+    static constexpr size_t SENT_MESSAGES_KEPT = 1024;
+    /// dApp role: the ids of the last messages it queued, a ring that any thread writes and the
+    /// inbound loop reads. 0 is an empty slot.
+    std::array<std::atomic<uint32_t>, SENT_MESSAGES_KEPT> sent_messages_{};
+    std::atomic<uint32_t> sent_messages_next_{0};  ///< Next slot of sent_messages_ to write
 
     // dApp-only: the RAN is gone (set once per session) / we sent our own release.
     std::atomic<bool> ran_gone_{false};
@@ -638,12 +646,44 @@ private:
      */
     void refuse_repeated_setup(uint32_t request_id, uint64_t peer);
 
+    /**
+     * @brief Refuse a PDU from a dApp that is not to reach its handler
+     *
+     * A MessageAck is ignored. A message that a dApp does not send (a setup or a subscription
+     * response, an indication, an xApp control) is refused with PROTOCOL_ERROR. A report from a
+     * connection that has not completed setup is refused with SETUP_REQUIRED, and a report or a
+     * release that names a dApp that is not the one of its connection with INVALID_REQUEST.
+     *
+     * @param pdu The decoded PDU
+     * @param peer Token of the connection it came on, 0 if the connector cannot tell
+     * @return true if the PDU was ignored or refused, so it is not to be dispatched
+     */
+    bool refused_before_dispatch(const Pdu& pdu, uint64_t peer);
+
+    /**
+     * @brief Send a negative MessageAck for a message that has no response of its own
+     *
+     * It goes on the connection the message came on. A connector that cannot tell its peers
+     * apart sends it from the outbound thread to every dApp.
+     *
+     * @param peer Token of that connection, 0 if the connector cannot tell
+     * @param request_id Message ID of the refused message, 0 if it could not be read
+     * @param cause Why the message is refused
+     * @param detail Text for the cause
+     */
+    void send_refusal(uint64_t peer, uint32_t request_id, Cause cause, std::string detail);
+
     // dApp-role handlers
     void handle_setup_response(const SetupResponse& response);
     void handle_subscription_response(const SubscriptionResponse& response);
     void handle_indication(const IndicationMessage& msg, uint64_t latrec_seq);
     void handle_xapp_control_action(const XAppControlAction& action, uint64_t latrec_seq);
-    void handle_message_ack(const MessageAck& ack);  // DEPRECATED TO BE REMOVED
+    void handle_message_ack(const MessageAck& ack);
+
+    /// dApp role: note @p message_id as the id of a message this dApp sent.
+    void remember_sent_message(uint32_t message_id);
+    /// dApp role: whether @p message_id is one of the last SENT_MESSAGES_KEPT ids this dApp sent.
+    bool sent_by_this_dapp(uint32_t message_id) const;
     void handle_control_response_from_ran(const ControlResponse& response, uint64_t latrec_seq);
     void handle_release_from_ran(const ReleaseMessage& release);
 

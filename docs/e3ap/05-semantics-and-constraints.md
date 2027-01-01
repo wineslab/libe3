@@ -78,7 +78,7 @@ Table: What a receiver checks
 | Check | Rule |
 |---|---|
 | Decoding | A message that does not decode is an abstract syntax error. See below |
-| dApp identifier | The E3 Agent shall refuse a SUBSCRIPTION REQUEST message from a dApp that is not registered. The dApp shall ignore a message for another dApp |
+| dApp identifier | The E3 Agent shall refuse a SUBSCRIPTION REQUEST message from a dApp that is not registered. It shall refuse a dApp REPORT message and a RELEASE message that names a dApp that is not the dApp of the association. See "Messages that have no response of their own". The dApp shall ignore a message for another dApp |
 | Subscription key | A dApp has at most one subscription for a RAN function |
 | RAN function and identifiers | An E3 Agent shall refuse a subscription to a RAN function that it does not list, a subscription that names no identifier, and a subscription to telemetry or control identifiers that the RAN function does not offer. It shall refuse a dApp control action for a RAN function that it does not list and for a control identifier that the RAN function does not offer. The response carries the cause. See the Subscription and dApp Control procedures |
 | Ranges | APER refuses a value outside its range at the encoder and the decoder. JSON and Protobuf do not. A sender shall keep every value in range |
@@ -93,13 +93,53 @@ the wrong encoding, a value out of range for APER, an empty envelope for Protobu
 an unknown `type` for JSON.
 
 * On the setup channel the E3 Agent shall answer with a negative SETUP RESPONSE message. The response has no dApp identifier and no RAN function list.
-* On another channel the receiver shall drop the message. It shall not send a response.
+* On another channel the E3 Agent shall refuse the message with a negative MESSAGE ACK message with the cause protocolError. See "Messages that have no response of their own". The E3 Agent may keep the link open. A stream link that lost its frame boundaries shall close.
+* A dApp shall drop the message. It shall not send a response.
 
 ### Unexpected messages
 
-A receiver that gets a message that is not valid on that channel or in that direction
-shall drop it. Examples: an E3 Agent that gets an INDICATION message, and an E3
-Agent that gets a MESSAGE ACK message from a dApp, and a dApp that gets a CONTROL RESPONSE message that names another dApp.
+An E3 Agent that gets a message that a dApp does not send shall refuse it with a
+negative MESSAGE ACK message with the cause protocolError. These messages are SETUP
+RESPONSE, SUBSCRIPTION RESPONSE, INDICATION and xApp CONTROL ACTION. An E3 Agent shall
+ignore a MESSAGE ACK message from a dApp. It shall not send a response.
+
+Another receiver that gets a message that is not valid on that channel or in that
+direction shall drop it. For example, a dApp drops a CONTROL RESPONSE message that
+names another dApp.
+
+### Messages that have no response of their own
+
+A dApp REPORT message and a RELEASE message from a dApp have no response. When the E3
+Agent cannot take one of them, it shall refuse it with a MESSAGE ACK message. It shall
+also refuse with a MESSAGE ACK message the messages of the two sections above.
+
+Table: Refusals with a MESSAGE ACK message
+
+| Message | Condition | Cause |
+|---|---|---|
+| dApp REPORT | The dApp did not complete setup on the association | setupRequired |
+| dApp REPORT | It names a dApp that is not the dApp of the association | invalidRequest |
+| RELEASE | It names a dApp that is not the dApp of the association | invalidRequest |
+| SETUP RESPONSE, SUBSCRIPTION RESPONSE, INDICATION, xApp CONTROL ACTION | A dApp does not send it | protocolError |
+| A message that does not decode, on a channel other than the setup channel | Always | protocolError |
+
+The MESSAGE ACK message has `responseCode` "negative", the cause and a `detail`.
+`requestId` holds the message identifier of the refused message. When the E3 Agent
+cannot read that identifier, or the identifier is 0, `requestId` holds a new message
+identifier. The E3 Agent drops the refused message. A refused RELEASE message removes
+nothing.
+
+An E3 Agent shall not send a positive MESSAGE ACK message, and it shall not send one
+for a message that it takes. A message that has a response of its own gets that
+response and not a MESSAGE ACK message. For example, the answer to a dApp CONTROL
+ACTION message is a CONTROL RESPONSE message.
+
+A MESSAGE ACK message names no dApp. On a POSIX link the E3 Agent sends it on the
+association of the refused message. On a link that broadcasts (ZeroMQ) every dApp gets
+it. A dApp shall compare `requestId` with the identifiers of the messages that it sent,
+and it shall ignore a MESSAGE ACK message that names none of them. An E3 Agent that
+cannot tell its associations apart (ZeroMQ) knows only the dApp identifier. For it, a
+dApp that did not complete setup is a dApp identifier that is not registered.
 
 ### Unknown extension additions
 

@@ -200,7 +200,7 @@ Table: Rules of the JSON encoding
 
 | Rule | Value |
 |---|---|
-| `type` | the name of the message in camel case: `setupRequest`, `setupResponse`, `subscriptionRequest`, `subscriptionDelete`, `subscriptionResponse`, `indicationMessage`, `dAppControlAction`, `dAppReport`, `xAppControlAction`, `releaseMessage`, `messageAck` (deprecated), `controlResponse` |
+| `type` | the name of the message in camel case: `setupRequest`, `setupResponse`, `subscriptionRequest`, `subscriptionDelete`, `subscriptionResponse`, `indicationMessage`, `dAppControlAction`, `dAppReport`, `xAppControlAction`, `releaseMessage`, `messageAck`, `controlResponse` |
 | Keys | the ASN.1 field names, for example `dAppIdentifier`, `ranFunctionIdentifier`, `telemetryIdentifierList`, `subscriptionTime`, `periodicity`, `subscriptionId`, `requestId`, `sequenceId`, `controlIdentifier`, `requestAck` |
 | `responseCode` | the string "positive" or the string "negative". An unknown string means "negative" |
 | `cause` | the name of the `E3-Cause` value in camel case, for example `unsupportedIdentifier`. A name that the decoder does not know reads as `unspecified`. A decoder reads it from a SETUP RESPONSE, SUBSCRIPTION RESPONSE, MESSAGE ACK or CONTROL RESPONSE message |
@@ -245,7 +245,7 @@ Table: Rules of the Protobuf encoding
 | Names | the field names are the ASN.1 names in snake case, for example `dapp_identifier` |
 | Optional fields | `optional` fields keep their presence |
 | Zero values | `timestamp` and `sequence_id` of a dApp CONTROL ACTION message use the value 0 for "absent", and `request_ack` the value false |
-| Control outcome | `optional bytes control_outcome` of CONTROL RESPONSE. The `oneof` case 13 of the envelope is the deprecated MESSAGE ACK and case 14 the CONTROL RESPONSE |
+| Control outcome | `optional bytes control_outcome` of CONTROL RESPONSE. The `oneof` case 13 of the envelope is the MESSAGE ACK and case 14 the CONTROL RESPONSE |
 | Granted lists | a wrapper message `IdentifierList` makes "not reported" differ from "none granted" |
 | Response code | an enumeration with the values "positive" (0) and "negative" (1). A value that is not "negative" reads as "positive" |
 | Cause | an enumeration `Cause` with the values of `E3-Cause`, and an `optional string detail`, on the four messages that carry them (SETUP RESPONSE, SUBSCRIPTION RESPONSE, MESSAGE ACK and CONTROL RESPONSE). A value that is not in the enumeration reads as unspecified |
@@ -495,10 +495,10 @@ E3 DEFINITIONS AUTOMATIC TAGS ::= BEGIN
         ...
     }
 
-    -- DEPRECATED TO BE REMOVED. libe3 no longer sends it: the answer to a control
-    -- is E3-ControlResponse. It stays in the grammar so that its index, and with it
-    -- the index of controlResponse, is the one OCUDU's grammar has, and so that a
-    -- libe3 dApp still reads the one that another RAN sends.
+    -- The RAN's refusal of a message that has no response of its own: a report or
+    -- a release that it cannot take, a message that a dApp does not send, a PDU that
+    -- does not decode. It is negative and carries cause and detail. requestId is the
+    -- id of the refused message's E3-PDU. The answer to a control is E3-ControlResponse.
     E3-MessageAck ::= SEQUENCE {
         requestId            E3-MessageID,
         responseCode         E3-ResponseCode,
@@ -595,7 +595,7 @@ E3 DEFINITIONS AUTOMATIC TAGS ::= BEGIN
             dAppReport            [7]  E3-DAppReport,
             xAppControlAction     [8]  E3-XAppControlAction,
             releaseMessage        [9]  E3-ReleaseMessage,
-            messageAck            [10] E3-MessageAck,   -- DEPRECATED TO BE REMOVED
+            messageAck            [10] E3-MessageAck,
             controlResponse       [11] E3-ControlResponse,
             ...
         },

@@ -335,7 +335,7 @@ static std::vector<Sample> sample_pdus() {
     release.dapp_identifier = 42;
     add("ReleaseMessage", PduType::RELEASE_MESSAGE, release);
 
-    MessageAck ack;  // deprecated, still read
+    MessageAck ack;
     ack.request_id = 917;
     ack.response_code = ResponseCode::POSITIVE;
     add("MessageAck", PduType::MESSAGE_ACK, ack);
