@@ -36,8 +36,15 @@ cmake --install build --prefix /opt/libe3
 `LIBE3_ENABLE_E2SM_DAPP` is `ON` by default and is forced `OFF` when
 `LIBE3_ENABLE_ASN1` is `OFF` (`cmake/libe3Options.cmake:26-30`). The codec does not need
 the E3 agent, ZeroMQ or the E3AP grammar: it has its own private copy of the asn1c
-runtime, with the runtime symbols hidden, so it can sit next to another asn1c in the
-same process (`messages/CMakeLists.txt:74-105`).
+runtime, so it can sit next to another asn1c, of any version and layout, in the same
+executable. The shared library exports no runtime symbol. The static library has them
+under the prefix `libe3_e2sm_dapp_rt_` (`cmake/libe3PrivateAsn1cRuntime.cmake`), which
+needs `nm` and `objcopy` when libe3 is built.
+
+The codec does not lend its runtime to a consumer. Code that asn1c generated for you
+needs the runtime files that asn1c wrote with it. Before 0.7.6 the static library let its
+runtime out: a program with another asn1c runtime before it on the link line had to link
+`libe3::e2sm_dapp_shared`, or the codec called the other runtime and crashed.
 
 ### Use it from CMake
 
@@ -217,18 +224,18 @@ flexric uses a slightly different line, with `-no-gen-UPER` and without `-pdu=al
 golden vectors.
 
 libe3 passes `-gen-JER` instead of `-no-gen-JER` when it is built with JSON, which is the
-default of `build_libe3`, so that the codec and libe3's own runtime have one layout when both
-are linked statically into one executable. flexric's line has `-no-gen-JER`. The layout of the
-type descriptors depends on it, and the runtime symbols of two static archives merge, so a
-program that links the static codec next to flexric's own runtime has to use
-`libe3::e2sm_dapp_shared`, or libe3 has to be built with `--disable-json`.
+default of `build_libe3`. flexric's line has `-no-gen-JER`. The layout of the type descriptors
+depends on it. That does not matter to a program that links libe3's codec, whose runtime never
+merges with another one. It matters when you link your generated code to a runtime that another
+asn1c run wrote: the two runs need the same asn1c and the same flags.
 
 ### Compile definitions and layout
 
 Compile the generated `*.c` files and the asn1c runtime it emits (libe3 takes the files
 asn1c wrote; which files that is depends on the asn1c version) with `-DASN_DISABLE_OER_SUPPORT`. libe3 also compiles them `-w`
-and with hidden symbol visibility, so the runtime does not clash with another asn1c in
-the process. Encode with `ATS_ALIGNED_BASIC_PER` and decode with `aper_decode`.
+and with hidden symbol visibility, so that a shared library does not export the runtime. Hidden
+visibility does not keep two runtimes apart in one static link: there, give the runtime symbols
+a prefix of their own, as libe3 does. Encode with `ATS_ALIGNED_BASIC_PER` and decode with `aper_decode`.
 
 Pitfalls when you call asn1c directly (all seen in flexric's code, see
 [interop.md](../interop.md#e2sm-dapp)):
