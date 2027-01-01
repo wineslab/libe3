@@ -113,6 +113,10 @@ it switches on the control identifier (line 903).
   `set_sensing_pusch_slots` (`gNB_scheduler_ul_sensing.c:198`, `274`). They are not in the
   specification.
 
+At the revisions cited here, both handlers decode `validityPeriod` in seconds and do not use it, so a
+block or a policy does not expire. This differs from [clause 9](05-semantics-and-constraints.md), which gives milliseconds and requires
+the RAN to clear the block or the policy when the period runs out.
+
 The decoders pick the codec with `e3_get_encoding` (`e3_agent.c:28`). The JSON envelope check is
 `spectrum_json_envelope_extract` (`spectrum_dec.c:179`). The ASN.1 range checks are in
 `spectrum_extract_prb_control` (`spectrum_dec.c:41`) and `spectrum_extract_sensing_policy`
