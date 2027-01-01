@@ -12,6 +12,7 @@
 #include "libe3/logger.hpp"
 #include "pdu_limit.hpp"
 
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -56,6 +57,28 @@ std::vector<uint8_t> to_bytes(const std::string& s) {
     return std::vector<uint8_t>(s.begin(), s.end());
 }
 
+// E3-Identifier is 16 octets; decode() refuses any other length.
+void set_identifier(std::string* field, const E3Instance& id) {
+    field->assign(reinterpret_cast<const char*>(id.data()), id.size());
+}
+
+E3Instance to_identifier(const std::string& bytes) {
+    E3Instance id{};
+    std::copy(bytes.begin(), bytes.end(), id.begin());
+    return id;
+}
+
+bool identifiers_valid(const pb::E3Pdu& proto) {
+    const size_t size = E3Instance{}.size();
+    if (proto.has_setup_request() && proto.setup_request().has_dapp_instance()) {
+        return proto.setup_request().dapp_instance().size() == size;
+    }
+    if (proto.has_setup_response() && proto.setup_response().has_ran_instance()) {
+        return proto.setup_response().ran_instance().size() == size;
+    }
+    return true;
+}
+
 } // namespace
 
 bool ProtobufE3Encoder::pdu_to_proto(const Pdu& pdu, pb::E3Pdu& out) const {
@@ -71,6 +94,7 @@ bool ProtobufE3Encoder::pdu_to_proto(const Pdu& pdu, pb::E3Pdu& out) const {
             m->set_dapp_name(s->dapp_name);
             m->set_dapp_version(s->dapp_version);
             m->set_vendor(s->vendor);
+            if (s->dapp_instance) set_identifier(m->mutable_dapp_instance(), *s->dapp_instance);
             return true;
         }
         case PduType::SETUP_RESPONSE: {
@@ -90,6 +114,7 @@ bool ProtobufE3Encoder::pdu_to_proto(const Pdu& pdu, pb::E3Pdu& out) const {
                 pf->set_ran_function_data(rf.ran_function_data.data(), rf.ran_function_data.size());
             }
             set_reason(m, *s);
+            if (s->ran_instance) set_identifier(m->mutable_ran_instance(), *s->ran_instance);
             return true;
         }
         case PduType::SUBSCRIPTION_REQUEST: {
@@ -223,6 +248,7 @@ Pdu ProtobufE3Encoder::proto_to_pdu(const pb::E3Pdu& proto) const {
             s.dapp_name = m.dapp_name();
             s.dapp_version = m.dapp_version();
             s.vendor = m.vendor();
+            if (m.has_dapp_instance()) s.dapp_instance = to_identifier(m.dapp_instance());
             pdu.type = PduType::SETUP_REQUEST;
             pdu.choice = std::move(s);
             break;
@@ -247,6 +273,7 @@ Pdu ProtobufE3Encoder::proto_to_pdu(const pb::E3Pdu& proto) const {
                 s.ran_function_list.push_back(std::move(rf));
             }
             get_reason(m, s);
+            if (m.has_ran_instance()) s.ran_instance = to_identifier(m.ran_instance());
             pdu.type = PduType::SETUP_RESPONSE;
             pdu.choice = std::move(s);
             break;
@@ -413,6 +440,10 @@ EncodeResult<Pdu> ProtobufE3Encoder::decode(const uint8_t* data, size_t size) {
         return tl::unexpected(ErrorCode::DECODE_FAILED);
     }
     if (proto.msg_case() == pb::E3Pdu::MSG_NOT_SET) {
+        return tl::unexpected(ErrorCode::DECODE_FAILED);
+    }
+    if (!identifiers_valid(proto)) {
+        E3_LOG_ERROR("ProtobufEnc") << "E3-Identifier is not 16 octets";
         return tl::unexpected(ErrorCode::DECODE_FAILED);
     }
     return proto_to_pdu(proto);

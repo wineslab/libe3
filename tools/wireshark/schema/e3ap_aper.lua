@@ -16,7 +16,10 @@ return {
         {n="vendor", t={k="ref", n="E3-Name"}}
       },
       ext = true,
-      add = {}
+      add = {
+        {n="capabilities", t={k="ref", n="E3-Capabilities"}, opt=true},
+        {n="dAppInstance", t={k="ref", n="E3-Identifier"}, opt=true}
+      }
     },
     ["E3-SetupResponse"] = {
       k = "seq",
@@ -29,7 +32,12 @@ return {
         {n="ranFunctionList", t={k="seqof", lo=0, hi=64, t={k="ref", n="E3-RanFunctionDefinition"}}, opt=true}
       },
       ext = true,
-      add = {{n="cause", t={k="ref", n="E3-Cause"}, opt=true}, {n="detail", t={k="ref", n="E3-Text"}, opt=true}}
+      add = {
+        {n="cause", t={k="ref", n="E3-Cause"}, opt=true},
+        {n="detail", t={k="ref", n="E3-Text"}, opt=true},
+        {n="capabilities", t={k="ref", n="E3-Capabilities"}, opt=true},
+        {n="ranInstance", t={k="ref", n="E3-Identifier"}, opt=true}
+      }
     },
     ["E3-SubscriptionRequest"] = {
       k = "seq",
@@ -176,6 +184,8 @@ return {
       addval = {}
     },
     ["E3-Text"] = {k="oct", lo=0, hi=512},
+    ["E3-Identifier"] = {k="oct", lo=16, hi=16},
+    ["E3-Capabilities"] = {k="bits", lo=1, hi=64},
     ["E3-Timestamp"] = {k="int", lo=nil, hi=nil},
     ["E3-PDU"] = {
       k = "seq",

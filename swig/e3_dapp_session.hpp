@@ -65,7 +65,8 @@ enum E3EventKind {
     E3_EVENT_MESSAGE_ACK = 5,           ///< RAN → dApp MessageAck: the RAN refused a message of this dApp that has no response of its own
     E3_EVENT_DISCONNECT = 6,            ///< the RAN is gone; see E3Event::disconnect_reason
     E3_EVENT_CONTROL_RESPONSE = 7,      ///< RAN → dApp ControlResponse
-    E3_EVENT_MESSAGE_DROPPED = 8        ///< a message was dropped for its length; see E3Event::dropped_size
+    E3_EVENT_MESSAGE_DROPPED = 8,       ///< a message was dropped for its length; see E3Event::dropped_size
+    E3_EVENT_RAN_RESTARTED = 9          ///< the RAN restarted: its ranInstance changed since the previous setup; comes before the E3_EVENT_SETUP_RESPONSE
 };
 
 /**

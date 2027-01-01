@@ -8,7 +8,14 @@ E3 DEFINITIONS AUTOMATIC TAGS ::= BEGIN
         dAppName             E3-Name,
         dAppVersion          E3-Version,
         vendor               E3-Name,
-        ...
+        ...,
+        -- OCUDU's optional features, in OCUDU's place, so that dAppInstance is
+        -- where OCUDU writes it. libe3 reads it, does not act on it and does not
+        -- send it (wineslab/libe3#176).
+        capabilities         E3-Capabilities OPTIONAL,
+        -- An identity that the dApp presents again at every setup, so that the
+        -- RAN can tell a dApp that returns from a new one.
+        dAppInstance         E3-Identifier OPTIONAL
     }
 
     E3-SetupResponse ::= SEQUENCE {
@@ -20,7 +27,13 @@ E3 DEFINITIONS AUTOMATIC TAGS ::= BEGIN
         ranFunctionList      SEQUENCE (SIZE (0..64)) OF E3-RanFunctionDefinition OPTIONAL,
         ...,
         cause                E3-Cause OPTIONAL,
-        detail               E3-Text OPTIONAL
+        detail               E3-Text OPTIONAL,
+        -- OCUDU's granted features, in OCUDU's place. libe3 reads it, does not act
+        -- on it and does not send it.
+        capabilities         E3-Capabilities OPTIONAL,
+        -- Changes when the RAN restarts, so that a dApp can tell a restart from a
+        -- link that was only interrupted.
+        ranInstance          E3-Identifier OPTIONAL
     }
 
     E3-SubscriptionRequest ::= SEQUENCE {
@@ -183,6 +196,21 @@ E3 DEFINITIONS AUTOMATIC TAGS ::= BEGIN
 
     -- UTF-8 text of up to 512 bytes, carried as an OCTET STRING as E3-Name is.
     E3-Text ::= OCTET STRING (SIZE (0..512))
+
+    -- A 16-octet identity, OCUDU's type: dAppInstance and ranInstance.
+    E3-Identifier ::= OCTET STRING (SIZE (16))
+
+    -- OCUDU's optional features of the shared grammar, its type and its bits. A
+    -- peer sets the bits of the features it implements; a bit a peer does not
+    -- know is ignored. libe3 implements none of them.
+    E3-Capabilities ::= BIT STRING {
+        fragmentation(0),
+        byReference(1),
+        radioTime(2),
+        dataChannel(3),
+        subscriptionModification(4),
+        serviceUpdate(5)
+    } (SIZE (1..64))
 
     -- Nanoseconds since the Unix epoch on the realtime (UTC) clock. Never
     -- subtract it from a monotonic stamp.

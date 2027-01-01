@@ -35,6 +35,8 @@ using DAppStatusChangedHandler = std::function<void()>;
 // dApp-side handlers (used when role==DAPP).
 /** Callback for a SetupResponse (RAN → dApp). */
 using SetupResponseHandler = std::function<void(const SetupResponse&)>;
+/** Callback for a RAN that restarted: the ranInstance of a setup differs from the one of the previous setup. */
+using RanRestartHandler = std::function<void(const E3Instance& previous, const E3Instance& current)>;
 /** Callback for a SubscriptionResponse (RAN → dApp). */
 using SubscriptionResponseHandler = std::function<void(const SubscriptionResponse&)>;
 /** Callback for an IndicationMessage (RAN → dApp). */
@@ -280,6 +282,17 @@ public:
      * @param handler Called on every setup, so also when the dApp registers again
      */
     void set_setup_response_handler(SetupResponseHandler handler);
+    /**
+     * Set callback for a RAN that restarted (RAN → dApp).
+     *
+     * A RAN puts a ranInstance in a positive setup response; it changes when the RAN restarts.
+     * When the dApp sets up again and the new ranInstance differs from the one of its previous
+     * setup, the RAN lost every registration and subscription of the dApp. The agent logs a
+     * warning and calls this handler, before the setup response handler. Nothing is called when
+     * either setup has no ranInstance.
+     * @param handler Called with the previous and the new ranInstance
+     */
+    void set_ran_restart_handler(RanRestartHandler handler);
     /**
      * Set callback for incoming SubscriptionResponse (RAN → dApp).
      * @param handler Called with each response

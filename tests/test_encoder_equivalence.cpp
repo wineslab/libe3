@@ -99,7 +99,8 @@ static bool equals(const SetupRequest& a, const SetupRequest& b) {
     return a.e3ap_protocol_version == b.e3ap_protocol_version
         && a.dapp_name == b.dapp_name
         && a.dapp_version == b.dapp_version
-        && a.vendor == b.vendor;
+        && a.vendor == b.vendor
+        && a.dapp_instance == b.dapp_instance;
 }
 
 static bool equals(const SetupResponse& a, const SetupResponse& b) {
@@ -112,7 +113,7 @@ static bool equals(const SetupResponse& a, const SetupResponse& b) {
     for (size_t i = 0; i < a.ran_function_list.size(); ++i) {
         if (!equals(a.ran_function_list[i], b.ran_function_list[i])) return false;
     }
-    return a.cause == b.cause && a.detail == b.detail;
+    return a.cause == b.cause && a.detail == b.detail && a.ran_instance == b.ran_instance;
 }
 
 static bool equals(const SubscriptionRequest& a, const SubscriptionRequest& b) {
@@ -251,6 +252,8 @@ static std::vector<Sample> sample_pdus() {
     setup_req.dapp_name = "equivalence-dapp";
     setup_req.dapp_version = "2.3.4";
     setup_req.vendor = "wineslab";
+    setup_req.dapp_instance = E3Instance{0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77,
+                                         0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff};
     add("SetupRequest", PduType::SETUP_REQUEST, setup_req);
 
     RanFunctionDef ran_fn;
@@ -267,6 +270,8 @@ static std::vector<Sample> sample_pdus() {
     setup_resp.dapp_identifier = 42;
     setup_resp.ran_identifier = "ran-node-1";
     setup_resp.ran_function_list = {ran_fn};
+    setup_resp.ran_instance = E3Instance{0xf0, 0xe1, 0xd2, 0xc3, 0xb4, 0xa5, 0x96, 0x87,
+                                         0x78, 0x69, 0x5a, 0x4b, 0x3c, 0x2d, 0x1e, 0x0f};
     add("SetupResponse", PduType::SETUP_RESPONSE, setup_resp);
 
     SubscriptionRequest sub_req;

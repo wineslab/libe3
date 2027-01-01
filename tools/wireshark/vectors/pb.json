@@ -98,5 +98,45 @@
   "name": "ControlResponseRefused",
   "type": "controlResponse",
   "hex": "082a10959a8fe6ac89dab0187232082a100718012001280130083a246e6f20737562736372697074696f6e20746f20746869732052414e2066756e6374696f6e"
+ },
+ {
+  "name": "SetupRequestDAppInstance",
+  "type": "setupRequest",
+  "hex": "082a10959a8fe6ac89dab0181a380a05312e302e30120b766563746f722d646170701a05302e312e33220877696e65736c6162aa0610000102030405060708090a0b0c0d0e0f"
+ },
+ {
+  "name": "SetupResponseJsonPayload",
+  "type": "setupResponse",
+  "hex": "082a10959a8fe6ac89dab0182238082a1a05312e302e3020072a0a766563746f722d72616e321f0801120201021a010122147b226e616d65223a22766563746f722d736d227d"
+ },
+ {
+  "name": "SetupResponseRanInstance",
+  "type": "setupResponse",
+  "hex": "082a10959a8fe6ac89dab018224b082a1a05312e302e3020072a0a766563746f722d72616e321f0801120201021a010122147b226e616d65223a22766563746f722d736d227daa0610f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"
+ },
+ {
+  "name": "IndicationMessageJsonPayload",
+  "type": "indicationMessage",
+  "hex": "082a10959a8fe6ac89dab018421a080710011a147b2273666e223a3531322c22736c6f74223a357d"
+ },
+ {
+  "name": "DAppControlActionJsonPayload",
+  "type": "dAppControlAction",
+  "hex": "082a10959a8fe6ac89dab0184a16080710011801220e7b2270726273223a5b312c325d7d"
+ },
+ {
+  "name": "DAppReportJsonPayload",
+  "type": "dAppReport",
+  "hex": "082a10959a8fe6ac89dab0185212080710011a0a7b226c6f6164223a377d2009"
+ },
+ {
+  "name": "XAppControlActionJsonPayload",
+  "type": "xAppControlAction",
+  "hex": "082a10959a8fe6ac89dab0185a17080710011a0f7b22706f6c696379223a226f6e227d2009"
+ },
+ {
+  "name": "ControlResponseJsonPayload",
+  "type": "controlResponse",
+  "hex": "082a10959a8fe6ac89dab018721c082a10071801200142127b22696e7374616c6c6564223a747275657d"
  }
 ]

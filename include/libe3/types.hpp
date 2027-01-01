@@ -13,6 +13,7 @@
 #ifndef LIBE3_TYPES_HPP
 #define LIBE3_TYPES_HPP
 
+#include <array>
 #include <cstdint>
 #include <cstddef>
 #include <string>
@@ -272,6 +273,11 @@ struct RanFunctionDefinition {
 };
 
 /**
+ * @brief A 16-octet identity: E3-Identifier, the type of dAppInstance and ranInstance
+ */
+using E3Instance = std::array<uint8_t, 16>;
+
+/**
  * @brief E3AP Setup Request structure
  */
 struct SetupRequest {
@@ -279,6 +285,9 @@ struct SetupRequest {
     std::string dapp_name;               ///< Name of the dApp; 1..64 bytes over ASN.1
     std::string dapp_version;            ///< Version of the dApp (e.g., "0.0.0"); 1..32 bytes over ASN.1
     std::string vendor;                  ///< Vendor name; 1..64 bytes over ASN.1
+    /// The identity that the dApp presents again at every setup (optional). A libe3 dApp
+    /// makes a random one when its E3Agent is created and keeps it across reconnects.
+    std::optional<E3Instance> dapp_instance;
 };
 
 /**
@@ -303,6 +312,8 @@ struct SetupResponse {
     std::vector<RanFunctionDef> ran_function_list;      ///< List of available RAN functions (optional)
     std::optional<Cause> cause;                         ///< Why the setup was refused (negative only)
     std::optional<std::string> detail;                  ///< UTF-8 text for the cause, up to MAX_DETAIL_SIZE bytes
+    /// Changes when the RAN restarts (optional). A libe3 RAN makes a new one at every start.
+    std::optional<E3Instance> ran_instance;
 };
 
 /**
