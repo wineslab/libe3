@@ -238,6 +238,11 @@ if(LIBE3_ENABLE_E2SM_DAPP)
         target_link_libraries(${_e2sm_tgt} PRIVATE
             $<BUILD_INTERFACE:libe3_warnings>
             $<BUILD_INTERFACE:libe3_sanitizers>)
+        # The asn1c runtime calls ilogb() and others. A consumer of the static library
+        # gets -lm after the archive, which a C project does not add by itself.
+        if(UNIX)
+            target_link_libraries(${_e2sm_tgt} PRIVATE m)
+        endif()
         set_target_properties(${_e2sm_tgt} PROPERTIES
             POSITION_INDEPENDENT_CODE ON
             VERSION ${PROJECT_VERSION}

@@ -58,8 +58,11 @@ how to rebuild (`cmake/libe3Config.cmake.in:30-50`). The compile definition
 
 pkg-config: `pkg-config --cflags --libs libe3_e2sm_dapp`, and
 `pkg-config --variable=asndir libe3_e2sm_dapp` for the grammar directory
-(`cmake/libe3_e2sm_dapp.pc.in`). The out-of-tree consumer checks in `tests/consume/`
-(`e2sm_dapp.cpp`, `e2sm_dapp_c.c`) show both routes against an install prefix.
+(`cmake/libe3_e2sm_dapp.pc.in`). To link the static archive, add `--static`: the codec
+needs libm, and `-lm` must come after the archive. The CMake target does this by itself.
+In both cases a C program also links the C++ runtime (`stdc++`). The out-of-tree consumer
+checks in `tests/consume/` (`e2sm_dapp.cpp`, `e2sm_dapp_c.c`, and `c_only/` for a project
+with no C++) show both routes against an install prefix.
 
 ### C++: pack an indication header and indication message
 

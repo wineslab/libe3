@@ -274,6 +274,16 @@ jobs:
           cmake --build build-consume-pkgconfig -j $(nproc)
           ./build-consume-pkgconfig/consume
 
+          # Both routes again from a C-only project, which gets libm only if the
+          # static E2SM-DAPP codec declares it.
+          for mode in cmake pkgconfig; do
+            PKG_CONFIG_PATH="$PWD/stage/lib/pkgconfig" cmake -S tests/consume/c_only \
+              -B "build-consume-c-only-$mode" -DCMAKE_PREFIX_PATH="$PWD/stage" \
+              -DLIBE3_CONSUME_MODE="$mode"
+            cmake --build "build-consume-c-only-$mode" -j $(nproc)
+            "./build-consume-c-only-$mode/consume_e2sm_dapp_c_only"
+          done
+
       # The way users get the binding: the sdist that the release publishes,
       # built by pip against the installed library.
       - name: pip-install the libe3py sdist against the installed library

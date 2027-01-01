@@ -14,4 +14,6 @@ Name: libe3_e2sm_dapp
 Description: E2SM-DAPP APER codec (C++ and C APIs), standalone from libe3
 Version: @PROJECT_VERSION@
 Libs: -L${libdir} -llibe3_e2sm_dapp
+# For a static link (pkg-config --static): the asn1c runtime in the archive needs libm.
+Libs.private: -lm
 Cflags: -I${includedir} -DLIBE3_ENABLE_E2SM_DAPP
