@@ -413,6 +413,21 @@ if(LIBE3_ENABLE_JSON AND Python3_Interpreter_FOUND)
     set_tests_properties(test_json_schema PROPERTIES SKIP_RETURN_CODE 77)
 endif()
 
+# The published reference vectors (tests/vectors/e3ap-1.0.0.json, #200).
+# e3ap_vectors_fixture writes the PDUs of tests/e3ap_golden_pdus.hpp with every
+# encoder of the build, and the Python test checks each one against the file, so
+# the bytes that peers pin cannot change without a test failing.
+if(Python3_Interpreter_FOUND)
+    add_executable(e3ap_vectors_fixture "${CMAKE_CURRENT_SOURCE_DIR}/tests/e3ap_vectors_fixture.cpp")
+    target_link_libraries(e3ap_vectors_fixture PRIVATE libe3::libe3)
+    add_test(NAME test_e3ap_vectors
+             COMMAND ${Python3_EXECUTABLE}
+                     "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_e3ap_vectors.py"
+                     $<TARGET_FILE:e3ap_vectors_fixture>
+                     "${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/e3ap-1.0.0.json"
+                     "${CMAKE_CURRENT_SOURCE_DIR}/messages/json/V1/e3ap-1.0.0.schema.json")
+endif()
+
 # --- the link comparison of the full-loop benchmark ---------------------------
 # tools/bench_matrix.py names the fastest link in the CI report; its parsing and its verdict are
 # checked on canned benchmark output, so they do not depend on a benchmark run.

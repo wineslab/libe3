@@ -3,7 +3,7 @@
  * @brief Decodes the example messages NVIDIA publishes for its E3 agent.
  *
  * tests/fixtures/aerial/e3_message_examples.json is Aerial's own file
- * (aerial-sample-apps 99b10eb, dapps v1.1.0). Every message in it must decode
+ * (aerial-sample-apps aed8e99, dapps v1.2.1). Every message in it must decode
  * to the fields Aerial describes, and re-encoding must agree with Aerial on
  * every key libe3 also writes. The places where libe3 and Aerial differ are
  * asserted one by one, so a change on either side shows up as a failure here
@@ -81,7 +81,7 @@ const std::map<std::string, std::pair<PduType, Check>>& expectations() {
             const auto& m = as<SetupRequest>(p);
             ASSERT_TRUE(m.e3ap_protocol_version == "1.0.0");
             ASSERT_TRUE(m.dapp_name == "PRB Power");
-            ASSERT_TRUE(m.dapp_version == "1.0.0");
+            ASSERT_TRUE(m.dapp_version == "1.2.1");
             ASSERT_TRUE(m.vendor == "NVIDIA");
         }}},
         {"setupResponse_positive", {PduType::SETUP_RESPONSE, [](const Pdu& p, const json& j) {
@@ -140,7 +140,7 @@ const std::map<std::string, std::pair<PduType, Check>>& expectations() {
             ASSERT_EQ(*m.subscription_id, 1u);
             ASSERT_TRUE(m.ran_function_identifier.has_value());
             ASSERT_EQ(*m.ran_function_identifier, 2u);
-            // Aerial names the granted lists ...GrantedList; libe3 reads them as aliases.
+            // Since v1.2.0 Aerial names the granted lists as libe3 does.
             ASSERT_TRUE(m.telemetry_identifier_list.has_value());
             ASSERT_TRUE((*m.telemetry_identifier_list == std::vector<uint32_t>{1, 4, 5, 6}));
             ASSERT_TRUE(m.control_identifier_list.has_value());
@@ -162,6 +162,7 @@ const std::map<std::string, std::pair<PduType, Check>>& expectations() {
         {"indicationMessage_multi_ue", {PduType::INDICATION_MESSAGE, nullptr}},
         {"indicationMessage_srs_single_ue", {PduType::INDICATION_MESSAGE, nullptr}},
         {"indicationMessage_srs_multi_ue", {PduType::INDICATION_MESSAGE, nullptr}},
+        {"indicationMessage_multi_cell", {PduType::INDICATION_MESSAGE, nullptr}},
         {"subscriptionDelete", {PduType::SUBSCRIPTION_DELETE, [](const Pdu& p, const json&) {
             const auto& m = as<SubscriptionDelete>(p);
             ASSERT_EQ(m.dapp_identifier, 1u);
@@ -216,7 +217,7 @@ TEST(InteropAerial_everyExampleIsCovered) {
 
     // A new or removed example in the vendored file has to be decided here.
     ASSERT_TRUE(in_file == in_table);
-    ASSERT_EQ(in_file.size(), 17u);
+    ASSERT_EQ(in_file.size(), 18u);
 }
 
 TEST(InteropAerial_examplesDecodeToTheirFields) {
@@ -233,7 +234,7 @@ TEST(InteropAerial_examplesDecodeToTheirFields) {
         if (expected.second) {
             expected.second(pdu, message);
         } else {
-            // The four indication examples: nested protocolData comes through verbatim.
+            // The five indication examples: nested protocolData comes through verbatim.
             const auto& m = as<IndicationMessage>(pdu);
             ASSERT_EQ(m.dapp_identifier, 1u);
             ASSERT_EQ(m.ran_function_identifier, 2u);
@@ -260,15 +261,7 @@ TEST(InteropAerial_reencodingAgreesOnEveryKeyBothWrite) {
         expect(!message.contains("timestamp"), name, "timestamp", "Aerial now sends it");
 
         for (const auto& [key, value] : message.items()) {
-            if (key == "telemetryGrantedList" || key == "controlGrantedList") {
-                // Aerial's names for the granted lists; libe3 writes the others.
-                const std::string libe3_key = key == "telemetryGrantedList"
-                                                  ? "telemetryIdentifierList"
-                                                  : "controlIdentifierList";
-                expect(!out.contains(key), name, key, "libe3 now writes Aerial's name");
-                expect(out.contains(libe3_key) && out[libe3_key] == value, name, libe3_key,
-                       "granted list differs");
-            } else if (key == "message") {
+            if (key == "message") {
                 // Free text on a negative reply: libe3 writes it as `detail`.
                 expect(!out.contains(key), name, key, "libe3 now writes it under Aerial's name");
                 expect(out.contains("detail") && out["detail"] == value, name, "detail",

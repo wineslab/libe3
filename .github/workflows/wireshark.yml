@@ -18,7 +18,7 @@ on:
       - "messages/asn1/V1/**"
       - "messages/proto/V1/**"
       - "examples/sm_simple/**"
-      - "tests/test_asn1_golden.cpp"
+      - "tests/e3ap_golden_pdus.hpp"
       - "tests/fixtures/aerial/**"
       - ".github/workflows/wireshark.yml"
 

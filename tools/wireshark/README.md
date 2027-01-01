@@ -168,5 +168,5 @@ compared with an independent decoder: `asn1tools` for APER, the protobuf library
 Service-model payloads are encoded by `asn1tools` and the protobuf library too. A relay records
 real libzmq sockets. Damaged PDUs must be flagged, not crash the dissector.
 
-`make_vectors.py` rewrites `vectors/` (APER from `tests/test_asn1_golden.cpp`, JSON from the Aerial
+`make_vectors.py` rewrites `vectors/` (APER from `tests/e3ap_golden_pdus.hpp`, JSON from the Aerial
 fixtures, Protobuf from the APER ones), and `make_captures.py` rewrites `captures/`.

@@ -18,8 +18,9 @@ The OpenAirInterface side is the E3 agent in
 | **B. Generate code from the grammar** | the ASN.1 structures from `messages/asn1/V1/e3ap-1.0.0.asn1` | you want your own transport and state machine |
 | **C. Write the codec by hand** | full control | your stack already has an APER library |
 
-Whatever you choose, the pinned APER vectors in `tests/test_asn1_golden.cpp` are the
-acceptance test. The same vectors are in [04-encoding.md](04-encoding.md#worked-examples).
+Whatever you choose, the reference vectors in `tests/vectors/e3ap-1.0.0.json` are the
+acceptance test: the APER octets, the Protobuf octets and the JSON text of the same messages
+(`tests/vectors/README.md`). The same vectors are in [04-encoding.md](04-encoding.md#worked-examples).
 
 ## Configuration of the library
 
@@ -125,12 +126,14 @@ in the connectors.
 
 | Test | What it pins |
 |---|---|
-| `tests/test_asn1_golden.cpp` | the APER bytes of one PDU for each message, and the refusal of the 11 PDUs of an old grammar |
+| `tests/test_asn1_golden.cpp` | the APER bytes of the PDUs of `tests/e3ap_golden_pdus.hpp`, at least one for each message, and the refusal of the 11 PDUs of an old grammar |
+| `tests/test_e3ap_vectors.py` | the published vector file `tests/vectors/e3ap-1.0.0.json` against every encoder of the build |
 | `tests/test_asn1_size.cpp` | the bytes of a SETUP REQUEST and the size limits |
 | `tests/test_interop_*.cpp` | the decode of the published JSON examples of a peer |
 | `tests/test_encoder_equivalence.cpp` | the same PDU through the three encodings |
 
-Update the hex in `tests/test_asn1_golden.cpp` and add a row to the change ledger in
+Update the hex in `tests/e3ap_golden_pdus.hpp`, regenerate `tests/vectors/e3ap-1.0.0.json`
+(`tests/vectors/README.md`), and add a row to the change ledger in
 [../interop.md](../interop.md) in the same pull request as any change of the wire.
 
 ## Stale comments in the code
