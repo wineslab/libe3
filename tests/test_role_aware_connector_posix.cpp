@@ -257,6 +257,45 @@ TEST(posix_ran_delivers_final_message_before_clean_close_ipc) {
     ran->dispose();
 }
 
+TEST(posix_close_peer_closes_that_connection_alone) {
+    // The RAN closes the connection of a dApp that a new setup replaced, as OCUDU does.
+    // The reader reports it closed; the other connection is still served.
+    const std::string dir = make_tmpdir();
+    auto ran = make(E3TransportLayer::IPC, "ipc://" + dir + "/e3", 0, E3Role::RAN);
+    ASSERT_TRUE(ran->setup_initial_connection() == ErrorCode::SUCCESS);
+    int stale = raw_ipc(dir + "/e3");
+    int kept = raw_ipc(dir + "/e3");
+    ASSERT_TRUE(stale >= 0 && kept >= 0);
+    ASSERT_TRUE(send_raw(stale, bytes("SETUP-STALE")));
+    ASSERT_EQ(text(setup_request(*ran)), std::string("SETUP-STALE"));
+    const uint64_t stale_token = ran->last_setup_peer_token();
+    ASSERT_TRUE(send_raw(kept, bytes("SETUP-KEPT")));
+    ASSERT_EQ(text(setup_request(*ran)), std::string("SETUP-KEPT"));
+
+    ran->close_peer(stale_token);
+    ran->close_peer(stale_token + 1000);  // names no connection: ignored
+    std::vector<uint64_t> closed;
+    for (int i = 0; i < 10 && closed.empty(); ++i) {
+        std::vector<uint8_t> buf;
+        ran->receive(buf);
+        closed = ran->take_closed_peers();
+    }
+    ASSERT_EQ(closed.size(), size_t{1});
+    ASSERT_EQ(closed[0], stale_token);
+
+    // The dApp sees the end of its connection.
+    struct timeval wait{2, 0};
+    setsockopt(stale, SOL_SOCKET, SO_RCVTIMEO, &wait, sizeof(wait));
+    char byte = 0;
+    ASSERT_EQ(::recv(stale, &byte, 1, 0), 0);
+
+    ASSERT_TRUE(send_raw(kept, bytes("STILL-SERVED")));
+    ASSERT_EQ(text(receive_pdu(*ran)), std::string("STILL-SERVED"));
+    close(stale);
+    close(kept);
+    ran->dispose();
+}
+
 TEST(posix_tcp_prefixes_every_pdu_in_both_directions) {
     const uint16_t port = unique_port();
 

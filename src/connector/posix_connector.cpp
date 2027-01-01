@@ -656,6 +656,17 @@ std::vector<size_t> PosixE3Connector::take_refused_sizes() {
     return refused;
 }
 
+void PosixE3Connector::close_peer(uint64_t peer_token) {
+    if (role_ != E3Role::RAN || peer_token == 0) {
+        return;
+    }
+    // The reader drops it and reports it closed, as for a failed send. The peer is held
+    // while it is shut down, so its descriptor cannot be closed and reused meanwhile.
+    if (auto peer = find_peer(peer_token)) {
+        ::shutdown(peer->fd, SHUT_RDWR);
+    }
+}
+
 std::vector<uint64_t> PosixE3Connector::take_closed_peers() {
     std::lock_guard<std::mutex> lock(closed_mutex_);
     std::vector<uint64_t> closed;
