@@ -168,6 +168,28 @@ foreach(test_src IN LISTS LIBE3_TEST_SOURCES)
                 CODEC libe3::e2sm_dapp EXTRA_LIBS libe3::libe3 ${_zmq_libs})
             libe3_add_e2sm_dapp_test(${target_name}_shared_libe3 "${_e2sm_src}"
                 CODEC libe3::e2sm_dapp EXTRA_LIBS libe3::shared ${_zmq_libs})
+        elseif(simple_name STREQUAL "e2sm_dapp_foreign_runtime")
+            # A consumer with an asn1c runtime of its own, of another layout, before the codec on
+            # the link line, as OAI's gNB has. The same grammar gives it the same type names too.
+            # libe3_asn1c_generate() reads the JER setting, which is what changes the layout.
+            set(_libe3_jer_flag "${LIBE3_ASN1C_JER_FLAG}")
+            if(LIBE3_ENABLE_JSON)
+                set(LIBE3_ASN1C_JER_FLAG -no-gen-JER)
+            else()
+                set(LIBE3_ASN1C_JER_FLAG -gen-JER)
+            endif()
+            set(_foreign_dir "${CMAKE_CURRENT_BINARY_DIR}/generated/foreign_asn1c")
+            libe3_asn1c_generate(foreign_asn1c
+                GRAMMAR "${LIBE3_E2SM_DAPP_GRAMMAR_FILE}" DESTINATION "${_foreign_dir}")
+            set(LIBE3_ASN1C_JER_FLAG "${_libe3_jer_flag}")
+            libe3_asn1c_prune("${_foreign_dir}" ${foreign_asn1c_SOURCES} ${foreign_asn1c_HEADERS})
+            add_library(libe3_foreign_asn1c STATIC tests/foreign_asn1c.c ${foreign_asn1c_SOURCES})
+            target_include_directories(libe3_foreign_asn1c SYSTEM PRIVATE "${_foreign_dir}")
+            target_compile_options(libe3_foreign_asn1c PRIVATE -DASN_DISABLE_OER_SUPPORT -w)
+            target_link_libraries(libe3_foreign_asn1c PRIVATE libe3_sanitizers)
+            # CODEC comes first on the link line.
+            libe3_add_e2sm_dapp_test(${target_name} "${_e2sm_src}"
+                CODEC libe3_foreign_asn1c EXTRA_LIBS libe3::e2sm_dapp)
         else()
             libe3_add_e2sm_dapp_test(${target_name} "${_e2sm_src}" CODEC libe3::e2sm_dapp)
             libe3_add_e2sm_dapp_test(${target_name}_shared "${_e2sm_src}" CODEC libe3::e2sm_dapp_shared)
@@ -241,15 +263,18 @@ foreach(test_src IN LISTS LIBE3_TEST_SOURCES)
     endif()
 endforeach()
 
-# No shared library exports a symbol of the asn1c runtime (cmake/libe3CheckAsn1Exports.cmake reads
-# the dynamic symbol table, so it needs an ELF platform).
+# No shared library exports a symbol of the asn1c runtime, and the static E2SM-DAPP codec neither
+# defines nor calls one under its usual name (cmake/libe3CheckAsn1Exports.cmake reads the symbol
+# tables of ELF files).
 if(LIBE3_ENABLE_ASN1 AND UNIX AND NOT APPLE)
     set(_libe3_exports "$<TARGET_FILE:libe3_shared>")
+    set(_libe3_archives "")
     if(LIBE3_ENABLE_E2SM_DAPP)
         string(APPEND _libe3_exports "|$<TARGET_FILE:libe3_e2sm_dapp_shared>")
+        set(_libe3_archives "$<TARGET_FILE:libe3_e2sm_dapp>")
     endif()
     add_test(NAME test_asn1_exports
-        COMMAND ${CMAKE_COMMAND} "-DLIBRARIES=${_libe3_exports}"
+        COMMAND ${CMAKE_COMMAND} "-DLIBRARIES=${_libe3_exports}" "-DARCHIVES=${_libe3_archives}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/libe3CheckAsn1Exports.cmake")
 endif()
 

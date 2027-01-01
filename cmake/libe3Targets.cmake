@@ -207,8 +207,9 @@ set_target_properties(libe3_shared PROPERTIES
 # needs: the two sources plus the asn1c-generated objects of asn1_e2sm_dapp, taken
 # with $<TARGET_OBJECTS:> so that no asn1c archive of ours has to be installed or
 # linked next to them. They depend on nothing else in libe3 (no agent, ZeroMQ,
-# tl::expected or E3AP grammar). Each carries its own asn1c runtime, hidden, so it
-# can sit in the same executable as asn1_e3ap or as a consumer's own asn1c.
+# tl::expected or E3AP grammar). Each carries its own asn1c runtime, so it can sit in
+# the same executable as asn1_e3ap or as a consumer's own asn1c: the shared library
+# exports none of it, and the static one renames it (libe3PrivateAsn1cRuntime.cmake).
 if(LIBE3_ENABLE_E2SM_DAPP)
     foreach(_e2sm_tgt libe3_e2sm_dapp libe3_e2sm_dapp_shared)
         if(_e2sm_tgt STREQUAL "libe3_e2sm_dapp")
@@ -238,6 +239,11 @@ if(LIBE3_ENABLE_E2SM_DAPP)
         target_link_libraries(${_e2sm_tgt} PRIVATE
             $<BUILD_INTERFACE:libe3_warnings>
             $<BUILD_INTERFACE:libe3_sanitizers>)
+        # The asn1c runtime calls ilogb() and others. A consumer of the static library
+        # gets -lm after the archive, which a C project does not add by itself.
+        if(UNIX)
+            target_link_libraries(${_e2sm_tgt} PRIVATE m)
+        endif()
         set_target_properties(${_e2sm_tgt} PROPERTIES
             POSITION_INDEPENDENT_CODE ON
             VERSION ${PROJECT_VERSION}
@@ -251,5 +257,35 @@ if(LIBE3_ENABLE_E2SM_DAPP)
             "LINKER:--version-script=${LIBE3_E2SM_DAPP_VERSION_SCRIPT}")
         set_property(TARGET libe3_e2sm_dapp_shared APPEND PROPERTY
             LINK_DEPENDS "${LIBE3_E2SM_DAPP_VERSION_SCRIPT}")
+    endif()
+
+    # The static library has no export list: a static link sees every symbol of its members.
+    if(NOT MSVC)
+        if(NOT CMAKE_NM OR NOT CMAKE_OBJCOPY)
+            message(FATAL_ERROR "The static E2SM-DAPP codec needs nm and objcopy (binutils or llvm). "
+                "Install them, pass -DCMAKE_NM and -DCMAKE_OBJCOPY, or set LIBE3_ENABLE_E2SM_DAPP=OFF.")
+        endif()
+        # objcopy cannot rename a symbol in an object that holds only LTO bytecode.
+        foreach(_e2sm_tgt asn1_e2sm_dapp libe3_e2sm_dapp)
+            target_compile_options(${_e2sm_tgt} PRIVATE
+                $<$<OR:$<C_COMPILER_ID:GNU>,$<C_COMPILER_ID:Clang>,$<C_COMPILER_ID:AppleClang>>:-fno-lto>)
+            set_target_properties(${_e2sm_tgt} PROPERTIES INTERPROCEDURAL_OPTIMIZATION OFF)
+        endforeach()
+        set(_e2sm_work "${CMAKE_CURRENT_BINARY_DIR}/generated/e2sm_dapp_rename/$<CONFIG>")
+        file(GENERATE OUTPUT "${_e2sm_work}/objects.txt"
+            CONTENT "$<JOIN:$<TARGET_OBJECTS:asn1_e2sm_dapp>,\n>\n")
+        set(_e2sm_rename "${CMAKE_CURRENT_SOURCE_DIR}/cmake/libe3PrivateAsn1cRuntime.cmake")
+        add_custom_command(TARGET libe3_e2sm_dapp POST_BUILD
+            COMMAND ${CMAKE_COMMAND}
+                "-DARCHIVE=$<TARGET_FILE:libe3_e2sm_dapp>"
+                "-DOBJECTS_FILE=${_e2sm_work}/objects.txt"
+                "-DPREFIX=libe3_e2sm_dapp_rt_"
+                "-DWORK_DIR=${_e2sm_work}"
+                "-DNM=${CMAKE_NM}"
+                "-DOBJCOPY=${CMAKE_OBJCOPY}"
+                -P "${_e2sm_rename}"
+            COMMENT "Renaming the asn1c runtime in the static E2SM-DAPP codec"
+            VERBATIM)
+        set_property(TARGET libe3_e2sm_dapp APPEND PROPERTY LINK_DEPENDS "${_e2sm_rename}")
     endif()
 endif()

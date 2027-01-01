@@ -105,16 +105,17 @@ endif()
 # asn1c runtime, and nothing shared with asn1_e3ap, so that the E2SM-DAPP codec
 # (libe3::e2sm_dapp) can be used without the E3 agent, ZeroMQ or the E3AP grammar.
 # An OBJECT library, so the codec libraries embed the objects and no separate
-# asn1_e2sm_dapp archive has to be installed. The runtime symbols are hidden: a
-# consumer that links its own asn1c (flexric does) must not see or clash with ours.
+# asn1_e2sm_dapp archive has to be installed. The runtime symbols are hidden, and the
+# static codec library renames them (cmake/libe3PrivateAsn1cRuntime.cmake): a consumer
+# that links its own asn1c must not see or clash with ours.
 if(LIBE3_ENABLE_E2SM_DAPP)
     # Outside this directory's own binary dir: libe3Install.cmake installs every
     # generated E3AP header found there, and these are private.
     set(E2SM_DAPP_GENERATED_DIR "${PROJECT_BINARY_DIR}/generated/e2sm_dapp")
     include(asn1/e2sm_dapp/V1/e2sm_dapp-1.0.0.cmake)
 
-    # Same JER setting as asn1_e3ap: when libe3.a and the static codec are linked into one executable
-    # their runtime symbols merge, which works only while the two runtimes have one layout.
+    # Same JER setting as asn1_e3ap. Nothing depends on it: the codec encodes only APER, and its
+    # runtime never merges with another one.
     libe3_asn1c_generate(e2sm_dapp GRAMMAR ${CMAKE_CURRENT_SOURCE_DIR}/${E2SM_DAPP_GRAMMAR}
         DESTINATION ${E2SM_DAPP_GENERATED_DIR})
     set(e2sm_dapp_source ${e2sm_dapp_SOURCES})

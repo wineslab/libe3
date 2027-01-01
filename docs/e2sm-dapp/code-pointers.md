@@ -671,7 +671,7 @@ Two traps:
 | asn1c invocation | `-pdu=all -gen-APER -gen-UPER -no-gen-JER -no-gen-BER -no-gen-OER -fno-include-deps -fcompound-names -findirect-choice -no-gen-example` | `libe3/messages/CMakeLists.txt:91` |
 | asn1c version | the fork `mouse07410/asn1c`, commit `940dd5fa9f3917913fd487b13dfddfacd0ded06e` | `libe3/build_libe3:195-227` |
 | Generated sources | in the build tree: `${PROJECT_BINARY_DIR}/generated/e2sm_dapp` | `messages/CMakeLists.txt:86` |
-| asn1c runtime | a private copy, symbols hidden, so a consumer that links its own asn1c (flexric does) does not clash | `messages/CMakeLists.txt:76-82` |
+| asn1c runtime | a private copy. The shared library exports none of it; the static library renames its symbols to `libe3_e2sm_dapp_rt_*`. A consumer that links its own asn1c does not clash | `libe3/cmake/libe3PrivateAsn1cRuntime.cmake` |
 
 Targets: `libe3_e2sm_dapp` and `libe3_e2sm_dapp_shared` with the aliases above (`cmake/libe3Targets.cmake:190-209`). The install ships the headers `e2sm_dapp.hpp` and `e2sm_dapp_c.h`, the grammar under `share/libe3/e2sm_dapp/` and a `libe3_e2sm_dapp.pc` (`cmake/libe3Install.cmake:98-161`). `find_package(libe3 CONFIG REQUIRED COMPONENTS e2sm_dapp)` finds the component only if the install has the codec (`cmake/libe3Config.cmake.in:30-50`).
 
