@@ -28,6 +28,7 @@ constexpr const char* IPC_BASE_DIR = "/tmp/dapps";
 constexpr int RECV_TIMEOUT_MS = 500;  // Timeout for graceful shutdown
 constexpr int PUB_CONNECT_SETTLE_MS = 200;  // PUB/SUB slow-joiner settle (client outbound)
 constexpr int HEARTBEAT_IVL_MS = 1000;      // dApp SUB pings an idle RAN this often
+constexpr int OUTBOUND_FLUSH_LINGER_MS = 100;  // outbound socket, at dispose: let a last release leave
 constexpr int HEARTBEAT_TIMEOUT_MS = 3000;  // ... and drops the link after this much silence
 
 // Every socket gets ZMQ_LINGER = 0: the default (-1) makes zmq_ctx_destroy
@@ -628,6 +629,11 @@ void ZmqE3Connector::dispose() {
     }
     
     if (outbound_socket_) {
+        // A message that zmq_send accepted is still in the I/O thread. A release that
+        // the agent sent just before it stopped needs a moment to leave; with linger 0
+        // it would be dropped. The wait is bounded, so teardown cannot hang.
+        const int flush_ms = OUTBOUND_FLUSH_LINGER_MS;
+        zmq_setsockopt(outbound_socket_, ZMQ_LINGER, &flush_ms, sizeof(flush_ms));
         zmq_close(outbound_socket_);
         outbound_socket_ = nullptr;
     }

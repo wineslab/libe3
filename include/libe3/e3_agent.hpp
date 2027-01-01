@@ -152,7 +152,10 @@ public:
     /**
      * @brief Stop the agent
      *
-     * Stops all processing threads and closes connections.
+     * A RAN agent first sends a ReleaseMessage to every dApp that is set up, and waits
+     * up to 500 ms for them to leave, as OCUDU does. A dApp reports the end as released by
+     * the RAN. A dApp agent sends none. Then it stops all processing threads and closes
+     * connections.
      * state() reads AgentState::STOPPED afterwards, and the agent can be restarted
      * with start(). Stopping a stopped agent does nothing.
      */
