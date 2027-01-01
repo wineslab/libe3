@@ -1,0 +1,57 @@
+SPDX-FileCopyrightText: Copyright (c) 2026 Northeastern University
+SPDX-License-Identifier: Apache-2.0
+
+APER: skip every unknown extension addition of a SEQUENCE
+
+build_libe3 and scripts/wheel_deps.sh apply this patch to mouse07410/asn1c
+before they build it (git apply, from the asn1c source directory).
+
+SEQUENCE_skip_extension_overflow() skips the extension additions that the
+receiver's grammar does not declare, but a `break` stops the loop after the
+first one that is present. The next unknown addition stays in the input and
+is read as whatever follows the SEQUENCE: libe3 failed to decode a setup
+response whose first RAN function entry carried two of OCUDU's additions
+(wineslab/libe3#178). The same code is on upstream vlm_master 62c524d2.
+
+OCUDU found the defect and carries the same one-line fix in
+cmake/modules/asn1c-patches/0001-aper-skip-every-unknown-extension-addition.patch
+of ocudu-dapp-platform (Tim O'Shea, DeepSig). This patch is also offered
+to mouse07410/asn1c (PR #639) with a regression test. Remove it when the asn1c that
+build_libe3 pins contains the fix (wineslab/libe3#163).
+
+diff --git a/skeletons/constr_SEQUENCE_aper.c b/skeletons/constr_SEQUENCE_aper.c
+index f5e6de41..911b4d53 100644
+--- a/skeletons/constr_SEQUENCE_aper.c
++++ b/skeletons/constr_SEQUENCE_aper.c
+@@ -89,15 +89,19 @@ SEQUENCE_decode_extension_members(const asn_codec_ctx_t *ctx,
+ }
+ 
+ /*
+- * Purpose: Skip the first present extension beyond this schema's known range.
++ * Purpose: Skip every present extension beyond this schema's known range.
+  * Original source: Existing SEQUENCE_decode_aper overflow-extension loop.
+- * Version: 2026-10-22.
++ * Version: 2026-12-16.
+  * Parameters: ctx is the codec context; pd is the input; epmd is the remaining
+  *             extension-bitmap cursor.
+- * Returns: 0 after consuming the first set overflow bit, or -1 on truncation.
++ * Returns: 0 after consuming the open type of every set overflow bit, or -1
++ *          on truncation.
+  * Errors: Incomplete or invalid open-type data returns -1.
+  * Responsible party: asn1c runtime maintainers.
+- * History: Extracted while reducing SEQUENCE decoder complexity.
++ * History: Extracted while reducing SEQUENCE decoder complexity. It stopped
++ *          after the first unknown extension, which left the next ones to be
++ *          read as the members that follow the SEQUENCE.
++ *          It skips them all now.
+  * Example: Called after known extension members are decoded.
+  */
+ static int
+@@ -108,7 +112,6 @@ SEQUENCE_skip_extension_overflow(const asn_codec_ctx_t *ctx,
+         if(present < 0) return 0;
+         if(present == 0) continue;
+         if(aper_open_type_skip(ctx, pd)) return -1;
+-        break;
+     }
+     return 0;
+ }
