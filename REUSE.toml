@@ -29,6 +29,12 @@ precedence = "override"
 SPDX-FileCopyrightText = "Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved."
 SPDX-License-Identifier = "Apache-2.0"
 
+# JSON has no comments, so a JSON Schema cannot carry the header inline.
+[[annotations]]
+path = "messages/json/**/*.schema.json"
+SPDX-FileCopyrightText = "Copyright (c) 2026 Northeastern University"
+SPDX-License-Identifier = "Apache-2.0"
+
 # The figures of the specifications are PNG files, which cannot carry a header.
 [[annotations]]
 path = "docs/**/figures/*.png"

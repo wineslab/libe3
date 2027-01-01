@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:libe3:e3ap:1.0.0:json",
+  "title": "E3AP 1.0.0, JSON encoding",
+  "description": "What a sender writes for one E3-PDU in the JSON encoding of E3AP (docs/e3ap/04-encoding.md, clause JSON). Derived from messages/asn1/V1/e3ap-1.0.0.asn1: the keys are the field names of the grammar, the ranges are those of the grammar, and the payloads of the service models are nested JSON. A receiver reads leniently: it ignores members that this schema does not define and sets a missing member to 0 or to the empty string. The lengths of names, versions and texts are in octets in the grammar; this schema bounds them in characters, which is the same for ASCII. JSON is for development, debugging and peers that speak only JSON. It is not an encoding for deployment: APER and Protobuf are.",
+  "type": "object",
+  "required": ["type", "id", "timestamp"],
+  "properties": {
+    "type": {
+      "enum": [
+        "setupRequest", "setupResponse", "subscriptionRequest", "subscriptionDelete",
+        "subscriptionResponse", "indicationMessage", "dAppControlAction", "dAppReport",
+        "xAppControlAction", "releaseMessage", "messageAck", "controlResponse"
+      ]
+    },
+    "id": { "$ref": "#/$defs/messageId" },
+    "timestamp": { "$ref": "#/$defs/timestamp" }
+  },
+  "allOf": [
+    { "if": { "properties": { "type": { "const": "setupRequest" } } }, "then": { "$ref": "#/$defs/setupRequest" } },
+    { "if": { "properties": { "type": { "const": "setupResponse" } } }, "then": { "$ref": "#/$defs/setupResponse" } },
+    { "if": { "properties": { "type": { "const": "subscriptionRequest" } } }, "then": { "$ref": "#/$defs/subscriptionRequest" } },
+    { "if": { "properties": { "type": { "const": "subscriptionDelete" } } }, "then": { "$ref": "#/$defs/subscriptionDelete" } },
+    { "if": { "properties": { "type": { "const": "subscriptionResponse" } } }, "then": { "$ref": "#/$defs/subscriptionResponse" } },
+    { "if": { "properties": { "type": { "const": "indicationMessage" } } }, "then": { "$ref": "#/$defs/indicationMessage" } },
+    { "if": { "properties": { "type": { "const": "dAppControlAction" } } }, "then": { "$ref": "#/$defs/dAppControlAction" } },
+    { "if": { "properties": { "type": { "const": "dAppReport" } } }, "then": { "$ref": "#/$defs/dAppReport" } },
+    { "if": { "properties": { "type": { "const": "xAppControlAction" } } }, "then": { "$ref": "#/$defs/xAppControlAction" } },
+    { "if": { "properties": { "type": { "const": "releaseMessage" } } }, "then": { "$ref": "#/$defs/releaseMessage" } },
+    { "if": { "properties": { "type": { "const": "messageAck" } } }, "then": { "$ref": "#/$defs/messageAck" } },
+    { "if": { "properties": { "type": { "const": "controlResponse" } } }, "then": { "$ref": "#/$defs/controlResponse" } }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "messageId": { "description": "E3-MessageID", "type": "integer", "minimum": 1, "maximum": 4294967295 },
+    "timestamp": {
+      "description": "E3-Timestamp. Written on every message; 0 means that there is no timestamp.",
+      "type": "integer", "minimum": 0, "maximum": 9223372036854775807
+    },
+    "dAppId": { "description": "E3-DAppID", "type": "integer", "minimum": 1, "maximum": 65535 },
+    "id16": { "description": "INTEGER (1..65535): RAN function, telemetry, control and subscription identifiers", "type": "integer", "minimum": 1, "maximum": 65535 },
+    "sequenceId": { "description": "E3-SequenceID", "type": "integer", "minimum": 1, "maximum": 4294967295 },
+    "idList": { "type": "array", "maxItems": 256, "items": { "$ref": "#/$defs/id16" } },
+    "name": { "description": "E3-Name, 1 to 64 octets", "type": "string", "minLength": 1, "maxLength": 64 },
+    "version": { "description": "E3-Version, 1 to 32 octets", "type": "string", "minLength": 1, "maxLength": 32 },
+    "text": { "description": "E3-Text, 0 to 512 octets of UTF-8", "type": "string", "maxLength": 512 },
+    "responseCode": { "description": "E3-ResponseCode", "enum": ["positive", "negative"] },
+    "cause": {
+      "description": "E3-Cause, by name. A receiver reads a name it does not know as unspecified.",
+      "enum": [
+        "unspecified", "protocolError", "setupRequired", "setupAlreadyComplete",
+        "unsupportedProtocolVersion", "unsupportedRanFunction", "unsupportedIdentifier",
+        "invalidRequest", "notFound", "duplicate", "resourceExhausted",
+        "authorizationRejected", "payloadTooLarge", "transportOverrun", "shuttingDown"
+      ]
+    },
+    "payload": {
+      "description": "A payload of a service model, nested as JSON: an object or an array. An empty payload is not written.",
+      "type": ["object", "array"]
+    },
+    "requestAck": { "description": "Written only when true. A receiver reads a missing member and false as false.", "const": true },
+    "ranFunctionDefinition": {
+      "type": "object",
+      "required": ["ranFunctionIdentifier", "telemetryIdentifierList", "controlIdentifierList", "ranFunctionData"],
+      "properties": {
+        "ranFunctionIdentifier": { "$ref": "#/$defs/id16" },
+        "telemetryIdentifierList": { "$ref": "#/$defs/idList" },
+        "controlIdentifierList": { "$ref": "#/$defs/idList" },
+        "ranFunctionData": { "$ref": "#/$defs/payload" }
+      },
+      "additionalProperties": false
+    },
+    "setupRequest": {
+      "required": ["e3apProtocolVersion", "dAppName", "dAppVersion", "vendor"],
+      "properties": {
+        "e3apProtocolVersion": { "$ref": "#/$defs/version" },
+        "dAppName": { "$ref": "#/$defs/name" },
+        "dAppVersion": { "$ref": "#/$defs/version" },
+        "vendor": { "$ref": "#/$defs/name" }
+      }
+    },
+    "setupResponse": {
+      "required": ["requestId", "responseCode", "ranIdentifier"],
+      "properties": {
+        "requestId": { "$ref": "#/$defs/messageId" },
+        "responseCode": { "$ref": "#/$defs/responseCode" },
+        "ranIdentifier": { "$ref": "#/$defs/name" },
+        "e3apProtocolVersion": { "$ref": "#/$defs/version" },
+        "dAppIdentifier": { "$ref": "#/$defs/dAppId" },
+        "ranFunctionList": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/ranFunctionDefinition" } },
+        "cause": { "$ref": "#/$defs/cause" },
+        "detail": { "$ref": "#/$defs/text" }
+      }
+    },
+    "subscriptionRequest": {
+      "required": ["dAppIdentifier", "ranFunctionIdentifier", "telemetryIdentifierList", "controlIdentifierList"],
+      "properties": {
+        "dAppIdentifier": { "$ref": "#/$defs/dAppId" },
+        "ranFunctionIdentifier": { "$ref": "#/$defs/id16" },
+        "telemetryIdentifierList": { "$ref": "#/$defs/idList" },
+        "controlIdentifierList": { "$ref": "#/$defs/idList" },
+        "subscriptionTime": { "description": "seconds", "type": "integer", "minimum": 0, "maximum": 86400 },
+        "periodicity": { "description": "microseconds", "type": "integer", "minimum": 0, "maximum": 60000000 }
+      }
+    },
+    "subscriptionDelete": {
+      "required": ["dAppIdentifier", "subscriptionId"],
+      "properties": {
+        "dAppIdentifier": { "$ref": "#/$defs/dAppId" },
+        "subscriptionId": { "$ref": "#/$defs/id16" }
+      }
+    },
+    "subscriptionResponse": {
+      "required": ["requestId", "dAppIdentifier", "responseCode"],
+      "properties": {
+        "requestId": { "$ref": "#/$defs/messageId" },
+        "dAppIdentifier": { "$ref": "#/$defs/dAppId" },
+        "responseCode": { "$ref": "#/$defs/responseCode" },
+        "subscriptionId": { "$ref": "#/$defs/id16" },
+        "telemetryIdentifierList": { "$ref": "#/$defs/idList" },
+        "controlIdentifierList": { "$ref": "#/$defs/idList" },
+        "cause": { "$ref": "#/$defs/cause" },
+        "detail": { "$ref": "#/$defs/text" },
+        "ranFunctionIdentifier": { "$ref": "#/$defs/id16" },
+        "periodicity": { "description": "microseconds", "type": "integer", "minimum": 0, "maximum": 60000000 }
+      }
+    },
+    "indicationMessage": {
+      "required": ["dAppIdentifier", "ranFunctionIdentifier", "protocolData"],
+      "properties": {
+        "dAppIdentifier": { "$ref": "#/$defs/dAppId" },
+        "ranFunctionIdentifier": { "$ref": "#/$defs/id16" },
+        "protocolData": { "description": "The payload of the service model, any JSON value, passed on as received." }
+      }
+    },
+    "dAppControlAction": {
+      "required": ["dAppIdentifier", "ranFunctionIdentifier", "controlIdentifier", "actionData"],
+      "properties": {
+        "dAppIdentifier": { "$ref": "#/$defs/dAppId" },
+        "ranFunctionIdentifier": { "$ref": "#/$defs/id16" },
+        "controlIdentifier": { "$ref": "#/$defs/id16" },
+        "sequenceId": { "$ref": "#/$defs/sequenceId" },
+        "actionData": { "$ref": "#/$defs/payload" },
+        "requestAck": { "$ref": "#/$defs/requestAck" }
+      }
+    },
+    "dAppReport": {
+      "required": ["dAppIdentifier", "ranFunctionIdentifier", "sequenceId", "reportData"],
+      "properties": {
+        "dAppIdentifier": { "$ref": "#/$defs/dAppId" },
+        "ranFunctionIdentifier": { "$ref": "#/$defs/id16" },
+        "sequenceId": { "$ref": "#/$defs/sequenceId" },
+        "reportData": { "$ref": "#/$defs/payload" }
+      }
+    },
+    "xAppControlAction": {
+      "required": ["dAppIdentifier", "ranFunctionIdentifier", "sequenceId", "xAppControlData"],
+      "properties": {
+        "dAppIdentifier": { "$ref": "#/$defs/dAppId" },
+        "ranFunctionIdentifier": { "$ref": "#/$defs/id16" },
+        "sequenceId": { "$ref": "#/$defs/sequenceId" },
+        "xAppControlData": { "$ref": "#/$defs/payload" },
+        "requestAck": { "$ref": "#/$defs/requestAck" }
+      }
+    },
+    "releaseMessage": {
+      "required": ["dAppIdentifier"],
+      "properties": {
+        "dAppIdentifier": { "$ref": "#/$defs/dAppId" }
+      }
+    },
+    "messageAck": {
+      "description": "Deprecated: libe3 does not send it.",
+      "deprecated": true,
+      "required": ["requestId", "responseCode"],
+      "properties": {
+        "requestId": { "$ref": "#/$defs/messageId" },
+        "responseCode": { "$ref": "#/$defs/responseCode" },
+        "cause": { "$ref": "#/$defs/cause" },
+        "detail": { "$ref": "#/$defs/text" }
+      }
+    },
+    "controlResponse": {
+      "required": ["requestId", "dAppIdentifier", "ranFunctionIdentifier", "controlIdentifier", "responseCode"],
+      "properties": {
+        "requestId": { "$ref": "#/$defs/messageId" },
+        "dAppIdentifier": { "$ref": "#/$defs/dAppId" },
+        "ranFunctionIdentifier": { "$ref": "#/$defs/id16" },
+        "controlIdentifier": { "$ref": "#/$defs/id16" },
+        "responseCode": { "$ref": "#/$defs/responseCode" },
+        "cause": { "$ref": "#/$defs/cause" },
+        "detail": { "$ref": "#/$defs/text" },
+        "controlOutcome": { "$ref": "#/$defs/payload" }
+      }
+    }
+  }
+}
